@@ -1,0 +1,1177 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../fonts/assistant.css"><link rel="stylesheet" href="../fonts/secularone.css">
+<title>מבצע בגרות באזרחות</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a night-session "situation room" hub — mission cards over a lit chamber; games run full-width in the same frame. */
+:root{
+  --ink:#0d1030; --ink2:#151a45; --panel:#1b2157; --panel2:#232a6b; --line:#3a4290;
+  --fg:#f3f1ff; --dim:#a9addb; --gold:#ffc44d; --teal:#2fe0c0; --coral:#ff6b7f; --violet:#9b8cff; --ok:#38e08b; --bad:#ff5d6c;
+  --display:"Secular One","Assistant",system-ui,sans-serif; --body:"Assistant",system-ui,sans-serif; --mono:"Rubik Mono One","Secular One",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;direction:rtl;overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.2px}
+.muted{color:var(--dim)}
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-family:var(--display);font-size:22px}
+.seal{width:40px;height:40px}
+.chipbtn{background:var(--panel);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
+.chipbtn:hover{background:var(--panel2)}
+/* hero */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:stretch;margin-bottom:22px}
+.hero-main{background:linear-gradient(135deg,#232a6b 0%,#1a1f55 55%,#2a1f5f 100%);border:1px solid var(--line);border-radius:24px;padding:26px;position:relative;overflow:hidden;min-width:0}
+.hero-main h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin-bottom:10px}
+.hero-main h1 em{font-style:normal;color:var(--gold)}
+.hero-main p{max-width:46ch;color:var(--dim);margin:0 0 16px}
+.hero-art{position:absolute;left:-10px;bottom:-14px;width:210px;opacity:.95}
+.name-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+.name-row input{background:#0f1340;border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;min-width:0;width:220px;max-width:100%}
+.profile{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.rank{display:flex;align-items:center;gap:14px}
+.rank-badge{width:64px;height:64px;flex:none}
+.rank small{display:block;color:var(--dim);font-size:13px;letter-spacing:.5px}
+.rank strong{font-family:var(--display);font-size:24px;line-height:1.1}
+.xpbar{height:14px;background:#0f1340;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:#141948;border-radius:14px;padding:8px 4px}
+.stat b{display:block;font-family:var(--mono);font-size:18px;color:var(--teal);font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--dim)}
+/* missions */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+.sec-h h2{font-size:26px}
+.missions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mission{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:right;color:var(--fg);display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;min-width:0}
+.mission:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 14px 30px -14px var(--c)}
+.mission svg{width:100%;height:110px}
+.mission h3{font-size:21px;color:var(--c)}
+.mission p{margin:0;font-size:15px;color:var(--dim);line-height:1.45}
+.mission .best{margin-top:auto;font-size:13px;color:var(--dim);display:flex;justify-content:space-between}
+.mission .best b{color:var(--fg);font-variant-numeric:tabular-nums}
+.tag{position:absolute;top:12px;left:12px;font-size:11.5px;font-weight:800;letter-spacing:.6px;background:var(--c);color:var(--ink);border-radius:99px;padding:2px 9px}
+/* topics */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.topic{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 11px;text-align:right;color:var(--fg);font-size:14px;line-height:1.3;display:flex;flex-direction:column;gap:6px;min-width:0}
+.topic[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.topic .n{font-family:var(--mono);font-size:11px;color:var(--gold)}
+.meter{height:6px;border-radius:9px;background:#0f1340;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal)}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.bdg{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px;opacity:.38;filter:grayscale(1)}
+.bdg.on{opacity:1;filter:none;border-color:var(--gold)}
+.bdg svg{width:26px;height:26px;flex:none}
+/* game frame */
+#game{display:none}
+body.playing #hub{display:none}
+body.playing #game{display:block}
+.ghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ghead h2{font-size:26px;flex:1;min-width:0}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center}
+.pill .k{color:var(--dim);font-weight:600;font-size:13px}
+.hearts{color:var(--coral);letter-spacing:2px}
+.timer{height:8px;background:#0f1340;border-radius:9px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line)}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:right}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.case{background:#f7f1e3;color:#2a2346;border-radius:6px 18px 18px 18px;padding:22px 22px 18px;position:relative;box-shadow:0 18px 40px -20px #000;font-size:17.5px;line-height:1.7}
+.case:before{content:"";position:absolute;top:-14px;right:0;width:130px;height:16px;background:#f7f1e3;border-radius:10px 10px 0 0}
+.case .src{position:absolute;top:-30px;left:10px;font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--gold)}
+.stamp{position:absolute;left:16px;bottom:12px;font-family:var(--mono);font-size:12px;color:#c0394f;border:2px solid #c0394f;border-radius:6px;padding:2px 6px;transform:rotate(-8deg);opacity:.75}
+.qline{font-family:var(--display);font-size:21px;margin:18px 0 12px;line-height:1.35}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{background:var(--panel2);border:2px solid var(--line);color:var(--fg);border-radius:16px;padding:14px 16px;text-align:right;font-size:17px;font-weight:700;line-height:1.35;transition:transform .12s,background .2s,border-color .2s;min-width:0}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--violet)}
+.opt .key{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#0f1340;color:var(--dim);font-size:13px;margin-left:8px;font-family:var(--mono)}
+.opt.good{background:color-mix(in srgb,var(--ok) 22%,var(--panel2));border-color:var(--ok)}
+.opt.bad{background:color-mix(in srgb,var(--bad) 22%,var(--panel2));border-color:var(--bad);animation:shake .35s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.learn{margin-top:14px;background:#11164a;border:1px solid var(--line);border-right:5px solid var(--teal);border-radius:14px;padding:14px 16px;animation:rise .35s ease}
+.learn h4{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:19px;color:var(--teal)}
+.learn p{margin:0 0 6px}
+.learn .mn{color:var(--gold);font-weight:700}
+@keyframes rise{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.next{margin-top:14px;display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap}
+.big{background:var(--gold);color:var(--ink);border:0;border-radius:14px;padding:12px 22px;font-weight:800;font-size:17px}
+.big.alt{background:var(--panel2);color:var(--fg);border:1px solid var(--line)}
+/* who am I */
+.who{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+.mask{background:radial-gradient(circle at 50% 35%,#2b3380,#141948);border:1px solid var(--line);border-radius:22px;aspect-ratio:1/1.1;display:grid;place-items:center;position:relative;overflow:hidden;max-width:100%}
+.mask svg{width:80%}
+.mask .pts{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-family:var(--mono);font-size:22px;color:var(--gold)}
+.clues{display:flex;flex-direction:column;gap:8px;min-width:0}
+.clue{background:#11164a;border:1px solid var(--line);border-radius:14px;padding:10px 14px;animation:rise .3s}
+.clue b{color:var(--violet);font-size:13px;letter-spacing:.4px;display:block}
+.clue.lock{opacity:.45;border-style:dashed}
+/* lightning */
+.bolt-stage{display:grid;place-items:center;gap:16px;text-align:center}
+.statement{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:24px;max-width:720px;width:100%;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:10px;transition:border-color .2s,transform .2s}
+.statement .term{font-family:var(--display);font-size:26px;color:var(--gold)}
+.statement .def{font-size:18px}
+.statement.flash-ok{border-color:var(--ok);transform:scale(1.02)}
+.statement.flash-bad{border-color:var(--bad);animation:shake .3s}
+.tf{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.tf button{border:0;border-radius:18px;padding:16px 34px;font-size:20px;font-weight:800;min-width:150px}
+.tf .yes{background:var(--ok);color:#06281a}
+.tf .no{background:var(--bad);color:#3a0710}
+.combo{font-family:var(--mono);color:var(--coral);font-size:14px;min-height:20px}
+/* compare */
+.cmpwrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:separate;border-spacing:6px;min-width:560px}
+.cmp th{background:var(--panel2);border-radius:12px;padding:10px;font-family:var(--display);font-weight:400;font-size:17px;color:var(--gold)}
+.cmp td{vertical-align:top}
+.cmp td.crit{background:#141948;border-radius:12px;padding:10px;font-weight:800;color:var(--teal);width:130px}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.35;background:#0f1340;color:var(--fg);width:100%;text-align:right;transition:border-color .2s,background .2s}
+.slot.filled{border-style:solid;border-color:var(--violet);background:#1d2363}
+.slot.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,#0f1340)}
+.slot.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,#0f1340)}
+.slot.target{border-color:var(--gold)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tile{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:9px 12px;font-size:15px;line-height:1.3;max-width:280px;text-align:right}
+.tile.sel{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent);transform:translateY(-2px)}
+.hint{font-size:14px;color:var(--dim);margin:8px 0 0}
+/* results */
+.result{text-align:center;display:grid;gap:14px;justify-items:center;padding:24px}
+.result .score{font-family:var(--mono);font-size:56px;color:var(--gold);line-height:1}
+.result .sub{color:var(--dim)}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(120px);background:var(--gold);color:var(--ink);font-weight:800;padding:12px 18px;border-radius:14px;z-index:20;transition:transform .35s cubic-bezier(.2,.9,.2,1.2);display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:15}
+.loading{color:var(--dim);font-size:14px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tray-h{display:none}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.missions{grid-template-columns:repeat(2,1fr)}.who{grid-template-columns:1fr}.mask{max-width:200px;margin-inline:auto;width:100%}}
+@media (hover:none){.kbd-hint{display:none}.opt .key{display:none}}
+@media (max-width:600px){
+  body{font-size:16px}
+  .wrap{padding-block:12px 40px}
+  .bar{margin-bottom:12px}.brand b{font-size:19px}.seal{width:34px;height:34px}
+  .chipbtn{padding:6px 11px;font-size:13.5px;min-height:38px}
+  .hero{gap:12px;margin-bottom:12px}
+  .hero-main{padding:18px;border-radius:20px}
+  .hero-main h1{font-size:36px}
+  .hero-main p{font-size:15px}
+  .hero-art{display:none}
+  .name-row input{flex:1;width:auto;font-size:16px}
+  .profile{padding:16px;border-radius:20px;gap:10px}
+  .rank-badge{width:52px;height:52px}.rank strong{font-size:21px}
+  .sec-h{margin:18px 0 10px}.sec-h h2{font-size:22px}
+  .missions{grid-template-columns:1fr;gap:10px}
+  .mission{display:grid;grid-template-columns:84px 1fr;grid-template-areas:"art title" "art text" "art best";column-gap:12px;row-gap:2px;padding:12px 14px;align-items:center}
+  .mission svg{grid-area:art;height:72px}
+  .mission h3{grid-area:title;font-size:19px}
+  .mission p{grid-area:text;font-size:14px}
+  .mission .best{grid-area:best}
+  .mission .tag{top:8px;left:8px;font-size:10.5px}
+  .mission:hover{transform:none}
+  .topics{grid-template-columns:repeat(2,1fr)}
+  .badges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.bdg{padding:7px 9px;font-size:13px}
+  /* games */
+  .ghead{gap:8px;margin-bottom:10px}.ghead h2{font-size:22px;flex-basis:100%}
+  .pill{padding:5px 10px;font-size:14px}
+  .case{padding:16px 16px 34px;font-size:16px;line-height:1.65}
+  .case .src{font-size:11px}
+  .qline{font-size:18px;margin:14px 0 10px}
+  .opts{grid-template-columns:1fr;gap:8px}
+  .opt{padding:13px 14px;font-size:16px;min-height:52px}
+  .big{width:100%;padding:14px}
+  .next{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+  .learn{padding:12px 14px;font-size:15.5px}
+  .who{gap:12px}
+  .mask{max-width:none;aspect-ratio:auto;height:110px;grid-template-columns:90px 1fr;display:grid;align-items:center;justify-items:center;padding-inline:12px}
+  .mask svg{width:80px;height:80px}
+  .mask .pts{position:static;font-size:30px}
+  .clue{padding:9px 12px;font-size:15px}
+  .statement{padding:18px;min-height:170px}.statement .term{font-size:22px}.statement .def{font-size:16.5px}
+  .tf{gap:10px;width:100%}.tf button{flex:1;min-width:0;padding:18px 10px;font-size:19px}
+  .result .score{font-size:46px}
+  /* compare: one card per criterion, slots labelled with their column, tiles in a bottom dock */
+  .cmpwrap{overflow:visible}
+  .cmp,.cmp tbody,.cmp tr,.cmp td{display:block;width:100%;min-width:0}
+  .cmp{border-spacing:0}
+  .cmp thead{display:none}
+  .cmp tr{background:#141948;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+  .cmp td{padding:0;margin-top:8px}
+  .cmp td.crit{background:none;padding:0;margin:0;width:auto;font-size:16px}
+  .cmp td[data-col]:before{content:attr(data-col);display:block;font-size:12.5px;font-weight:800;color:var(--gold);margin-bottom:3px}
+  .slot{min-height:48px;font-size:14.5px}
+  .tray{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:6;flex-wrap:nowrap;overflow-x:auto;background:color-mix(in srgb,var(--ink) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px;box-shadow:0 -10px 24px -12px #000;scroll-snap-type:x proximity}
+  .tray:empty{display:none}
+  .tile{flex:0 0 auto;max-width:72vw;scroll-snap-align:start;font-size:14.5px}
+  .tray-h{display:block;font-size:13px;color:var(--dim);margin:6px 0 0}
+}
+/* today strip */
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tcard{display:flex;align-items:center;gap:12px;text-align:right;color:var(--fg);border-radius:18px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);position:relative;min-width:0;transition:transform .2s,border-color .2s}
+.tcard:hover{transform:translateY(-3px)}
+.tcard.daily{background:linear-gradient(135deg,#3a2a6b,#1b2157);border-color:var(--gold)}
+.tcard .tico{font-size:30px;flex:none}
+.tcard b{display:block;font-family:var(--display);font-weight:400;font-size:20px}
+.tcard small{display:block;color:var(--dim);font-size:13.5px;line-height:1.35}
+.tbadge{position:absolute;top:-8px;left:12px;background:var(--coral);color:var(--ink);font-weight:800;font-size:12.5px;border-radius:99px;padding:2px 9px}
+.tbadge:empty{display:none}
+.grid5{font-size:30px;letter-spacing:4px}
+.wbox{width:100%;min-height:140px;background:#0f1340;border:2px solid var(--line);border-radius:14px;color:var(--fg);font:inherit;font-size:17px;line-height:1.6;padding:12px 14px;resize:vertical}
+.wbox:focus{border-color:var(--gold);outline:none}
+.wcount{font-family:var(--mono);color:var(--teal)}
+@media (max-width:860px){.today{grid-template-columns:1fr}}
+/* new games */
+.sec-sub{font-size:15px;color:var(--dim);margin:-4px 0 12px}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--panel2);border:2px solid var(--line);color:var(--fg);border-radius:14px;padding:11px 14px;text-align:right;font-size:16px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+.chip .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;font-size:14px;margin-top:1px}
+.chip[aria-pressed="true"]{border-color:var(--gold)}
+.chip[aria-pressed="true"] .box{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.chip.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--panel2))}
+.chip.miss{border-color:var(--ok);border-style:dashed}
+.chip.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--panel2))}
+.step{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.5px;background:var(--violet);color:var(--ink);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.cloze{font-size:19px;line-height:2.1}
+.blank{display:inline-block;min-width:92px;border:0;border-bottom:3px solid var(--gold);background:#0f1340;color:var(--gold);border-radius:8px 8px 0 0;padding:0 10px;margin:0 3px;font:inherit;font-weight:800;line-height:1.5}
+.blank.ok{border-color:var(--ok);color:var(--ok)}
+.blank.no{border-color:var(--bad);color:var(--bad)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.word{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:8px 14px;font-size:17px;font-weight:700}
+.word:disabled{opacity:.3}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{aspect-ratio:4/3;border-radius:16px;border:2px solid var(--line);background:linear-gradient(135deg,#2a3290,#1b2157);color:var(--fg);font-size:15px;line-height:1.35;padding:10px;display:grid;place-items:center;text-align:center;transition:transform .25s,background .2s,border-color .2s;min-width:0;overflow:hidden}
+.mc .back{font-family:var(--mono);font-size:26px;color:var(--gold);opacity:.7}
+.mc.open{background:#f7f1e3;color:#2a2346;border-color:var(--gold);transform:rotateY(0)}
+.mc.open.term{font-family:var(--display);font-size:18px}
+.mc.done{background:color-mix(in srgb,var(--ok) 25%,#141948);color:var(--fg);border-color:var(--ok);opacity:.85}
+.msgrid{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:stretch}
+.mslab{background:#141948;border-radius:12px;padding:10px;font-family:var(--display);font-size:19px;color:var(--teal);display:grid;place-items:center}
+@media (max-width:860px){.mem{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.mem{grid-template-columns:repeat(2,1fr)}.mc{aspect-ratio:auto;min-height:92px;font-size:14px}.cloze{font-size:17px}.msgrid{grid-template-columns:84px 1fr}.mslab{font-size:16px}.chip{font-size:15px}}
+/* איש תלוי + 5-card row */
+.missions.m5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:1100px){.missions.m5{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){.missions.m5{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.missions.m5{grid-template-columns:1fr}}
+.hang{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center}
+.hang svg{width:100%;max-width:220px;margin-inline:auto;display:block}
+.hang .part{opacity:0;transition:opacity .3s}
+.hang .part.on{opacity:1}
+.hword{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-start;direction:rtl;margin:6px 0 12px}
+.hword .w{display:flex;gap:5px}
+.hword .l{width:34px;height:44px;border-bottom:3px solid var(--gold);display:grid;place-items:center;font-family:var(--display);font-size:26px;color:var(--fg)}
+.hword .l.p{border-bottom-color:transparent;width:auto;color:var(--dim)}
+.hword .l.miss{color:var(--bad)}
+.hclue{background:#141948;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.55;margin-bottom:8px}
+.hclue b{color:var(--teal);margin-left:6px}
+.keys{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin:12px 0 16px;direction:rtl}
+.keys button{background:var(--panel2);border:2px solid var(--line);color:var(--fg);border-radius:10px;padding:9px 0;font-size:19px;font-weight:800;min-width:0}
+.keys button.y{background:color-mix(in srgb,var(--ok) 25%,var(--panel2));border-color:var(--ok)}
+.keys button.n{opacity:.35;border-color:var(--bad)}
+@media (max-width:600px){.hang{grid-template-columns:1fr}.hang svg{max-width:150px}.keys{grid-template-columns:repeat(8,1fr);gap:5px}.keys button{font-size:17px;padding:10px 0}.hword .l{width:26px;height:38px;font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand">
+      <svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#232a6b" stroke="#ffc44d" stroke-width="2"/><path d="M24 9l4 8 9 1.3-6.5 6.3 1.5 9L24 29.4 16 33.6l1.5-9L11 18.3l9-1.3z" fill="#ffc44d"/></svg>
+      <b>מבצע בגרות</b>
+    </div>
+    <div class="hud">
+      <button class="chipbtn" id="timeBtn" aria-pressed="true" title="אפשר לשחק בלי שעון – בקצב שלכם">⏱ זמן: פועל</button>
+      <button class="chipbtn" id="soundBtn" aria-pressed="false">צלילים: כבויים</button>
+      <button class="chipbtn" id="homeBtn" hidden>⟵ חזרה למטה</button>
+    </div>
+  </div>
+
+  <main id="hub">
+    <section class="hero">
+      <div class="hero-main">
+        <h1>מבצע <em>בגרות</em><br>באזרחות</h1>
+        <p>תשע משימות, 144 מושגים ו־74 אירועים בסגנון הבגרות. צוברים נקודות, עולים בדרגות – מבוחר/ת צעיר/ה ועד נשיא/ת המדינה.</p>
+        <div class="name-row">
+          <label for="nameIn" class="muted">השם שלי:</label>
+          <input id="nameIn" maxlength="20" placeholder="כתבו כינוי">
+        </div>
+        <svg class="hero-art" viewBox="0 0 220 200" aria-hidden="true">
+          <defs><linearGradient id="bx" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2fe0c0"/><stop offset="1" stop-color="#1a8f85"/></linearGradient></defs>
+          <rect x="40" y="90" width="140" height="96" rx="14" fill="url(#bx)"/>
+          <rect x="40" y="90" width="140" height="22" rx="10" fill="#26b6a0"/>
+          <rect x="86" y="96" width="48" height="8" rx="4" fill="#0d1030"/>
+          <g class="paper"><rect x="92" y="34" width="38" height="56" rx="4" fill="#f7f1e3" transform="rotate(-8 111 62)"/><path d="M100 52h20M100 60h20M100 68h12" stroke="#2a2346" stroke-width="3" stroke-linecap="round" transform="rotate(-8 111 62)"/><path d="M104 76l5 5 10-12" stroke="#ff6b7f" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(-8 111 62)"/></g>
+          <text x="110" y="160" text-anchor="middle" font-family="Secular One" font-size="22" fill="#0d1030">קלפי</text>
+        </svg>
+      </div>
+      <aside class="profile" aria-label="ההתקדמות שלי">
+        <div class="rank">
+          <svg class="rank-badge" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l24 10v18c0 14-10 24-24 28C18 56 8 46 8 32V14z" fill="#232a6b" stroke="#ffc44d" stroke-width="3"/><text id="rankNum" x="32" y="41" text-anchor="middle" font-family="Rubik Mono One" font-size="20" fill="#ffc44d">1</text></svg>
+          <div><small>הדרגה שלי</small><strong id="rankName">בוחר/ת צעיר/ה</strong><div class="muted" id="rankNext" style="font-size:14px"></div></div>
+        </div>
+        <div class="xpbar" aria-hidden="true"><i id="xpFill"></i></div>
+        <div class="stats">
+          <div class="stat"><b id="sXP">0</b><span>נקודות</span></div>
+          <div class="stat"><b id="sAcc">–</b><span>דיוק</span></div>
+          <div class="stat"><b id="sStreak">0</b><span>רצף שיא</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="sec-h"><h2>היום שלי</h2><span class="muted" id="todayNote"></span></div>
+    <div class="today">
+      <button class="tcard daily" data-game="daily"><span class="tico">📅</span><span><b>משימת היום</b><small id="dailyInfo">5 אירועים – אותם אירועים לכל הכיתה. שמרו על רצף!</small></span><span class="tbadge" id="dailyBadge"></span></button>
+      <button class="tcard review" data-game="review"><span class="tico">📁</span><span><b>תיק הטעויות שלי</b><small id="reviewInfo">מושגים שטעיתם בהם חוזרים עד שתדעו אותם</small></span><span class="tbadge" id="reviewBadge"></span></button>
+      <button class="tcard write" data-game="write"><span class="tico">✍️</span><span><b>כתבו מהזיכרון</b><small id="writeInfo">כותבים את ההגדרה בעצמכם – כמו בבגרות. פי 5 נקודות</small></span><span class="tbadge" id="writeBadge"></span></button>
+    </div>
+
+    <div class="sec-h"><h2>בחרו משימה</h2><span class="muted" id="topicNote">מתרגלים את כל הנושאים</span></div>
+    <div class="missions m5">
+      <button class="mission" style="--c:var(--gold)" data-game="cases">
+        <span class="tag">בסגנון הבגרות</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="38" y="22" width="110" height="80" rx="6" fill="#f7f1e3"/><rect x="38" y="14" width="46" height="14" rx="5" fill="#f7f1e3"/><path d="M52 44h70M52 56h80M52 68h56" stroke="#2a2346" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="142" cy="66" r="24" fill="none" stroke="#ffc44d" stroke-width="8"/><path d="M159 84l20 20" stroke="#ffc44d" stroke-width="11" stroke-linecap="round"/></svg>
+        <h3>בלש האירועים</h3>
+        <p>אירוע בסגנון הבגרות. מזהים את המושג לפני שהזמן נגמר – ולומדים את ההגדרה.</p>
+        <div class="best"><span>שיא</span><b data-best="cases">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--violet)" data-game="who">
+        <span class="tag">רמזים</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><circle cx="100" cy="46" r="26" fill="#9b8cff"/><path d="M52 108c4-30 24-40 48-40s44 10 48 40z" fill="#9b8cff"/><path d="M70 40c10-8 50-8 60 0v10c-10 6-50 6-60 0z" fill="#0d1030"/><text x="100" y="54" text-anchor="middle" font-family="Rubik Mono One" font-size="26" fill="#ffc44d">?</text></svg>
+        <h3>מי אני?</h3>
+        <p>מושג מסתתר מאחורי רמזים. כמה שפחות רמזים – יותר נקודות.</p>
+        <div class="best"><span>שיא</span><b data-best="who">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--teal)" data-game="cmp">
+        <span class="tag">השוואה</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M100 14v84" stroke="#2fe0c0" stroke-width="6" stroke-linecap="round"/><path d="M44 34h112" stroke="#2fe0c0" stroke-width="6" stroke-linecap="round"/><path d="M44 34l-18 36h36zM156 34l-18 36h36z" fill="none" stroke="#2fe0c0" stroke-width="5" stroke-linejoin="round"/><path d="M26 70a18 8 0 0036 0zM138 70a18 8 0 0036 0z" fill="#2fe0c0"/><rect x="78" y="96" width="44" height="8" rx="4" fill="#2fe0c0"/></svg>
+        <h3>מכונת ההשוואה</h3>
+        <p>ממלאים טבלת השוואה לפי תבחינים – בדיוק כמו בשאלת ״הציגו הבדל״.</p>
+        <div class="best"><span>שיא</span><b data-best="cmp">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--coral)" data-game="bolt">
+        <span class="tag" id="boltTag">60 שניות</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M112 6L64 62h30l-12 42 52-60h-32z" fill="#ff6b7f"/><circle cx="150" cy="30" r="5" fill="#ffc44d"/><circle cx="46" cy="84" r="4" fill="#ffc44d"/><circle cx="160" cy="88" r="3" fill="#ffc44d"/></svg>
+        <h3>סערת ברקים</h3>
+        <p id="boltDesc">נכון או לא נכון? 60 שניות, הגדרה אחרי הגדרה. בונים קומבו ושוברים שיאים.</p>
+        <div class="best"><span>שיא</span><b data-best="bolt">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--ok)" data-game="hang">
+        <span class="tag">אות אחר אות</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M40 104h70M58 104V10h52v14" stroke="#38e08b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="36" r="11" fill="none" stroke="#f3f1ff" stroke-width="4"/><path d="M110 47v26M110 54l-12 10M110 54l12 10M110 73l-10 16M110 73l10 16" stroke="#f3f1ff" stroke-width="4" stroke-linecap="round"/><path d="M134 96h14M154 96h14M174 96h14" stroke="#ffc44d" stroke-width="4" stroke-linecap="round"/><text x="141" y="88" text-anchor="middle" font-family="Secular One" font-size="18" fill="#ffc44d">ח</text></svg>
+        <h3>איש תלוי</h3>
+        <p>מנחשים את המושג אות אחר אות. צריכים עזרה? אפשר לבקש רמז מההגדרה. כל טעות מוסיפה קו לציור – שש טעויות והסיבוב נגמר.</p>
+        <div class="best"><span>שיא</span><b data-best="hang">0</b></div>
+      </button>
+    </div>
+
+    <div class="sec-h"><h2>משימות חדשות – כותבים תשובה כמו בבגרות</h2></div>
+    <p class="sec-sub">ציינו · הציגו · חמשת הממים · זוכרים את ההגדרה מילה במילה</p>
+    <div class="missions">
+      <button class="mission" style="--c:var(--gold)" data-game="full">
+        <span class="tag">ציינו · הציגו · צטטו</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="30" y="16" width="140" height="84" rx="10" fill="#f7f1e3"/><path d="M48 38h60M48 56h96M48 74h80" stroke="#2a2346" stroke-width="6" stroke-linecap="round" opacity=".45"/><circle cx="150" cy="38" r="14" fill="#38e08b"/><path d="M143 38l5 5 9-10" stroke="#0d1030" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+        <h3>תשובה מלאה</h3>
+        <p>אירוע בסגנון הבגרות בשלושה שלבים: מציינים את המושג, מסמנים את כל רכיבי ההגדרה, ולוחצים על המשפט שצריך לצטט – ואז רואים איך מסבירים.</p>
+        <div class="best"><span>שיא</span><b data-best="full">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--teal)" data-game="fivem">
+        <span class="tag">חמשת הממים</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><g font-family="Secular One" font-size="20" fill="#0d1030" text-anchor="middle"><circle cx="40" cy="55" r="22" fill="#2fe0c0"/><text x="40" y="62">מה</text><circle cx="100" cy="38" r="22" fill="#ffc44d"/><text x="100" y="45">מי</text><circle cx="160" cy="55" r="22" fill="#9b8cff"/><text x="160" y="62">מתי</text><circle cx="100" cy="82" r="22" fill="#ff6b7f"/><text x="100" y="89">מדוע</text></g></svg>
+        <h3>חמשת הממים</h3>
+        <p>מושג אחד, חמש שאלות: מה? מדוע? מתי? מאיפה? מי? – שמים כל תשובה במקום שלה.</p>
+        <div class="best"><span>שיא</span><b data-best="fivem">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--violet)" data-game="cloze">
+        <span class="tag">מילה במילה</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M30 40h40M84 40h86M30 66h60M104 66h66" stroke="#a9addb" stroke-width="7" stroke-linecap="round"/><rect x="66" y="28" width="46" height="24" rx="6" fill="none" stroke="#ffc44d" stroke-width="4" stroke-dasharray="6 4"/><rect x="88" y="54" width="46" height="24" rx="6" fill="#9b8cff"/></svg>
+        <h3>השלימו את ההגדרה</h3>
+        <p>מילות המפתח נעלמו מההגדרה. מחזירים כל מילה למקום – כדי שההגדרה תהיה מדויקת במבחן.</p>
+        <div class="best"><span>שיא</span><b data-best="cloze">0</b></div>
+      </button>
+      <button class="mission" style="--c:var(--coral)" data-game="memory">
+        <span class="tag">זיכרון</span>
+        <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="30" y="18" width="40" height="52" rx="8" fill="#ff6b7f"/><rect x="80" y="18" width="40" height="52" rx="8" fill="#f7f1e3"/><rect x="130" y="18" width="40" height="52" rx="8" fill="#ff6b7f"/><rect x="55" y="62" width="40" height="40" rx="8" fill="#f7f1e3" opacity=".9"/><rect x="105" y="62" width="40" height="40" rx="8" fill="#ff6b7f" opacity=".9"/><text x="100" y="52" text-anchor="middle" font-family="Rubik Mono One" font-size="18" fill="#2a2346">?</text></svg>
+        <h3>זוגות</h3>
+        <p>הופכים קלפים ומחברים כל מושג להגדרה הפשוטה שלו. כמה שפחות ניסיונות – יותר נקודות.</p>
+        <div class="best"><span>שיא</span><b data-best="memory">0</b></div>
+      </button>
+    </div>
+
+    <div class="sec-h"><h2>מפת הנושאים</h2><span class="muted">לחצו על נושא כדי לתרגל רק אותו · הפס מראה כמה אתם שולטים בו</span></div>
+    <div class="topics" id="topics"><span class="loading">טוען נושאים…</span></div>
+
+    <div class="sec-h"><h2>אותות הצטיינות</h2></div>
+    <div class="badges" id="badges"></div>
+  </main>
+
+  <section id="game" aria-live="polite"></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<p style="max-width:80ch;margin:0 auto;padding:18px 20px 26px;text-align:center;font-size:16px;line-height:1.6;color:#d5d9f0"><b>ט.ל.ח (טעות לעולם חוזרת).</b> מפעילי האתר אינם לוקחים אחריות על טעויות בחומרים או על השימוש בהם.<br>© 2026 אורן בכר. כל הזכויות שמורות, חוץ מתכנים של אחרים.<br><a style="color:inherit" href="../terms.html">תנאי שימוש, פרטיות וקרדיטים</a> · <a style="color:inherit" href="../accessibility.html">הצהרת נגישות</a></p>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (html) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- state (per-viewer, browser only) ---------- */
+const KEY = "mivtza-bagrut-v1";
+const blank = { name: "", xp: 0, ok: 0, n: 0, bestStreak: 0, best: {}, topic: {}, badges: [], played: {}, box: {}, daily: { days: {}, streak: 0, last: "" }, written: {} };
+let S = blank;
+try { S = Object.assign({}, blank, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const RANKS = [[0, "בוחר/ת צעיר/ה"], [400, "פעיל/ה בקהילה"], [1200, "חבר/ת מועצה"], [2600, "חבר/ת כנסת"], [4500, "שר/ה בממשלה"], [7000, "ראש/ת הממשלה"], [10000, "נשיא/ת המדינה"]];
+const BADGES = [
+  ["first", "צעד ראשון", "סיימו משימה ראשונה", "#2fe0c0"],
+  ["streak5", "רצף של 5", "5 תשובות נכונות ברצף", "#ffc44d"],
+  ["streak12", "בלתי ניתנים לעצירה", "12 תשובות נכונות ברצף", "#ff6b7f"],
+  ["perfect", "ציון מושלם", "משימה בלי אף טעות", "#9b8cff"],
+  ["detective", "בלש/ית בכיר/ה", "8 אירועים נכונים במשימה אחת", "#ffc44d"],
+  ["compare", "אדריכל/ית השוואות", "טבלת השוואה מושלמת", "#2fe0c0"],
+  ["explorer", "חוקר/ת מפות", "תרגול ב־10 נושאים שונים", "#9b8cff"],
+  ["xp2600", "בדרך לכנסת", "2,600 נקודות", "#ff6b7f"],
+  ["full", "תשובה של 100", "אירוע מושלם: ציינו, הציגו וצטטו", "#38e08b"],
+  ["fivem", "אלופ/ת הממים", "כל חמשת הממים במקום בסבב אחד", "#2fe0c0"],
+  ["cloze", "מילה במילה", "הגדרה שלמה בלי טעות", "#9b8cff"],
+  ["memory", "זיכרון של פיל", "כל הזוגות ב־10 ניסיונות או פחות", "#ff6b7f"],
+  ["daily3", "שלושה ימים ברצף", "משימת היום 3 ימים ברצף", "#ffc44d"],
+  ["daily7", "שבוע של בגרות", "משימת היום 7 ימים ברצף", "#ff6b7f"],
+  ["clean", "תיק נקי", "ריקנתם את תיק הטעויות", "#38e08b"],
+  ["writer10", "כותב/ת מהזיכרון", "10 הגדרות שכתבתם מהזיכרון בשלמותן", "#2fe0c0"],
+  ["hang", "חבל הצלה", "ניחשתם מושג באיש תלוי בלי אף טעות", "#38e08b"],
+];
+/* ---------- mistake file (Leitner boxes): box 0 = due now; 1 → 1 day; 2 → 3 days; 3 = learned ---------- */
+const DAY = 864e5, today = () => new Date().toISOString().slice(0, 10);
+const GAP = [0, 1, 3];
+function track(term, ok) {
+  if (!term || !BY[term]) return; const b = S.box[term];
+  if (!ok) S.box[term] = { b: 0, t: Date.now() };
+  else if (b) { if (b.b >= 2) delete S.box[term]; else S.box[term] = { b: b.b + 1, t: Date.now() }; }
+  save();
+}
+const due = () => Object.entries(S.box).filter(([t, x]) => BY[t] && Date.now() - x.t >= GAP[x.b] * DAY).map(([t]) => t);
+
+/* ---------- sound ---------- */
+let AC = null, soundOn = false;
+const tone = (f, d = .12, type = "sine", v = .08, when = 0) => {
+  if (!soundOn || !AC) return; const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+};
+const sfx = { ok() { tone(660, .1); tone(880, .12, "sine", .08, .08); tone(1320, .16, "triangle", .06, .16); }, bad() { tone(180, .25, "sawtooth", .05); tone(140, .3, "sawtooth", .04, .08); },
+  click() { tone(520, .05, "square", .03); }, win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, .22, "triangle", .07, i * .11)); } };
+$("#soundBtn").onclick = () => {
+  soundOn = !soundOn; if (soundOn && !AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { soundOn = false; } }
+  $("#soundBtn").textContent = soundOn ? "צלילים: פועלים" : "צלילים: כבויים"; $("#soundBtn").setAttribute("aria-pressed", soundOn); if (soundOn) sfx.click();
+};
+/* time on/off (per viewer): off = no countdown in בלש האירועים, 20 statements instead of 60 s in סערת ברקים, no clock in זוגות */
+const timed = () => !S.noTime;
+function drawTimeBtn() {
+  $("#timeBtn").textContent = timed() ? "⏱ זמן: פועל" : "⏱ זמן: כבוי"; $("#timeBtn").setAttribute("aria-pressed", timed());
+  $("#boltTag").textContent = timed() ? "60 שניות" : "20 שאלות";
+  $("#boltDesc").textContent = timed() ? "נכון או לא נכון? 60 שניות, הגדרה אחרי הגדרה. בונים קומבו ושוברים שיאים." : "נכון או לא נכון? 20 הגדרות בקצב שלכם. בונים קומבו ושוברים שיאים.";
+}
+$("#timeBtn").onclick = () => {
+  S.noTime = !S.noTime; save(); drawTimeBtn(); sfx.click();
+  toast(timed() ? "הזמן פועל – יש שעון במשחקים" : "הזמן כבוי – משחקים בקצב שלכם");
+  if (document.body.classList.contains("playing") && G.dataset.game) startGame(G.dataset.game);
+};
+drawTimeBtn();
+
+/* ---------- background + confetti ---------- */
+const sky = $("#sky"), sx = sky.getContext("2d"), fx = $("#fx"), fxx = fx.getContext("2d");
+let W = 0, H = 0, stars = [], parts = [];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function resize() { W = sky.width = fx.width = innerWidth; H = sky.height = fx.height = innerHeight;
+  stars = Array.from({ length: Math.min(110, Math.floor(W * H / 9000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .3, s: Math.random() * .25 + .05, a: Math.random() })); }
+addEventListener("resize", resize); resize();
+function loop() {
+  sx.clearRect(0, 0, W, H);
+  const g = sx.createRadialGradient(W * .8, -H * .1, 10, W * .8, -H * .1, H * 1.1); g.addColorStop(0, "rgba(155,140,255,.20)"); g.addColorStop(1, "rgba(13,16,48,0)"); sx.fillStyle = g; sx.fillRect(0, 0, W, H);
+  for (const s of stars) { if (!reduce) { s.y += s.s; if (s.y > H) s.y = -4; s.a += .02; } sx.globalAlpha = .35 + Math.abs(Math.sin(s.a)) * .5; sx.fillStyle = "#cfd2ff"; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fill(); }
+  sx.globalAlpha = 1;
+  fxx.clearRect(0, 0, W, H);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .18; p.rot += p.vr; p.life--; fxx.save(); fxx.translate(p.x, p.y); fxx.rotate(p.rot); fxx.globalAlpha = Math.min(1, p.life / 40); fxx.fillStyle = p.c; fxx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); fxx.restore(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+const COLS = ["#ffc44d", "#2fe0c0", "#ff6b7f", "#9b8cff", "#f3f1ff"];
+function burst(x = W / 2, y = H / 3, n = 90) { if (reduce) return; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = Math.random() * 7 + 3; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, rot: Math.random() * 6, vr: Math.random() * .3 - .15, c: pick(COLS), life: 90 + Math.random() * 40 }); } }
+const at = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+let toastT = null;
+function toast(msg) { const t = $("#toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ---------- data ---------- */
+let TOPICS = [], CONCEPTS = [], EVENTS = [], CMP = [], BY = {};
+let filter = null;   // topic number or null
+const DATA_V = "2026-11-29a";
+Promise.all(["concepts.json", "events.json", "compare.json"].map(f => fetch(`${f}?v=${DATA_V}`).then(r => r.json()))).then(([c, e, m]) => {
+  TOPICS = c.topics; CONCEPTS = c.concepts; EVENTS = e; CMP = m; CONCEPTS.forEach(x => BY[x.t] = x); renderHub();
+}).catch(() => { $("#topics").innerHTML = '<span class="loading">לא הצלחנו לטעון את המושגים. רעננו את הדף.</span>'; });
+
+/* ---------- hub ---------- */
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); return i; }
+function renderHub() {
+  const i = rankOf(S.xp), cur = RANKS[i], nxt = RANKS[i + 1];
+  $("#rankName").textContent = cur[1]; $("#rankNum").textContent = i + 1;
+  $("#rankNext").textContent = nxt ? `עוד ${(nxt[0] - S.xp).toLocaleString("he-IL")} נקודות ל${nxt[1]}` : "הגעתם לפסגה!";
+  $("#xpFill").style.width = nxt ? `${Math.round(100 * (S.xp - cur[0]) / (nxt[0] - cur[0]))}%` : "100%";
+  $("#sXP").textContent = S.xp.toLocaleString("he-IL"); $("#sAcc").textContent = S.n ? Math.round(100 * S.ok / S.n) + "%" : "–"; $("#sStreak").textContent = S.bestStreak;
+  document.querySelectorAll("[data-best]").forEach(b => b.textContent = (S.best[b.dataset.best] || 0).toLocaleString("he-IL"));
+  $("#nameIn").value = S.name || "";
+  const dl = S.daily, doneToday = !!dl.days[today()], nd = due().length, nw = Object.keys(S.written).length;
+  $("#dailyBadge").textContent = doneToday ? "✓ בוצע היום" : (dl.streak && dl.last === new Date(Date.now() - DAY).toISOString().slice(0, 10) ? `🔥 ${dl.streak} – אל תשברו את הרצף` : "חדש!");
+  $("#dailyInfo").textContent = doneToday ? `היום: ${dl.days[today()].map(x => x ? "🟩" : "🟥").join("")} · רצף ${dl.streak} ימים` : "5 אירועים – אותם אירועים לכל הכיתה. שמרו על רצף!";
+  $("#reviewBadge").textContent = nd ? `${nd} לחזרה` : "";
+  $("#reviewInfo").textContent = Object.keys(S.box).length ? `${Object.keys(S.box).length} מושגים בתיק · ${nd} מחכים לחזרה עכשיו` : "מושגים שטעיתם בהם חוזרים עד שתדעו אותם";
+  $("#writeBadge").textContent = nw ? `${nw}/${CONCEPTS.length}` : "";
+  $("#writeInfo").innerHTML = nw ? `אתם יודעים לכתוב <b class="wcount">${nw}</b> מתוך ${CONCEPTS.length} הגדרות מהזיכרון` : "כותבים את ההגדרה בעצמכם – כמו בבגרות. פי 5 נקודות";
+  const tw = $("#topics"); tw.innerHTML = "";
+  TOPICS.forEach(t => {
+    const st = S.topic[t.n] || { ok: 0, n: 0 }, pct = st.n ? Math.round(100 * st.ok / st.n) : 0;
+    const b = el("button", { class: "topic", "aria-pressed": filter === t.n ? "true" : "false" }, `<span class="n">נושא ${esc(t.n)}</span><span>${esc(t.t)}</span><span class="meter" title="${pct}%"><i style="width:${pct}%"></i></span>`);
+    b.onclick = () => { filter = filter === t.n ? null : t.n; sfx.click(); renderHub(); };
+    tw.appendChild(b);
+  });
+  $("#topicNote").textContent = filter ? `מתרגלים רק: נושא ${filter} – ${TOPICS.find(t => t.n === filter).t}` : "מתרגלים את כל הנושאים";
+  const bw = $("#badges"); bw.innerHTML = "";
+  BADGES.forEach(([id, name, desc, c]) => bw.appendChild(el("div", { class: "bdg" + (S.badges.includes(id) ? " on" : ""), title: desc },
+    `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${c}"/><path d="M16 7l2.6 5.4 5.9.8-4.3 4.1 1 5.9L16 20.4 10.8 23.2l1-5.9-4.3-4.1 5.9-.8z" fill="#0d1030"/></svg><span><b>${esc(name)}</b><br><span class="muted" style="font-size:12.5px">${esc(desc)}</span></span>`)));
+}
+$("#nameIn").addEventListener("input", e => { S.name = e.target.value.trim(); save(); });
+function award(id) { if (S.badges.includes(id)) return; S.badges.push(id); const b = BADGES.find(x => x[0] === id); save(); sfx.win(); burst(W / 2, H / 4, 120); toast(`אות חדש: <b>${esc(b[1])}</b>`); }
+function record(ok, topic) {
+  S.n++; if (ok) S.ok++; if (topic) { const t = S.topic[topic] || (S.topic[topic] = { ok: 0, n: 0 }); t.n++; if (ok) t.ok++; }
+  if (Object.keys(S.topic).length >= 10) award("explorer"); save();
+}
+function addXP(n) { const before = rankOf(S.xp); S.xp += n; if (S.xp >= 2600) award("xp2600"); const after = rankOf(S.xp); save(); if (after > before) { setTimeout(() => { sfx.win(); burst(W / 2, H / 3, 160); toast(`עליתם בדרגה: <b>${esc(RANKS[after][1])}</b>`); }, 400); } }
+
+/* ---------- game frame ---------- */
+const G = $("#game");
+let cleanup = null;
+function startGame(id) {
+  if (!CONCEPTS.length) return; if (cleanup) cleanup(); cleanup = null;
+  document.body.classList.add("playing"); $("#homeBtn").hidden = false; window.scrollTo(0, 0); sfx.click(); G.dataset.game = id;
+  ({ cases, who, cmp: compare, bolt, full, fivem, cloze, memory, daily, review, write, hang })[id]();
+}
+function goHome() { if (cleanup) cleanup(); cleanup = null; document.body.classList.remove("playing"); $("#homeBtn").hidden = true; renderHub(); window.scrollTo(0, 0); }
+$("#homeBtn").onclick = goHome;
+document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => startGame(b.dataset.game));
+function pool() { return filter ? CONCEPTS.filter(c => c.p === filter) : CONCEPTS; }
+function header(title, color) { return `<div class="ghead"><h2 style="color:${color}">${title}</h2><div class="hud" id="hud"></div></div>`; }
+function hud(items) { $("#hud").innerHTML = items.map(([k, v, cls]) => `<span class="pill ${cls || ""}"><span class="k">${k}</span>${v}</span>`).join(""); }
+// Nov 29: definition = numbered points; the five-Ms question sits beside its point (as in the glossary and decks)
+function defPts(c) {
+  if (!c.pts) return `<p>${esc(c.d)}</p>`;
+  const B = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  let n = 0, h = "";
+  c.pts.forEach(([q, t, sub], i) => {
+    if (sub) return;
+    const subs = []; for (let j = i + 1; j < c.pts.length && c.pts[j][2]; j++) subs.push(c.pts[j][1]);
+    h += `<li style="display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:start;margin-bottom:5px"><span style="${q ? "background:#e9f4f3;color:#1f7a74;font-weight:700;border-radius:999px;text-align:center;font-size:13px;padding:2px 4px" : ""}">${esc(q || "")}</span><div><b style="color:#1f7a74">${++n}.</b> ${B(t)}${subs.length ? `<ul style="margin:3px 0 0;padding-right:20px">${subs.map(s => `<li>${B(s)}</li>`).join("")}</ul>` : ""}</div></li>`;
+  });
+  return `<ol style="list-style:none;margin:6px 0 10px;padding:0">${h}</ol>`;
+}
+function learnCard(term) {
+  const c = BY[term]; if (!c) return "";
+  return `<div class="learn"><h4>${esc(c.t)}</h4>${defPts(c)}${c.mn ? `<p class="mn">תומך זיכרון: ${esc(c.mn.split("\n")[0])}</p>` : ""}${(c.ex || []).map(x => `<p class="muted" style="font-size:14px;font-style:italic">דוגמה להבנה – לא צריך לזכור: ${esc(x)}</p>`).join("")}</div>`;
+}
+function finish(game, score, line, extra = "") {
+  const best = S.best[game] || 0, isBest = score > best; if (isBest) S.best[game] = score;
+  S.played[game] = (S.played[game] || 0) + 1; addXP(score); award("first"); save();
+  sfx.win(); burst(W / 2, H / 3, 140);
+  G.querySelector(".gbody").innerHTML = `<div class="card result"><div class="muted">${isBest ? "שיא חדש!" : "המשימה הושלמה"}</div><div class="score">${score.toLocaleString("he-IL")}</div><div class="sub">${line}</div>${extra}
+    <div class="next" style="justify-content:center"><button class="big" id="again">עוד סיבוב</button><button class="big alt" id="back">למטה</button></div></div>`;
+  $("#again").onclick = () => startGame(game); $("#back").onclick = goHome;
+}
+
+/* ===== 1. בלש האירועים ===== */
+function cases() {
+  const fam = filter ? EVENTS.filter(e => (BY[e.a] || {}).p === filter) : EVENTS;
+  const list = shuffle(fam.length >= 4 ? fam : EVENTS).slice(0, 8);
+  let i = 0, score = 0, lives = 3, streak = 0, right = 0, timer = null, mistakes = 0;
+  G.innerHTML = header("בלש האירועים", "var(--gold)") + (timed() ? `<div class="timer"><i id="tbar"></i></div>` : "") + `<div class="gbody"></div>`;
+  const T = 45;
+  function draw() {
+    hud([["תיק", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")], ["רצף", streak], ["", "♥".repeat(lives) + "♡".repeat(3 - lives), "hearts"]]);
+    const e = list[i];
+    const opts = shuffle(e.opts);
+    G.querySelector(".gbody").innerHTML = `<div class="case"><span class="src">${esc(e.src)}</span>${esc(e.pas).replace(/\n/g, "<br>")}<span class="stamp">חסוי</span></div>
+      <div class="qline">${esc(e.q)}</div><div class="opts">${opts.map((o, k) => `<button class="opt" data-o="${esc(o)}"><span class="key">${k + 1}</span>${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
+    G.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(b));
+    draw.t0 = Date.now(); clearInterval(timer);
+    if (!timed()) return;
+    let t = T; const bar = $("#tbar"); bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
+    requestAnimationFrame(() => { bar.style.transition = `transform ${T}s linear`; bar.style.transform = "scaleX(0)"; });
+    timer = setInterval(() => { t--; if (t <= 0) { clearInterval(timer); answer(null); } }, 1000);
+  }
+  function answer(b) {
+    clearInterval(timer); const e = list[i]; const bar = $("#tbar"); if (bar) bar.style.transition = "none";
+    const left = timed() ? Math.max(0, T - (Date.now() - draw.t0) / 1000) : 0;   // no time bonus when the clock is off
+    G.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.o === e.a) x.classList.add("good"); });
+    const ok = b && b.dataset.o === e.a;
+    record(ok, (BY[e.a] || {}).p); if (!ok) track(e.a, false);
+    if (ok) { streak++; right++; const pts = Math.round((100 + left * 4) * (1 + Math.min(streak - 1, 4) * .25)); score += pts; sfx.ok(); burst(...at(b), 40);
+      if (streak > S.bestStreak) S.bestStreak = streak; if (streak >= 5) award("streak5"); if (streak >= 12) award("streak12"); }
+    else { streak = 0; lives--; mistakes++; sfx.bad(); if (b) b.classList.add("bad"); }
+    hud([["תיק", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")], ["רצף", streak], ["", "♥".repeat(Math.max(lives, 0)) + "♡".repeat(3 - Math.max(lives, 0)), "hearts"]]);
+    $("#after").innerHTML = (ok ? "" : `<p class="muted" style="margin:12px 0 0">${b ? "לא הפעם." : "נגמר הזמן."} התשובה: <b style="color:var(--fg)">${esc(e.a)}</b></p>`) + learnCard(e.a) +
+      `<div class="next"><button class="big" id="nx">${lives <= 0 || i === list.length - 1 ? "לסיכום" : "לתיק הבא ⟵"}</button></div>`;
+    $("#nx").onclick = () => { i++; if (lives <= 0 || i >= list.length) end(); else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+    $("#nx").focus({ preventScroll: true });
+    if (innerWidth <= 600) $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function end() { if (right >= 8) award("detective"); if (!mistakes && right === list.length) award("perfect");
+    finish("cases", score, `פתרתם ${right} מתוך ${Math.min(i, list.length)} תיקים${lives <= 0 ? " – נגמרו הלבבות" : ""}`); }
+  const keys = ev => { const n = +ev.key; if (n >= 1 && n <= 4) { const b = G.querySelectorAll(".opt")[n - 1]; if (b && !b.disabled) b.click(); } };
+  addEventListener("keydown", keys); cleanup = () => { clearInterval(timer); removeEventListener("keydown", keys); };
+  draw();
+}
+
+/* ===== 2. מי אני? ===== */
+const STOP = new Set(["הזכות", "זכות", "עקרון", "עיקרון", "חוק", "של", "את", "על", "בין", "תנאי", "הגישה", "סוג", "סוגי", "עם", "היהודי", "ישראל", "מדינת", "מדינה", "בהכרזה", "המדינה"]);
+function maskText(text, term) {
+  const words = term.replace(/[()–\-:״"׳,]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w));
+  let t = text;
+  for (const w of words) { const core = w.replace(/^[הוב]/, ""); if (core.length < 3) continue;
+    t = t.replace(new RegExp(`(^|[\\s(״"'׳–-])([והבלמשכ]{0,2})${core.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^\\s,.;:)״"]*`, "g"), "$1▢▢▢"); }
+  return t;
+}
+function who() {
+  const P = pool().length >= 4 ? pool() : CONCEPTS;
+  const list = shuffle(P).slice(0, 6);
+  let i = 0, score = 0, right = 0, mistakes = 0, streak = 0;
+  G.innerHTML = header("מי אני?", "var(--violet)") + `<div class="gbody"></div>`;
+  function draw() {
+    const c = list[i]; const sents = c.d.split(/(?<=[.!?])\s+/);
+    const clues = [];
+    clues.push(["הנושא", `נושא ${c.p} – ${TOPICS.find(t => t.n === c.p).t}${c.s ? " · " + c.s : ""}`]);
+    if (c.m["מה"]) clues.push(["מה?", c.m["מה"]]);
+    clues.push(["רמז מההגדרה", sents[0]]);
+    if (sents[1]) clues.push(["עוד מההגדרה", sents[1]]);
+    else if (c.m["מי"]) clues.push(["מי?", c.m["מי"]]);
+    const shown = { n: 1 }; const pts = [400, 300, 200, 100];
+    // one decoy from the same topic (needs the later clues) + two from other topics (the first clue rules them out)
+    const same = shuffle(CONCEPTS.filter(x => x.p === c.p && x.t !== c.t)).slice(0, 1);
+    const otherTopics = shuffle([...new Set(CONCEPTS.filter(x => x.p !== c.p).map(x => x.p))]);
+    const far = otherTopics.slice(0, 4 - 1 - same.length).map(p => pick(CONCEPTS.filter(x => x.p === p)));
+    const opts = shuffle([c.t, ...same.map(x => x.t), ...far.map(x => x.t)]);
+    G.querySelector(".gbody").innerHTML = `<div class="who"><div class="mask"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="26" fill="#9b8cff"/><path d="M14 120c4-34 24-48 46-48s42 14 46 48z" fill="#9b8cff"/><path d="M30 38c14-12 46-12 60 0v12c-14 8-46 8-60 0z" fill="#0d1030"/><circle cx="46" cy="44" r="5" fill="#ffc44d"/><circle cx="74" cy="44" r="5" fill="#ffc44d"/></svg><div class="pts" id="pts">400</div></div>
+      <div class="clues" id="clues"></div></div><div class="qline">מי אני?</div><div class="opts">${opts.map((o, k) => `<button class="opt" data-o="${esc(o)}"><span class="key">${k + 1}</span>${esc(o)}</button>`).join("")}</div>
+      <div class="next" id="more"><button class="big alt" id="hintB">רמז נוסף (−100)</button></div><div id="after"></div>`;
+    const drawClues = () => { $("#clues").innerHTML = clues.map((cl, k) => k < shown.n ? `<div class="clue"><b>${esc(cl[0])}</b>${esc(maskText(cl[1], c.t))}</div>` : `<div class="clue lock"><b>רמז ${k + 1}</b>נעול</div>`).join("");
+      $("#pts").textContent = pts[Math.min(shown.n - 1, 3)]; $("#hintB").disabled = shown.n >= clues.length; };
+    drawClues();
+    $("#hintB").onclick = () => { if (shown.n < clues.length) { shown.n++; sfx.click(); drawClues(); } };
+    hud([["דמות", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")], ["רצף", streak]]);
+    G.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === c.t; G.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.o === c.t) x.classList.add("good"); }); $("#hintB").disabled = true;
+      record(ok, c.p); if (!ok) track(c.t, false);
+      if (ok) { const p = pts[Math.min(shown.n - 1, 3)] * (1 + Math.min(streak, 4) * .2); score += Math.round(p); right++; streak++; if (streak > S.bestStreak) S.bestStreak = streak; if (streak >= 5) award("streak5"); sfx.ok(); burst(...at(b), 40); }
+      else { b.classList.add("bad"); mistakes++; streak = 0; sfx.bad(); }
+      hud([["דמות", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")], ["רצף", streak]]);
+      $("#after").innerHTML = learnCard(c.t) + `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "לדמות הבאה ⟵"}</button></div>`;
+      $("#nx").onclick = () => { i++; if (i >= list.length) { if (!mistakes) award("perfect"); finish("who", score, `זיהיתם ${right} מתוך ${list.length} מושגים`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+      $("#nx").focus({ preventScroll: true });
+      if (innerWidth <= 600) $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  const keys = ev => { const n = +ev.key; if (n >= 1 && n <= 4) { const b = G.querySelectorAll(".opt")[n - 1]; if (b && !b.disabled) b.click(); } };
+  addEventListener("keydown", keys); cleanup = () => removeEventListener("keydown", keys);
+  draw();
+}
+
+/* ===== 3. מכונת ההשוואה ===== */
+function compare() {
+  const tables = shuffle(CMP).slice(0, 3);
+  let ti = 0, score = 0, perfectAll = true;
+  G.innerHTML = header("מכונת ההשוואה", "var(--teal)") + `<div class="gbody"></div>`;
+  function draw() {
+    const tb = tables[ti]; const cells = [];
+    tb.rows.forEach(([k, vals], r) => vals.forEach((v, c) => { if (v && v !== "—") cells.push({ r, c, v, id: `${r}-${c}` }); }));
+    let sel = null; const placed = {};
+    hud([["טבלה", `${ti + 1}/${tables.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+    const g = G.querySelector(".gbody");
+    g.innerHTML = `<div class="card"><h3 style="font-size:22px;margin-bottom:6px">${esc(tb.t)}</h3><p class="hint">בחרו כרטיס מהמגש, ואז לחצו על המשבצת שבה הוא צריך להיות. אפשר להחליף עד שבודקים.</p>
+      <div class="cmpwrap"><table class="cmp"><thead><tr><th>תבחין</th>${tb.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
+      ${tb.rows.map(([k, vals], r) => `<tr><td class="crit">${esc(k)}</td>${vals.map((v, c) => v && v !== "—" ? `<td data-col="${esc(tb.cols[c])}"><button class="slot" data-slot="${r}-${c}">?</button></td>` : `<td data-col="${esc(tb.cols[c])}"><div class="slot" style="opacity:.4">—</div></td>`).join("")}</tr>`).join("")}
+      </tbody></table></div><p class="tray-h">גללו את המגש הצידה כדי לראות את כל הכרטיסים.</p><div class="tray" id="tray"></div>
+      <div class="next"><button class="big" id="check" disabled>בדיקה</button></div><div id="after"></div></div>`;
+    const tray = $("#tray");
+    const drawTray = () => { tray.innerHTML = ""; shuffle(cells.filter(x => !Object.values(placed).includes(x.id))).forEach(x => {
+      const b = el("button", { class: "tile" + (sel === x.id ? " sel" : "") }, esc(x.v)); b.onclick = () => { sel = sel === x.id ? null : x.id; sfx.click(); drawTray(); }; tray.appendChild(b); });
+      $("#check").disabled = Object.keys(placed).length < cells.length; };
+    G.querySelectorAll("button.slot").forEach(s => s.onclick = () => {
+      const k = s.dataset.slot;
+      if (sel) { placed[k] = sel; sel = null; } else if (placed[k]) { delete placed[k]; }
+      sfx.click(); G.querySelectorAll("button.slot").forEach(x => { const id = placed[x.dataset.slot]; x.textContent = id ? cells.find(c => c.id === id).v : "?"; x.classList.toggle("filled", !!id); }); drawTray();
+    });
+    drawTray();
+    $("#check").onclick = () => {
+      let good = 0;
+      G.querySelectorAll("button.slot").forEach(x => { const id = placed[x.dataset.slot]; const ok = cells.find(c => c.id === id).v === cells.find(c => c.id === x.dataset.slot).v; x.classList.add(ok ? "ok" : "no"); x.disabled = true; if (ok) good++;
+        if (!ok) x.innerHTML = `<s style="opacity:.6">${esc(cells.find(c => c.id === id).v)}</s><br><b>${esc(cells.find(c => c.id === x.dataset.slot).v)}</b>`; });
+      const pts = good * 60 + (good === cells.length ? 200 : 0); score += pts; record(good === cells.length, null);
+      if (good === cells.length) { sfx.win(); burst(W / 2, H / 3, 120); award("compare"); } else { perfectAll = false; sfx.bad(); }
+      $("#check").remove(); tray.innerHTML = "";
+      $("#after").innerHTML = `<p style="margin:12px 0 0"><b>${good}/${cells.length}</b> משבצות נכונות · +${pts} נקודות</p>${tb.note ? `<p class="muted" style="margin:6px 0 0">${esc(tb.note)}</p>` : ""}
+        <div class="next"><button class="big" id="nx">${ti === tables.length - 1 ? "לסיכום" : "לטבלה הבאה ⟵"}</button></div>`;
+      hud([["טבלה", `${ti + 1}/${tables.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+      $("#nx").onclick = () => { ti++; if (ti >= tables.length) { if (perfectAll) award("perfect"); finish("cmp", score, `השלמתם ${tables.length} טבלאות השוואה`, `<p class="muted" style="max-width:50ch">בבגרות: תבחין + ״לעומת / ואילו״ + רכיב מול רכיב.</p>`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+    };
+  }
+  draw();
+}
+
+/* ===== 4. סערת ברקים ===== */
+function bolt() {
+  const P = pool().length >= 4 ? pool() : CONCEPTS;
+  let score = 0, combo = 0, right = 0, total = 0, left = 60, cur = null, lock = false, timer = null;
+  const TM = timed(), N = 20;   // clock off → a round of N statements
+  const H = () => hud([TM ? ["זמן", left] : ["הגדרה", `${Math.min(total + 1, N)}/${N}`], ["ניקוד", score.toLocaleString("he-IL")], ["נכון", `${right}/${total}`]]);
+  G.innerHTML = header("סערת ברקים", "var(--coral)") + (TM ? `<div class="timer"><i id="tbar"></i></div>` : "") + `<div class="gbody"><div class="bolt-stage">
+    <div class="statement" id="st"><div class="term" id="stT"></div><div class="def" id="stD"></div></div><div class="combo" id="combo"></div>
+    <div class="tf"><button class="yes" id="yesB">✓ נכון</button><button class="no" id="noB">✗ לא נכון</button></div>
+    <p class="hint kbd-hint">מקלדת: חץ ימינה = נכון · חץ שמאלה = לא נכון</p></div></div>`;
+  const short = c => (c.m["מה"] && c.m["מה"].length > 12 ? c.m["מה"] : c.d.split(/(?<=[.!?])\s+/)[0]);
+  function next() {
+    const c = pick(P); const truth = Math.random() < .5; let shownC = c;
+    if (!truth) { const same = CONCEPTS.filter(x => x.p === c.p && x.t !== c.t); shownC = pick(same.length ? same : CONCEPTS.filter(x => x.t !== c.t)); }
+    cur = { c, truth, shownC };
+    $("#stT").textContent = c.t; $("#stD").textContent = maskText(short(shownC), shownC.t); $("#st").className = "statement"; lock = false;
+  }
+  function ans(yes) {
+    if (lock || (TM && left <= 0) || (!TM && total >= N)) return; lock = true; total++;
+    const ok = yes === cur.truth; record(ok, cur.c.p); if (!ok) track(cur.c.t, false);
+    if (ok) { combo++; right++; score += 50 * (1 + Math.min(combo - 1, 9) * .2) | 0; $("#st").classList.add("flash-ok"); sfx.ok(); if (combo > S.bestStreak) S.bestStreak = combo; if (combo >= 5) award("streak5"); if (combo >= 12) award("streak12"); }
+    else { combo = 0; $("#st").classList.add("flash-bad"); sfx.bad(); }
+    $("#combo").textContent = combo >= 2 ? `קומבו ×${combo}` : (ok ? "" : `✗ ${cur.truth ? "זה היה נכון" : "ההגדרה שייכת ל" + cur.shownC.t}`);
+    H();
+    setTimeout(!TM && total >= N ? end : next, ok ? 380 : 1100);
+  }
+  function end() { clearInterval(timer); removeEventListener("keydown", keys); if (total >= 10 && right === total) award("perfect");
+    finish("bolt", score, `${right} תשובות נכונות מתוך ${total} · דיוק ${total ? Math.round(100 * right / total) : 0}%${TM ? "" : " · בלי שעון"}`); }
+  $("#yesB").onclick = () => ans(true); $("#noB").onclick = () => ans(false);
+  const keys = e => { if (e.key === "ArrowRight") ans(true); if (e.key === "ArrowLeft") ans(false); };
+  addEventListener("keydown", keys);
+  H();
+  if (TM) {
+    const bar = $("#tbar"); bar.style.transform = "scaleX(1)"; requestAnimationFrame(() => { bar.style.transition = "transform 60s linear"; bar.style.transform = "scaleX(0)"; });
+    timer = setInterval(() => { left--; H(); if (left <= 0) end(); }, 1000);
+  }
+  cleanup = () => { clearInterval(timer); removeEventListener("keydown", keys); };
+  next();
+}
+
+/* ===== 5. תשובה מלאה – ציינו + הציגו ===== */
+function full() {
+  const fam0 = EVENTS.filter(e => BY[e.a] && BY[e.a].c.length >= 2);
+  const fam = filter ? fam0.filter(e => BY[e.a].p === filter) : fam0;
+  const list = shuffle(fam.length >= 3 ? fam : fam0).slice(0, 5);
+  let i = 0, score = 0, perfect = 0;
+  G.innerHTML = header("תשובה מלאה", "var(--gold)") + `<div class="gbody"></div>`;
+  const H = () => hud([["אירוע", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+  function draw() {
+    H(); const e = list[i];
+    G.querySelector(".gbody").innerHTML = `<div class="case"><span class="src">${esc(e.src)}</span>${esc(e.pas).replace(/\n/g, "<br>")}</div>
+      <div class="qline">${esc(e.q)}</div><span class="step">שלב 1 · ציינו</span><div class="opts">${shuffle(e.opts).map((o, k) => `<button class="opt" data-o="${esc(o)}"><span class="key">${k + 1}</span>${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
+    G.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === e.a; G.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.o === e.a) x.classList.add("good"); });
+      record(ok, BY[e.a].p); if (!ok) track(e.a, false); let s1 = 0;
+      if (ok) { s1 = 100; sfx.ok(); burst(...at(b), 30); } else { b.classList.add("bad"); sfx.bad(); }
+      score += s1; H(); step2(ok);
+    });
+  }
+  function step2(ok1) {
+    const e = list[i], c = BY[e.a];
+    const right = c.c.slice(0, 5);
+    const others = shuffle(CONCEPTS.filter(x => x.t !== c.t && x.p === c.p).flatMap(x => x.c)).filter(x => !right.includes(x));
+    const far = shuffle(CONCEPTS.filter(x => x.p !== c.p).flatMap(x => x.c));
+    const wrong = [...others.slice(0, 2), ...far].filter((x, k, a) => a.indexOf(x) === k && !right.includes(x)).slice(0, 3);
+    const items = shuffle([...right.map(t => ({ t, ok: true })), ...wrong.map(t => ({ t, ok: false }))]);
+    $("#after").innerHTML = `<div class="card" style="margin-top:14px">${ok1 ? "" : `<p class="muted" style="margin:0 0 8px">התשובה הנכונה: <b style="color:var(--fg)">${esc(e.a)}</b> – עכשיו הציגו אותה.</p>`}
+      <span class="step">שלב 2 · הציגו</span><div class="qline" style="margin-top:4px">סמנו את כל הרכיבים של ההגדרה של ״${esc(e.a)}״ – ורק אותם</div>
+      <div class="chips">${items.map((x, k) => `<button class="chip" aria-pressed="false" data-k="${k}"><span class="box">✓</span><span>${esc(x.t)}</span></button>`).join("")}</div>
+      <div class="next"><button class="big" id="chk">בדיקה</button></div><div id="after2"></div></div>`;
+    G.querySelectorAll(".chip").forEach(ch => ch.onclick = () => { ch.setAttribute("aria-pressed", ch.getAttribute("aria-pressed") === "true" ? "false" : "true"); sfx.click(); });
+    $("#chk").onclick = () => {
+      let good = 0, bad = 0;
+      G.querySelectorAll(".chip").forEach(ch => { const x = items[+ch.dataset.k], on = ch.getAttribute("aria-pressed") === "true"; ch.disabled = true;
+        if (x.ok && on) { ch.classList.add("good"); good++; } else if (x.ok) ch.classList.add("miss"); else if (on) { ch.classList.add("bad"); bad++; } });
+      const all = good === right.length && !bad; const pts = good * 40 - bad * 30 + (all ? 120 : 0); score += Math.max(0, pts);
+      record(all, c.p); if (all) { sfx.win(); burst(W / 2, innerHeight / 3, 90); } else { sfx.bad(); track(c.t, false); } H();
+      $("#chk").remove();
+      $("#after2").innerHTML = `<p style="margin:12px 0 0"><b>${good}/${right.length}</b> רכיבים נכונים${bad ? ` · ${bad} רכיבים שלא שייכים` : ""} · מסגרת מקווקוות ירוקה = רכיב שפספסתם</p>` +
+        (e.ss ? `<div class="next"><button class="big" id="to3">לשלב 3 · צטטו ⟵</button></div><div id="after3"></div>` : "");
+      if (e.ss) $("#to3").onclick = () => { $("#to3").parentNode.remove(); step3(ok1 && all); };
+      else endEvent(ok1 && all);
+      if (innerWidth <= 600) $("#after2").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  }
+  function step3(soFar) {
+    const e = list[i], c = BY[e.a];
+    const box = $("#after3");
+    box.innerHTML = `<div class="card" style="margin-top:14px"><span class="step">שלב 3 · צטטו</span><div class="qline" style="margin-top:4px">לחצו על המשפט בקטע שמראה ש״${esc(e.a)}״ בא לידי ביטוי</div>
+      <div class="chips">${e.ss.map((s, k) => `<button class="chip" data-k="${k}"><span class="box">״</span><span>${esc(s)}</span></button>`).join("")}</div><div id="after4"></div></div>`;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    box.querySelectorAll(".chip").forEach(ch => ch.onclick = () => {
+      const k = +ch.dataset.k, ok = e.cite_ok.includes(k);
+      box.querySelectorAll(".chip").forEach(x => { x.disabled = true; const j = +x.dataset.k; if (j === e.cite) x.classList.add("good"); else if (e.cite_ok.includes(j)) x.classList.add("miss"); });
+      if (!ok) ch.classList.add("bad");
+      record(ok, c.p);
+      if (ok) { score += k === e.cite ? 150 : 120; sfx.ok(); burst(...at(ch), 40); } else sfx.bad();
+      H();
+      $("#after4").innerHTML = `<p style="margin:12px 0 0">${ok ? (k === e.cite ? "בדיוק המשפט הנכון!" : "גם הציטוט הזה מתקבל. המשפט המודגש בירוק הוא הטוב ביותר.") : "לא המשפט הזה. המשפט הנכון מודגש בירוק."}</p>
+        <div class="learn" style="border-right-color:var(--gold)"><h4 style="color:var(--gold)">הסבירו – כך מקשרים את הציטוט להגדרה</h4><p>${esc(e.why)}</p></div>`;
+      endEvent(soFar && ok);
+    });
+  }
+  function endEvent(allOk) {
+    const holder = $("#after4") || $("#after2");
+    if (allOk) { perfect++; award("full"); sfx.win(); burst(W / 2, innerHeight / 3, 120); }
+    holder.insertAdjacentHTML("beforeend", learnCard(list[i].a) + `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "לאירוע הבא ⟵"}</button></div>`);
+    $("#nx").onclick = () => { i++; if (i >= list.length) { if (perfect === list.length) award("perfect"); finish("full", score, `${perfect} תשובות מלאות ומושלמות מתוך ${list.length}`, `<p class="muted" style="max-width:52ch">בבגרות: ציינו = שם המושג · הציגו = כל רכיבי ההגדרה · צטטו = המשפט מהקטע · הסבירו = מה בציטוט מתאים לאיזה רכיב בהגדרה.</p>`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+  }
+  draw();
+}
+
+/* ===== 6. חמשת הממים ===== */
+function fivem() {
+  const ORDER = ["מה", "מדוע", "מתי", "מאיפה", "מי"];
+  const base = CONCEPTS.filter(c => Object.keys(c.m || {}).length >= 3);
+  const fam = filter ? base.filter(c => c.p === filter) : base;
+  const list = shuffle(fam.length >= 2 ? fam : base).slice(0, 4);
+  let i = 0, score = 0, allPerfect = true;
+  G.innerHTML = header("חמשת הממים", "var(--teal)") + `<div class="gbody"></div>`;
+  function draw() {
+    const c = list[i]; const keys = ORDER.filter(k => c.m[k]);
+    const cells = keys.map(k => ({ k, v: c.m[k] }));
+    let sel = null; const placed = {};
+    hud([["מושג", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+    G.querySelector(".gbody").innerHTML = `<div class="card"><h3 style="font-size:24px;color:var(--gold);margin-bottom:4px">${esc(c.t)}</h3><p class="hint">בחרו תשובה מהמגש, ואז לחצו על השאלה שהיא עונה עליה.</p>
+      <div class="msgrid" style="margin-top:12px">${keys.map(k => `<div class="mslab">${esc(k)}?</div><button class="slot" data-slot="${esc(k)}">?</button>`).join("")}</div>
+      <p class="tray-h">גללו את המגש הצידה כדי לראות את כל הכרטיסים.</p><div class="tray" id="tray"></div><div class="next"><button class="big" id="check" disabled>בדיקה</button></div><div id="after"></div></div>`;
+    const tray = $("#tray");
+    const drawTray = () => { tray.innerHTML = ""; shuffle(cells.filter(x => !Object.values(placed).includes(x.k))).forEach(x => {
+      const b = el("button", { class: "tile" + (sel === x.k ? " sel" : "") }, esc(x.v)); b.onclick = () => { sel = sel === x.k ? null : x.k; sfx.click(); drawTray(); }; tray.appendChild(b); });
+      $("#check").disabled = Object.keys(placed).length < cells.length; };
+    G.querySelectorAll("button.slot").forEach(s => s.onclick = () => { const k = s.dataset.slot;
+      if (sel) { for (const q in placed) if (placed[q] === sel) delete placed[q]; placed[k] = sel; sel = null; } else if (placed[k]) delete placed[k];
+      sfx.click(); G.querySelectorAll("button.slot").forEach(x => { const id = placed[x.dataset.slot]; x.textContent = id ? c.m[id] : "?"; x.classList.toggle("filled", !!id); }); drawTray(); });
+    drawTray();
+    $("#check").onclick = () => {
+      let good = 0;
+      G.querySelectorAll("button.slot").forEach(x => { const ok = placed[x.dataset.slot] === x.dataset.slot; x.classList.add(ok ? "ok" : "no"); x.disabled = true; if (ok) good++;
+        else x.innerHTML = `<s style="opacity:.6">${esc(c.m[placed[x.dataset.slot]])}</s><br><b>${esc(c.m[x.dataset.slot])}</b>`; });
+      const all = good === cells.length; const pts = good * 50 + (all ? 150 : 0); score += pts; record(all, c.p); if (!all) track(c.t, false);
+      if (all) { sfx.win(); burst(W / 2, H / 3, 100); award("fivem"); } else { allPerfect = false; sfx.bad(); }
+      $("#check").remove(); tray.innerHTML = "";
+      $("#after").innerHTML = `<p style="margin:12px 0 0"><b>${good}/${cells.length}</b> במקום · +${pts} נקודות</p>` + learnCard(c.t) + `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "למושג הבא ⟵"}</button></div>`;
+      hud([["מושג", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+      $("#nx").onclick = () => { i++; if (i >= list.length) { if (allPerfect) award("perfect"); finish("fivem", score, `סידרתם את חמשת הממים של ${list.length} מושגים`, `<p class="muted" style="max-width:52ch">טיפ: בבגרות, הגדרה שעונה על ״מה? מדוע? מי?״ היא בדרך כלל הגדרה מלאה.</p>`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+    };
+  }
+  draw();
+}
+
+/* ===== 7. השלימו את ההגדרה ===== */
+const CSTOP = new Set(["היא", "הוא", "הם", "הן", "של", "את", "על", "עם", "בין", "כדי", "אבל", "וגם", "כמו", "לפי", "אשר", "שלא", "שהם", "שהיא", "שהוא", "יותר", "כאשר", "רק", "גם", "לא", "או", "כל", "זה", "זו", "אין", "יש", "למשל", "בכל", "אחד", "אחת", "שני", "שתי", "באופן", "במדינה", "המדינה", "מדינה", "ישראל", "בישראל", "כלומר"]);
+function clozeWords(c) {
+  const termW = new Set(c.t.replace(/[()–\-:״"׳,]/g, " ").split(/\s+/).map(w => w.replace(/^[הוב]/, "")));
+  const toks = c.d.split(/(\s+)/);
+  const cand = [];
+  toks.forEach((t, k) => { const w = t.replace(/^[(״"'׳]+|[.,;:)״"'׳]+$/g, ""); if (w.length >= 4 && !CSTOP.has(w) && !/\d/.test(w) && !termW.has(w.replace(/^[הוב]/, "")) && !/[A-Za-z]/.test(w)) cand.push({ k, w }); });
+  return { toks, cand };
+}
+function cloze() {
+  const base = CONCEPTS.filter(c => c.d.length > 60 && c.d.length < 420);
+  const fam = filter ? base.filter(c => c.p === filter) : base;
+  const list = shuffle(fam.length >= 3 ? fam : base).slice(0, 5);
+  let i = 0, score = 0, perfectRounds = 0;
+  G.innerHTML = header("השלימו את ההגדרה", "var(--violet)") + `<div class="gbody"></div>`;
+  function draw() {
+    const c = list[i]; const { toks, cand } = clozeWords(c);
+    const n = Math.min(4, Math.max(2, Math.round(cand.length / 6)));
+    const blanks = shuffle(cand).slice(0, n).sort((a, b) => a.k - b.k);
+    const answers = blanks.map(b => b.w);
+    const pool2 = [...new Set(CONCEPTS.filter(x => x.p === c.p && x.t !== c.t).flatMap(x => clozeWords(x).cand.map(z => z.w)))].filter(w => !answers.includes(w) && !c.d.includes(w));
+    const decoys = shuffle(pool2.length >= 3 ? pool2 : [...new Set(CONCEPTS.flatMap(x => clozeWords(x).cand.map(z => z.w)))].filter(w => !c.d.includes(w))).slice(0, 3);
+    const bank = shuffle([...answers, ...decoys]);
+    const fill = Array(blanks.length).fill(null);
+    hud([["הגדרה", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+    const render = () => {
+      let bi = 0; const html = toks.map((t, k) => { const b = blanks.findIndex(x => x.k === k); if (b < 0) return esc(t);
+        const w = blanks[b].w, pre = t.slice(0, t.indexOf(w)), post = t.slice(t.indexOf(w) + w.length);
+        return `${esc(pre)}<button class="blank" data-b="${b}">${fill[b] ? esc(fill[b]) : "&nbsp;?&nbsp;"}</button>${esc(post)}`; }).join("");
+      $("#cz").innerHTML = html;
+      $("#bank").innerHTML = bank.map((w, k) => `<button class="word" data-w="${k}" ${fill.includes(w) ? "disabled" : ""}>${esc(w)}</button>`).join("");
+      G.querySelectorAll(".blank").forEach(b => b.onclick = () => { fill[+b.dataset.b] = null; sfx.click(); render(); });
+      G.querySelectorAll(".word").forEach(b => b.onclick = () => { const j = fill.indexOf(null); if (j < 0) return; fill[j] = bank[+b.dataset.w]; sfx.click(); render(); });
+      $("#check").disabled = fill.includes(null);
+    };
+    G.querySelector(".gbody").innerHTML = `<div class="card"><h3 style="font-size:24px;color:var(--gold);margin-bottom:6px">${esc(c.t)}</h3><p class="hint">לחצו על מילה – היא נכנסת לחור הריק הבא. לחיצה על מילה בתוך ההגדרה מחזירה אותה. ${decoys.length} מהמילים במאגר הן מלכודות.</p>
+      <p class="cloze" id="cz"></p><div class="bank" id="bank"></div><div class="next"><button class="big" id="check" disabled>בדיקה</button></div><div id="after"></div></div>`;
+    render();
+    $("#check").onclick = () => {
+      let good = 0; G.querySelectorAll(".blank").forEach(b => { const k = +b.dataset.b, ok = fill[k] === blanks[k].w; b.classList.add(ok ? "ok" : "no"); b.disabled = true; if (ok) good++; else b.innerHTML = `<s style="opacity:.6">${esc(fill[k])}</s> ${esc(blanks[k].w)}`; });
+      G.querySelectorAll(".word").forEach(b => b.disabled = true);
+      const all = good === blanks.length; const pts = good * 60 + (all ? 100 : 0); score += pts; record(all, c.p); if (!all) track(c.t, false);
+      if (all) { perfectRounds++; sfx.win(); burst(W / 2, H / 3, 90); award("cloze"); } else sfx.bad();
+      $("#check").remove();
+      $("#after").innerHTML = `<p style="margin:12px 0 0"><b>${good}/${blanks.length}</b> מילים במקום · +${pts} נקודות</p>` + (c.mn ? `<p class="muted">תומך זיכרון: ${esc(c.mn.split("\n")[0])}</p>` : "") +
+        `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "להגדרה הבאה ⟵"}</button></div>`;
+      hud([["הגדרה", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")]]);
+      $("#nx").onclick = () => { i++; if (i >= list.length) { if (perfectRounds === list.length) award("perfect"); finish("cloze", score, `${perfectRounds} הגדרות מושלמות מתוך ${list.length}`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+    };
+  }
+  draw();
+}
+
+/* ===== 8. זוגות ===== */
+function memory() {
+  const P0 = (pool().length >= 6 ? pool() : CONCEPTS).filter(c => (c.c && c.c[0]) || c.m["מה"]);
+  const pick6 = shuffle(P0).slice(0, 6);
+  const shortDef = c => maskText(c.m["מה"] && c.m["מה"].length > 10 ? c.m["מה"] : (c.c[0] || c.d.split(/(?<=[.!?])\s+/)[0]), c.t);
+  const cards = shuffle(pick6.flatMap((c, k) => [{ k, kind: "term", txt: c.t }, { k, kind: "def", txt: shortDef(c) }]));
+  let open = [], done = 0, tries = 0, lock = false, t0 = Date.now(), timer = null;
+  G.innerHTML = header("זוגות", "var(--coral)") + `<div class="gbody"><p class="hint" style="margin-bottom:12px">הפכו שני קלפים: מושג + ההגדרה הפשוטה שלו.</p><div class="mem" id="mem"></div></div>`;
+  const TM = timed();
+  const H = () => hud([["זוגות", `${done}/6`], ["ניסיונות", tries], ...(TM ? [["זמן", Math.round((Date.now() - t0) / 1000)]] : [])]);
+  if (TM) timer = setInterval(H, 1000); H();
+  const grid = $("#mem");
+  cards.forEach((x, n) => { const b = el("button", { class: "mc", "aria-label": "קלף סגור" }, `<span class="back">?</span>`); b.onclick = () => flip(b, n); grid.appendChild(b); });
+  function flip(b, n) {
+    if (lock || b.classList.contains("open") || b.classList.contains("done")) return;
+    const x = cards[n]; b.classList.add("open"); if (x.kind === "term") b.classList.add("term"); b.innerHTML = esc(x.txt); b.setAttribute("aria-label", x.txt); sfx.click(); open.push([b, n]);
+    if (open.length < 2) return;
+    tries++; const [[b1, n1], [b2, n2]] = open; open = [];
+    if (cards[n1].k === cards[n2].k && cards[n1].kind !== cards[n2].kind) {
+      done++; record(true, pick6[cards[n1].k].p); sfx.ok(); burst(...at(b2), 30);
+      setTimeout(() => { b1.classList.add("done"); b2.classList.add("done"); }, 250);
+      if (done === 6) { clearInterval(timer); const secs = Math.round((Date.now() - t0) / 1000);
+        const score = Math.max(100, 1200 - (tries - 6) * 60 - (TM ? Math.max(0, secs - 40) * 4 : 0)); if (tries <= 10) award("memory");
+        setTimeout(() => { G.querySelector(".gbody").insertAdjacentHTML("beforeend", ""); finish("memory", score, TM ? `${tries} ניסיונות · ${secs} שניות` : `${tries} ניסיונות`, `<div style="text-align:right;max-width:640px">${pick6.map(c => learnCard(c.t)).join("")}</div>`); }, 700); }
+    } else { record(false, null); sfx.bad(); lock = true; setTimeout(() => { [b1, b2].forEach(x => { x.classList.remove("open", "term"); x.innerHTML = `<span class="back">?</span>`; x.setAttribute("aria-label", "קלף סגור"); }); lock = false; }, 1100); }
+    H();
+  }
+  cleanup = () => clearInterval(timer);
+}
+
+/* ===== 9. איש תלוי – guess the concept letter by letter ===== */
+const FINAL = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+const baseL = ch => FINAL[ch] || ch;
+const isHeb = ch => /[א-ת]/.test(ch);
+const ABC = "אבגדהוזחטיכלמנסעפצקרשת".split("");
+function hang() {
+  const word = c => c.t.replace(/\s*\(.*?\)\s*/g, " ").trim();
+  const ok4 = c => { const n = [...word(c)].filter(isHeb).length; return n >= 3 && n <= 26; };
+  const P = (pool().filter(ok4).length >= 5 ? pool() : CONCEPTS).filter(ok4);
+  const list = shuffle(P).slice(0, 5), MAX = 6;
+  let i = 0, score = 0, right = 0, perfectAll = true;
+  G.innerHTML = header("איש תלוי", "var(--ok)") + `<div class="gbody"></div>`;
+  const PARTS = [
+    '<circle class="part" cx="140" cy="62" r="16" fill="none" stroke="#f3f1ff" stroke-width="5"/>',
+    '<path class="part" d="M140 78v52" stroke="#f3f1ff" stroke-width="5" stroke-linecap="round"/>',
+    '<path class="part" d="M140 92l-22 20" stroke="#f3f1ff" stroke-width="5" stroke-linecap="round"/>',
+    '<path class="part" d="M140 92l22 20" stroke="#f3f1ff" stroke-width="5" stroke-linecap="round"/>',
+    '<path class="part" d="M140 130l-18 30" stroke="#f3f1ff" stroke-width="5" stroke-linecap="round"/>',
+    '<path class="part" d="M140 130l18 30" stroke="#f3f1ff" stroke-width="5" stroke-linecap="round"/>'];
+  function draw() {
+    const c = list[i], w = word(c);
+    const need = new Set([...w].filter(isHeb).map(baseL));
+    const got = new Set(), bad = new Set(); let over = false, hintUsed = false, clueUsed = false;
+    const clueTxt = maskText(c.m["מה"] && c.m["מה"].length > 10 ? c.m["מה"] : c.d.split(/(?<=[.!?])\s+/)[0], c.t);
+    const topic = TOPICS.find(t => t.n === c.p);
+    G.querySelector(".gbody").innerHTML = `<div class="card"><div class="hang">
+      <svg viewBox="0 0 200 190" aria-hidden="true"><path d="M20 180h110M50 180V14h90v32" stroke="#38e08b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 50l34-36" stroke="#38e08b" stroke-width="5" stroke-linecap="round"/>${PARTS.join("")}</svg>
+      <div><div class="hclue"><b>נושא</b>${esc(topic ? `${c.p} – ${maskText(topic.t, c.t)}` : c.p)}</div><div class="hclue" id="hclue" hidden><b>רמז</b>${esc(clueTxt)}</div>
+      <div class="hword" id="hw"></div><p class="muted" id="hstat" style="margin:0"></p></div></div>
+      <div class="keys" id="keys">${ABC.map(l => `<button data-l="${l}" aria-label="האות ${l}">${l}</button>`).join("")}</div>
+      <div class="next"><button class="big alt" id="hintD">רמז מההגדרה (−30)</button><button class="big alt" id="hintL">גלו אות (−40)</button></div><div id="after"></div></div>`;
+    const drawWord = () => {
+      $("#hw").innerHTML = w.split(/\s+/).map(part => `<span class="w">${[...part].map(ch => isHeb(ch)
+        ? `<span class="l${over && !got.has(baseL(ch)) ? " miss" : ""}">${got.has(baseL(ch)) || over ? ch : ""}</span>` : `<span class="l p">${esc(ch)}</span>`).join("")}</span>`).join("");
+      G.querySelectorAll(".hang .part").forEach((p, k) => p.classList.toggle("on", k < bad.size));
+      $("#hstat").textContent = `טעויות: ${bad.size} מתוך ${MAX}`;
+      hud([["מושג", `${i + 1}/${list.length}`], ["ניקוד", score.toLocaleString("he-IL")], ["", "♥".repeat(MAX - bad.size) + "♡".repeat(bad.size), "hearts"]]);
+    };
+    const guess = l => {
+      if (over || got.has(l) || bad.has(l)) return;
+      const b = G.querySelector(`.keys [data-l="${l}"]`); if (b) b.disabled = true;
+      if (need.has(l)) { got.add(l); b && b.classList.add("y"); sfx.ok(); } else { bad.add(l); b && b.classList.add("n"); sfx.bad(); }
+      const won = [...need].every(x => got.has(x)), lost = bad.size >= MAX;
+      if (won || lost) end(won);
+      drawWord();
+    };
+    function end(won) {
+      over = true; G.querySelectorAll(".keys button").forEach(x => x.disabled = true); $("#hintL").disabled = true; $("#hintD").disabled = true;
+      record(won, c.p); if (!won) track(c.t, false);
+      if (won) { const pts = 100 + (MAX - bad.size) * 30 - (hintUsed ? 40 : 0) - (clueUsed ? 30 : 0); score += pts; right++; sfx.win(); burst(W / 2, H / 3, 80); if (!bad.size && !hintUsed) award("hang"); }
+      else perfectAll = false;
+      if (bad.size) perfectAll = false;
+      $("#after").innerHTML = `<p class="muted" style="margin:12px 0 0">${won ? `כל הכבוד! ${bad.size ? `${bad.size} טעויות` : "בלי אף טעות"}.` : `נגמרו הניסיונות. המושג: <b style="color:var(--fg)">${esc(c.t)}</b>`}</p>` + learnCard(c.t) +
+        `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "למושג הבא ⟵"}</button></div>`;
+      $("#nx").onclick = () => { i++; if (i >= list.length) { if (perfectAll) award("perfect"); finish("hang", score, `ניחשתם ${right} מתוך ${list.length} מושגים`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+      $("#nx").focus({ preventScroll: true });
+      if (innerWidth <= 600) $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    G.querySelectorAll(".keys button").forEach(b => b.onclick = () => guess(b.dataset.l));
+    $("#hintD").onclick = () => { if (over) return; clueUsed = true; $("#hclue").hidden = false; $("#hintD").disabled = true; sfx.click(); };
+    $("#hintL").onclick = () => { const hidden = [...need].filter(x => !got.has(x)); if (!hidden.length || over) return; hintUsed = true; $("#hintL").disabled = true; guess(pick(hidden)); };
+    hang.guess = guess;
+    drawWord();
+  }
+  const keys = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const l = baseL(e.key || ""); if (l.length === 1 && isHeb(l) && hang.guess) hang.guess(l); };
+  addEventListener("keydown", keys); cleanup = () => { removeEventListener("keydown", keys); hang.guess = null; };
+  draw();
+}
+
+/* ===== משימת היום – same 5 events for everyone, seeded by the date ===== */
+const APP_URL = "https://orenbachar26.github.io/civics-bagrut/mivtza/";
+function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+function daily() {
+  const d = today(), rnd = seeded("mivtza-" + d);
+  const idx = EVENTS.map((_, k) => k).sort(() => rnd() - .5);
+  const used = new Set(), list = [];
+  for (const k of idx) { const e = EVENTS[k]; if (used.has(e.pas)) continue; used.add(e.pas); list.push(e); if (list.length === 5) break; }   // 5 different passages
+  const past = S.daily.days[d];
+  let i = 0, res = [], score = 0;
+  G.innerHTML = header("משימת היום", "var(--gold)") + `<div class="gbody"></div>`;
+  if (past) return showEnd(past, true);
+  const H = () => hud([["אירוע", `${i + 1}/5`], ["ניקוד", score]]);
+  function draw() {
+    H(); const e = list[i];
+    G.querySelector(".gbody").innerHTML = `<div class="case"><span class="src">${esc(e.src)}</span>${esc(e.pas).replace(/\n/g, "<br>")}</div>
+      <div class="qline">${esc(e.q)}</div><div class="opts">${seededShuffle(e.opts, rnd).map((o, k) => `<button class="opt" data-o="${esc(o)}"><span class="key">${k + 1}</span>${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
+    G.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === e.a; G.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.o === e.a) x.classList.add("good"); });
+      res.push(ok ? 1 : 0); record(ok, (BY[e.a] || {}).p); if (!ok) { track(e.a, false); b.classList.add("bad"); sfx.bad(); } else { score += 120; sfx.ok(); burst(...at(b), 30); }
+      H();
+      $("#after").innerHTML = learnCard(e.a) + `<div class="next"><button class="big" id="nx">${i === 4 ? "לתוצאה של היום" : "לאירוע הבא ⟵"}</button></div>`;
+      $("#nx").onclick = () => { i++; if (i < 5) { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } else saveDay(); };
+      if (innerWidth <= 600) $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  function saveDay() {
+    const dl = S.daily, y = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+    dl.streak = dl.last === y ? dl.streak + 1 : (dl.last === d ? dl.streak : 1); dl.last = d; dl.days[d] = res;
+    if (dl.streak >= 3) award("daily3"); if (dl.streak >= 7) award("daily7");
+    const bonus = 50 * Math.min(dl.streak, 7); score += bonus;
+    S.best.daily = Math.max(S.best.daily || 0, score); addXP(score); award("first"); save(); sfx.win(); burst(W / 2, H0 / 3, 140);
+    showEnd(res, false, bonus);
+  }
+  function showEnd(r, again, bonus = 0) {
+    const right = r.reduce((a, b) => a + b, 0), grid = r.map(x => x ? "🟩" : "🟥").join(""), dd = d.slice(8, 10) + "." + d.slice(5, 7);
+    const text = `מבצע בגרות באזרחות · משימת היום ${dd}\n${grid} ${right}/5 · 🔥 רצף ${S.daily.streak}\n${APP_URL}`;
+    G.querySelector(".gbody").innerHTML = `<div class="card result"><div class="muted">${again ? "כבר שיחקתם היום – חזרו מחר לאתגר חדש" : "משימת היום הושלמה"}</div><div class="grid5">${grid}</div>
+      <div class="score">${right}/5</div><div class="sub">🔥 רצף של ${S.daily.streak} ימים${bonus ? ` · בונוס רצף +${bonus}` : ""}</div>
+      <p class="muted" style="max-width:46ch;margin:0">כל הכיתה מקבלת היום את אותם 5 אירועים. שתפו את התוצאה – בלי לגלות את התשובות 😉</p>
+      <div class="next" style="justify-content:center"><button class="big" id="shWa">שתפו בוואטסאפ</button><button class="big alt" id="shCp">העתקת התוצאה</button><button class="big alt" id="back">למטה</button></div></div>`;
+    $("#shWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    $("#shCp").onclick = async () => { try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("התוצאה הועתקה"); } } catch (e) { try { await navigator.clipboard.writeText(text); toast("התוצאה הועתקה"); } catch (e2) {} } };
+    $("#back").onclick = goHome;
+  }
+  const H0 = innerHeight;
+  draw();
+}
+function seededShuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ===== תיק הטעויות – Leitner review ===== */
+function review() {
+  const list = shuffle(due()).slice(0, 8).map(t => BY[t]);
+  G.innerHTML = header("תיק הטעויות שלי", "var(--teal)") + `<div class="gbody"></div>`;
+  if (!list.length) {
+    const waiting = Object.keys(S.box).length;
+    G.querySelector(".gbody").innerHTML = `<div class="card result"><div class="score">📁</div><div class="sub">${waiting ? `אין כרגע מושגים לחזרה. ${waiting} מושגים יחזרו בימים הקרובים – כך זוכרים לאורך זמן.` : "התיק ריק! כל מושג שתטעו בו במשחקים ייכנס לכאן, ויחזור אחרי יום, שלושה ימים ושבוע – עד שתדעו אותו."}</div>
+      <div class="next" style="justify-content:center"><button class="big" id="back">למטה</button></div></div>`;
+    $("#back").onclick = goHome; return;
+  }
+  let i = 0, score = 0, right = 0;
+  function draw() {
+    const c = list[i];
+    hud([["מושג", `${i + 1}/${list.length}`], ["ניקוד", score]]);
+    const same = shuffle(CONCEPTS.filter(x => x.p === c.p && x.t !== c.t)), other = shuffle(CONCEPTS.filter(x => x.p !== c.p));
+    const opts = shuffle([c.t, ...[...same, ...other].slice(0, 3).map(x => x.t)]);
+    const box = (S.box[c.t] || { b: 0 }).b;
+    G.querySelector(".gbody").innerHTML = `<div class="card"><span class="step">קופסה ${box + 1} מתוך 3</span><div class="qline" style="margin-top:4px">איזה מושג מוגדר כאן?</div>
+      <p style="font-size:18px;line-height:1.7">${esc(maskText(c.d.split(/(?<=[.!?])\s+/).slice(0, 2).join(" "), c.t))}</p></div>
+      <div class="opts" style="margin-top:14px">${opts.map((o, k) => `<button class="opt" data-o="${esc(o)}"><span class="key">${k + 1}</span>${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
+    G.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === c.t; G.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.o === c.t) x.classList.add("good"); });
+      record(ok, c.p); track(c.t, ok);
+      if (ok) { right++; score += 100; sfx.ok(); burst(...at(b), 30); } else { b.classList.add("bad"); sfx.bad(); }
+      const nb = S.box[c.t];
+      $("#after").innerHTML = `<p class="muted" style="margin:12px 0 0">${ok ? (nb ? `מעולה – המושג עבר לקופסה ${nb.b + 1} ויחזור בעוד ${GAP[nb.b]} ${GAP[nb.b] === 1 ? "יום" : "ימים"}.` : "שלוש פעמים נכון – המושג יצא מהתיק! 🎉") : "המושג חוזר לקופסה 1 ויחזור כבר בסבב הבא."}</p>` + learnCard(c.t) +
+        `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "למושג הבא ⟵"}</button></div>`;
+      $("#nx").onclick = () => { i++; if (i >= list.length) { if (!Object.keys(S.box).length) award("clean"); finish("review", score, `${right} מתוך ${list.length} נכון · ${Object.keys(S.box).length} מושגים נשארו בתיק`); } else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+      if (innerWidth <= 600) $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  draw();
+}
+
+/* ===== כתבו מהזיכרון – type the definition, then self-check against the rubric components ===== */
+const stem = w => w.replace(/[^֐-׿]/g, "").replace(/^[והבלמשכ]{1,2}(?=[֐-׿]{3,})/, "");
+function compHit(comp, typedStems) {
+  const ws = comp.split(/\s+/).map(stem).filter(w => w.length >= 3 && !CSTOP.has(w));
+  if (!ws.length) return false;
+  const hit = ws.filter(w => typedStems.some(t => t === w || (t.length >= 4 && (t.startsWith(w.slice(0, 4)) || w.startsWith(t.slice(0, 4)))))).length;
+  return hit / ws.length >= .5;
+}
+function write() {
+  const P = (pool().length >= 3 ? pool() : CONCEPTS).filter(c => c.c && c.c.length >= 2);
+  const fresh = P.filter(c => !S.written[c.t]);
+  const list = shuffle(fresh.length >= 3 ? fresh : P).slice(0, 3);
+  let i = 0, score = 0, full = 0;
+  G.innerHTML = header("כתבו מהזיכרון", "var(--teal)") + `<div class="gbody"></div>`;
+  function draw() {
+    const c = list[i];
+    hud([["הגדרה", `${i + 1}/${list.length}`], ["ניקוד", score], ["כתובות מהזיכרון", `${Object.keys(S.written).length}/${CONCEPTS.length}`]]);
+    G.querySelector(".gbody").innerHTML = `<div class="card"><span class="step">שלב 1 · כתבו</span><h3 style="font-size:26px;color:var(--gold);margin:6px 0">${esc(c.t)}</h3>
+      <p class="hint">נושא ${esc(c.p)} – ${esc(TOPICS.find(t => t.n === c.p).t)}. כתבו את ההגדרה עם כל הרכיבים, כמו ב״הציגו״ בבגרות. אפשר גם להכתיב בקול (המיקרופון במקלדת).</p>
+      <textarea class="wbox" id="wb" placeholder="${esc(c.t)} הוא/היא…"></textarea>
+      <div class="next"><button class="big" id="cmpB" disabled>סיימתי – השוו להגדרה</button></div><div id="after"></div></div>`;
+    const wb = $("#wb"); wb.focus({ preventScroll: true });
+    wb.oninput = () => $("#cmpB").disabled = wb.value.trim().split(/\s+/).length < 4;
+    $("#cmpB").onclick = () => {
+      wb.readOnly = true; $("#cmpB").parentNode.remove();
+      const typed = wb.value.split(/\s+/).map(stem).filter(w => w.length >= 3);
+      const items = c.c.map(t => ({ t, on: compHit(t, typed) }));
+      $("#after").innerHTML = `<div style="margin-top:14px"><span class="step">שלב 2 · בדקו את עצמכם</span><div class="qline" style="margin-top:4px">סמנו כל רכיב שכתבתם (גם במילים אחרות)</div>
+        <p class="hint" style="margin-top:-6px">סימנו מראש רכיבים שנראה שכתבתם – בדקו ותקנו. היו כנים: זה האימון לבגרות.</p>
+        <div class="chips">${items.map((x, k) => `<button class="chip" aria-pressed="${x.on}" data-k="${k}"><span class="box">✓</span><span>${esc(x.t)}</span></button>`).join("")}</div>
+        <div class="next"><button class="big" id="okB">אישור</button></div><div id="after2"></div></div>`;
+      G.querySelectorAll("#after .chip").forEach(ch => ch.onclick = () => { ch.setAttribute("aria-pressed", ch.getAttribute("aria-pressed") === "true" ? "false" : "true"); sfx.click(); });
+      $("#okB").onclick = () => {
+        const chips = [...G.querySelectorAll("#after .chip")], got = chips.filter(x => x.getAttribute("aria-pressed") === "true").length;
+        chips.forEach(x => { x.disabled = true; x.classList.add(x.getAttribute("aria-pressed") === "true" ? "good" : "miss"); });
+        const all = got === items.length; let pts = got * 80 + (all ? 200 : 0); score += pts;
+        record(all, c.p); track(c.t, all);
+        if (all) { full++; S.written[c.t] = 1; save(); sfx.win(); burst(W / 2, innerHeight / 3, 110); if (Object.keys(S.written).length >= 10) award("writer10"); } else sfx.bad();
+        $("#okB").parentNode.remove();
+        $("#after2").innerHTML = `<p style="margin:12px 0 0"><b>${got}/${items.length}</b> רכיבים · +${pts} נקודות${all ? " · ההגדרה נספרת כ״כתובה מהזיכרון״ ✓" : " · מסגרת מקווקוות = רכיב שחסר לכם"}</p>` + learnCard(c.t) +
+          `<div class="next"><button class="big" id="nx">${i === list.length - 1 ? "לסיכום" : "להגדרה הבאה ⟵"}</button></div>`;
+        hud([["הגדרה", `${i + 1}/${list.length}`], ["ניקוד", score], ["כתובות מהזיכרון", `${Object.keys(S.written).length}/${CONCEPTS.length}`]]);
+        $("#nx").onclick = () => { i++; if (i >= list.length) finish("write", score, `${full} הגדרות שלמות מתוך ${list.length} · סה״כ ${Object.keys(S.written).length}/${CONCEPTS.length} הגדרות שאתם יודעים לכתוב`); else { draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+        if (innerWidth <= 600) $("#after2").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      if (innerWidth <= 600) $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  }
+  draw();
+}
+})();
+</script>
