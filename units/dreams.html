@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>החלומות – יחידת לימוד עצמי</title>
+<style>
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Bold.ttf") format("truetype");font-weight:700}
+:root{--teal:#1F7A74;--teal2:#2b958e;--orange:#E8912D;--navy:#17324d;--cream:#f7f3ea;--card:#fff;--line:#e3ddd0;--ok:#2e8b57;--bad:#c8453b;--muted:#5d6b78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--navy);font-family:Rubik,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(16px,4vw)}
+header .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:24px}
+header h1 span{color:var(--orange)}
+header .prog{margin-inline-start:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+header .bar{width:160px;height:10px;border-radius:6px;background:#ffffff30;overflow:hidden}
+header .bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:6px max(10px,2vw)}
+nav button{border:0;background:none;padding:9px 14px;border-radius:999px;white-space:nowrap;color:var(--navy)}
+nav button[aria-current="page"]{background:var(--teal);color:#fff}
+nav button .dn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-start:6px;vertical-align:middle}
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 60px}
+h2{color:var(--teal);font-size:30px;margin:0 0 6px}
+h3{color:var(--navy);font-size:22px;margin:28px 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.goals{border-right:6px solid var(--orange)}
+.goals ul{margin:6px 0 0;padding-inline-start:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile b{color:var(--teal);font-size:19px}
+.tile .go{margin-top:auto;align-self:flex-start}
+.btn{border:0;border-radius:999px;padding:9px 18px;background:var(--teal);color:#fff;font-weight:700}
+.btn.alt{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.btn.or{background:var(--orange)}
+.btn[disabled]{opacity:.45;cursor:default}
+.video{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block}
+details.tr{margin-top:8px}
+details.tr summary{cursor:pointer;color:var(--teal);font-weight:700}
+details.tr p{margin:6px 0;color:var(--muted)}
+/* slide deck: a fixed 1280x720 canvas scaled to fit */
+.deck{position:relative}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--cream)}
+.canvas{position:absolute;top:0;right:0;width:1280px;height:720px;transform-origin:top right}
+.deckbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.deckbar .dots{display:flex;gap:5px;flex-wrap:wrap}
+.deckbar .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#cfc8b8;padding:0}
+.deckbar .dots button[aria-current="true"]{background:var(--orange)}
+.deckbar .cnt{color:var(--muted);font-size:14px;margin-inline-start:auto}
+/* slide internals (canvas units) */
+.sl{position:absolute;inset:0;display:flex;align-items:center;gap:40px;padding:40px 60px;background-image:radial-gradient(#1F7A7414 2px,transparent 2px);background-size:26px 26px}
+.sl .ic{width:270px;height:270px;flex:none}
+.sl .mn{flex:1;min-width:0}
+.sl h4{font-size:48px;line-height:1.15;color:var(--teal);margin:0 0 22px}
+.sl ul{list-style:none;margin:0;padding:0}
+.sl li{font-size:28px;line-height:1.35;margin:0 0 14px;padding:12px 20px;background:#fff;border-right:8px solid var(--orange);border-radius:10px}
+.sl.title{flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.sl.title .ic{width:230px;height:230px}
+.sl.title h4{font-size:66px;margin:0}
+.sl.title p{font-size:32px;margin:0}
+.sl.def li{border-right-color:var(--teal)}
+.sl .cols{display:flex;gap:24px}
+.sl .col{flex:1;background:#fff;border-radius:14px;padding:16px 22px;border-top:10px solid var(--teal)}
+.sl .col.b{border-top-color:var(--orange)}
+.sl .col h5{font-size:32px;margin:0 0 8px;color:var(--teal)}
+.sl .col.b h5{color:#b5651a}
+.sl .col div{font-size:25px;line-height:1.35;margin:8px 0;padding-right:18px;position:relative}
+.sl .col div:before{content:"";position:absolute;right:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.sl .st{font-size:28px;background:#fff;border-radius:12px;padding:12px 20px;border-right:8px solid var(--teal)}
+.sl .ar{width:0;height:0;margin:6px auto;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid var(--orange)}
+.sl .lv{margin:0 auto 10px;text-align:center;color:#fff;font-size:28px;padding:12px;border-radius:10px}
+.sl .note{font-size:25px;line-height:1.4;margin-top:12px;background:#fff;border-radius:12px;padding:12px 18px;border-right:8px solid var(--orange)}
+/* questions */
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.q .qt{font-weight:700;margin-bottom:10px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:right;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;color:var(--navy)}
+.q .opt:hover{border-color:var(--teal2)}
+.q .opt.sel{border-color:var(--teal);background:#e8f4f2}
+.q .opt.right{border-color:var(--ok);background:#e6f4ec}
+.q .opt.wrong{border-color:var(--bad);background:#fbe9e7}
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:16px}
+.fb.ok{background:#e6f4ec;color:#1f5e3b}
+.fb.no{background:#fbe9e7;color:#8a2c24}
+/* glossary */
+.term{border-right:6px solid var(--teal)}
+.term h4{margin:0 0 4px;font-size:22px;color:var(--teal)}
+.term .src{font-size:13px;color:var(--muted);margin-bottom:8px}
+.term p{margin:0 0 10px}
+ol.pts{list-style:none;margin:0 0 10px;padding:0}
+ol.pts>li{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;margin-bottom:6px}
+ol.pts .q{background:#e9f4f3;color:var(--teal);font-weight:700;font-size:14px;border-radius:999px;text-align:center;padding:3px 6px;min-height:1px}
+ol.pts .q:empty{visibility:hidden}
+ol.pts .n{color:var(--teal);font-weight:700;margin-left:4px}
+ol.pts ul{margin:4px 0 0;padding-right:22px}
+ol.pts ul li{margin-bottom:2px;font-size:.95em}
+ol.pts ul li::marker{color:#e8912d}
+@media (max-width:520px){ol.pts>li{grid-template-columns:60px 1fr}}
+.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.mm div{background:#f4f1e8;border-radius:10px;padding:8px 12px;font-size:15px}
+.mm b{display:block;color:#b5651a}
+table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}
+table.cmp th{background:#e8f4f2;color:var(--teal)}
+.tl{position:relative;padding-right:26px}
+.tl:before{content:"";position:absolute;right:8px;top:4px;bottom:4px;width:4px;background:var(--orange);border-radius:2px}
+.tl div{position:relative;margin-bottom:12px}
+.tl div:before{content:"";position:absolute;right:-24px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid var(--cream)}
+.tl b{color:var(--teal);margin-inline-end:8px}
+/* lomda */
+.act h3{margin-top:0}
+.case{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.case p{flex:1 1 320px;margin:0}
+.case .chs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;color:var(--navy)}
+.chip.right{border-color:var(--ok);background:#e6f4ec}
+.chip.wrong{border-color:var(--bad);background:#fbe9e7}
+.case .ex{flex-basis:100%;font-size:15px;color:var(--muted)}
+.order{display:grid;gap:8px}
+.order .it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.order .it span{flex:1}
+.order .it.right{border-color:var(--ok);background:#e6f4ec}
+.order .it.wrong{border-color:var(--bad);background:#fbe9e7}
+.mv{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px}
+.blank{display:inline-block;margin:2px 4px}
+.blank select{font:inherit;padding:3px 6px;border-radius:8px;border:2px solid var(--line);max-width:100%}
+.blank select.right{border-color:var(--ok);background:#e6f4ec}
+.blank select.wrong{border-color:var(--bad);background:#fbe9e7}
+.score{font-weight:700;color:var(--teal)}
+.big-score{font-size:46px;font-weight:700;color:var(--teal);margin:0}
+textarea{width:100%;min-height:120px;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--navy)}
+.passage{background:#f4f1e8;border:1px solid #d9d2c0;border-radius:12px;padding:14px 16px;margin:8px 0 12px}
+.model{background:#e8f4f2;border-radius:12px;padding:12px 16px;margin-top:10px}
+.model dt{font-weight:700;color:var(--teal)}
+.model dd{margin:0 0 8px}
+.chk label{display:block;margin:4px 0}
+.done-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.badge{display:inline-block;background:#e6f4ec;color:#1f5e3b;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+@media (max-width:640px){header .prog{margin-inline-start:0;width:100%}header .bar{flex:1}h2{font-size:25px}}
+@media print{nav,header .prog,.noprint,.btn{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+<style>.btn.or{color:#1a2233}</style>
+</head>
+<body>
+<header><div class="row"><a href="../" style="color:#fff;font-size:15px;border:1px solid #ffffff66;border-radius:999px;padding:5px 14px;text-decoration:none">→ חזרה לאתר</a><h1><span>החלומות</span> · יחידת לימוד עצמי</h1>
+<div class="prog"><span id="progTxt">התקדמות: 0%</span><div class="bar" aria-hidden="true"><i id="progBar"></i></div></div></div></header>
+<nav aria-label="חלקי היחידה"><div class="in" id="nav"></div></nav>
+<main id="main" tabindex="-1"></main>
+<p style="max-width:80ch;margin:0 auto;padding:18px 20px 26px;text-align:center;font-size:16px;line-height:1.6;color:#4a5568"><b>ט.ל.ח (טעות לעולם חוזרת).</b> מפעילי האתר אינם לוקחים אחריות על טעויות בחומרים או על השימוש בהם.<br>© 2026 אורן בכר. כל הזכויות שמורות, חוץ מתכנים של אחרים.<br><a style="color:inherit" href="../terms.html">תנאי שימוש, פרטיות וקרדיטים</a> · <a style="color:inherit" href="../accessibility.html">הצהרת נגישות</a></p>
+
+<script>
+const ICONS = {"shield": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 32 L156 52 V98 C156 134 132 158 100 170 C68 158 44 134 44 98 V52 Z\" fill=\"#1F7A74\"/><path d=\"M100 48 L142 63 V98 C142 125 125 144 100 154 Z\" fill=\"#2b958e\"/><path d=\"M76 100 l18 18 l32 -36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "ballot": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><rect x=\"80\" y=\"36\" width=\"44\" height=\"58\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\" transform=\"rotate(-8 102 65)\"/><path d=\"M88 62 l9 9 l17 -19\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\" transform=\"rotate(-8 102 65)\"/><rect x=\"62\" y=\"112\" width=\"76\" height=\"8\" rx=\"4\" fill=\"#ffffff55\"/></svg>", "crack": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><path d=\"M100 88 L92 108 L108 120 L96 140 L104 160\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linejoin=\"round\"/><text x=\"100\" y=\"66\" text-anchor=\"middle\" font-size=\"64\" font-weight=\"700\" fill=\"#E8912D\" font-family=\"Rubik\">?</text></svg>", "history": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"112\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"26\" rx=\"10\" fill=\"#17324d\"/><circle cx=\"74\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><circle cx=\"126\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><path d=\"M68 96 h64 M68 116 h64 M68 136 h40\" stroke=\"#1F7A74\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>", "bulb": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 36 C130 36 150 58 150 84 C150 104 138 116 128 126 C122 132 120 138 120 146 H80 C80 138 78 132 72 126 C62 116 50 104 50 84 C50 58 70 36 100 36 Z\" fill=\"#E8912D\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"10\" rx=\"4\" fill=\"#17324d\"/><rect x=\"84\" y=\"164\" width=\"32\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M90 110 l10 -24 l10 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linejoin=\"round\"/></svg>", "people": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"72\" cy=\"78\" r=\"18\" fill=\"#1F7A74\"/><path d=\"M42 140 C42 112 58 100 72 100 C86 100 102 112 102 140 Z\" fill=\"#1F7A74\"/><circle cx=\"128\" cy=\"78\" r=\"18\" fill=\"#17324d\"/><path d=\"M98 140 C98 112 114 100 128 100 C142 100 158 112 158 140 Z\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"64\" r=\"20\" fill=\"#E8912D\"/><path d=\"M66 152 C66 118 84 104 100 104 C116 104 134 118 134 152 Z\" fill=\"#E8912D\"/></svg>", "stop": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#f8dcd8\"/><polygon points=\"74,40 126,40 160,74 160,126 126,160 74,160 40,126 40,74\" fill=\"#c8453b\"/><rect x=\"66\" y=\"92\" width=\"68\" height=\"16\" rx=\"6\" fill=\"#fff\"/></svg>", "scale": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"96\" y=\"44\" width=\"8\" height=\"108\" fill=\"#17324d\"/><rect x=\"66\" y=\"150\" width=\"68\" height=\"12\" rx=\"5\" fill=\"#17324d\"/><rect x=\"44\" y=\"58\" width=\"112\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M58 66 L40 110 H76 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M142 66 L124 110 H160 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M36 110 a22 14 0 0 0 44 0 Z\" fill=\"#1F7A74\"/><path d=\"M120 110 a22 14 0 0 0 44 0 Z\" fill=\"#E8912D\"/></svg>", "check": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"54\" y=\"40\" width=\"92\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M70 70 l8 8 l14 -16 M70 100 l8 8 l14 -16 M70 130 l8 8 l14 -16\" fill=\"none\" stroke=\"#1F7A74\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M104 72 h28 M104 102 h28 M104 132 h28\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "flag": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"56\" y=\"40\" width=\"7\" height=\"124\" rx=\"3\" fill=\"#17324d\"/><rect x=\"63\" y=\"46\" width=\"88\" height=\"62\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"63\" y=\"54\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><rect x=\"63\" y=\"92\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><polygon points=\"107,64 116,80 98,80\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/><polygon points=\"107,86 116,70 98,70\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/></svg>", "book": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 60 C84 50 62 48 44 52 V150 C62 146 84 148 100 158 Z\" fill=\"#1F7A74\"/><path d=\"M100 60 C116 50 138 48 156 52 V150 C138 146 116 148 100 158 Z\" fill=\"#17324d\"/><path d=\"M58 76 h28 M58 94 h28 M58 112 h28 M114 76 h28 M114 94 h28 M114 112 h28\" stroke=\"#ffffff88\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "gavel": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"60\" y=\"56\" width=\"70\" height=\"30\" rx=\"8\" fill=\"#17324d\" transform=\"rotate(-35 95 71)\"/><rect x=\"96\" y=\"80\" width=\"14\" height=\"76\" rx=\"6\" fill=\"#E8912D\" transform=\"rotate(-35 103 118)\"/><rect x=\"44\" y=\"146\" width=\"84\" height=\"16\" rx=\"6\" fill=\"#1F7A74\"/></svg>", "speech": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><rect x=\"62\" y=\"84\" width=\"76\" height=\"14\" rx=\"6\" fill=\"#fff\"/><line x1=\"56\" y1=\"140\" x2=\"150\" y2=\"46\" stroke=\"#c8453b\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>", "talk": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><circle cx=\"72\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"100\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"128\" cy=\"93\" r=\"9\" fill=\"#fff\"/></svg>", "lock": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M70 92 V72 a30 30 0 0 1 60 0 V92\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"14\"/><rect x=\"52\" y=\"90\" width=\"96\" height=\"74\" rx=\"12\" fill=\"#E8912D\"/><circle cx=\"100\" cy=\"122\" r=\"11\" fill=\"#17324d\"/><rect x=\"95\" y=\"124\" width=\"10\" height=\"22\" rx=\"4\" fill=\"#17324d\"/></svg>", "alert": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 38 L164 152 H36 Z\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><rect x=\"93\" y=\"78\" width=\"14\" height=\"44\" rx=\"6\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"136\" r=\"8\" fill=\"#17324d\"/></svg>", "virus": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"100\" cy=\"100\" r=\"40\" fill=\"#1F7A74\"/><g transform=\"rotate(0 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(45 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(90 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(135 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(180 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(225 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(270 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(315 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><circle cx=\"88\" cy=\"92\" r=\"7\" fill=\"#ffffff66\"/><circle cx=\"112\" cy=\"112\" r=\"9\" fill=\"#ffffff66\"/></svg>", "doc": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M58 40 H122 L146 64 V160 H58 Z\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M122 40 V64 H146\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M74 86 h56 M74 106 h56 M74 126 h40\" stroke=\"#1F7A74\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M74 146 h30\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "puzzle": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M48 48 H92 V62 a12 12 0 1 0 0 24 V100 H48 Z\" fill=\"#1F7A74\"/><path d=\"M108 48 H152 V100 H138 a12 12 0 1 0 -24 0 H108 V86 a12 12 0 1 1 0 -24 Z\" fill=\"#E8912D\"/><path d=\"M48 108 H62 a12 12 0 1 0 24 0 H100 V152 H48 Z\" fill=\"#17324d\"/><path d=\"M108 108 H152 V152 H108 V138 a12 12 0 1 0 0 -24 Z\" fill=\"#2b958e\"/></svg>", "torah": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"58\" y=\"52\" width=\"84\" height=\"96\" rx=\"6\" fill=\"#f4e6c4\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"44\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"136\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M74 76 h52 M74 94 h52 M74 112 h52 M74 130 h34\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "candles": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"66\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"110\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M78 74 C70 62 78 52 78 46 C86 56 88 64 78 74 Z\" fill=\"#E8912D\"/><path d=\"M122 74 C114 62 122 52 122 46 C130 56 132 64 122 74 Z\" fill=\"#E8912D\"/><rect x=\"54\" y=\"148\" width=\"92\" height=\"12\" rx=\"5\" fill=\"#1F7A74\"/></svg>", "split": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 40 V160\" stroke=\"#17324d\" stroke-width=\"8\" stroke-dasharray=\"14 10\"/><rect x=\"40\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#1F7A74\"/><rect x=\"112\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#E8912D\"/><path d=\"M52 86 h24 M52 100 h24 M52 114 h18\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M136 82 v36 M124 94 h24\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "twoflags": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"52\" y=\"46\" width=\"48\" height=\"36\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"52\" y=\"52\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"52\" y=\"71\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"148\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"36\" fill=\"#1F7A74\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"12\" fill=\"#17324d\"/><rect x=\"100\" y=\"114\" width=\"48\" height=\"12\" fill=\"#fff\"/></svg>", "ids": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"40\" y=\"58\" width=\"120\" height=\"84\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><circle cx=\"74\" cy=\"92\" r=\"14\" fill=\"#1F7A74\"/><path d=\"M54 128 C56 112 92 112 94 128 Z\" fill=\"#1F7A74\"/><path d=\"M106 84 h38 M106 100 h38 M106 116 h26\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "plane": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 C108 36 112 46 112 56 V86 L160 112 V126 L112 112 V140 L128 152 V162 L100 154 L72 162 V152 L88 140 V112 L40 126 V112 L88 86 V56 C88 46 92 36 100 36 Z\" fill=\"#1F7A74\" stroke=\"#17324d\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>", "shieldbook": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 L152 54 V96 C152 130 130 152 100 164 C70 152 48 130 48 96 V54 Z\" fill=\"#17324d\"/><path d=\"M100 70 C90 64 76 63 66 65 V122 C76 120 90 121 100 127 Z\" fill=\"#fff\"/><path d=\"M100 70 C110 64 124 63 134 65 V122 C124 120 110 121 100 127 Z\" fill=\"#E8912D\"/></svg>", "star": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><polygon points=\"100,34 118,80 166,82 128,112 142,160 100,132 58,160 72,112 34,82 82,80\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linejoin=\"round\"/></svg>"};
+const VIDEOS = [{"id": "v1", "file": "v1.mp4", "duration": 162, "transcript": ["שלום! בסרטון הזה נכיר את החלומות: העמדות לגבי האופי הרצוי של מדינת ישראל.", "נבין מהו חלום, ממה הוא מורכב, ואילו חלומות תואמים את הגדרת ישראל כמדינה יהודית ודמוקרטית.", "מייסדי המדינה ביקשו להקים מדינה יהודית ודמוקרטית.", "אבל הכרזת העצמאות לא פירטה מה התוכן של כל יסוד: האם היהדות היא דת או לאום? ואיזו דמוקרטיה רוצים?", "בגלל העמימות הזו יש בציבור עמדות רבות ושונות. לעמדות האלה קוראים: חלומות.", "כל חלום מתייחס לשלושה היבטים:", "ההיבט הלאומי: איזו זהות לאומית המדינה מבטאת בסמליה, במוסדותיה ובחוקיה.", "ההיבט הדתי: מה מידת השילוב של הדת במדינה.", "וההיבט האזרחי: איך המדינה מתייחסת לזהות האישית והקבוצתית של אזרחיה.", "בבגרות שלכם נדרשים ההיבט הלאומי וההיבט הדתי.", "אפשר לחשוב על חלום כמו על פאזל: כל אדם מרכיב לעצמו חלום מחלקים שונים.", "למשל, אדם יכול לחלום על מדינת לאום יהודית דמוקרטית, שיש בה הפרדה בין דת למדינה.", "ואדם אחר יחלום על אותה עמדה לאומית, אבל עם מדינה מסורתית־תרבותית.", "חשוב לדעת: אין חפיפה הכרחית בין הזהות האישית של אדם לבין החלום שלו.", "אדם ששומר מצוות יכול לתמוך בהפרדה בין דת למדינה.", "ואדם חילוני יכול לתמוך בשילוב המורשת, ואפילו ההלכה, בחקיקה, משיקולים לאומיים ותרבותיים.", "כדי להבין את ההיבט הלאומי, נזכיר שני סוגי לאומיות.", "בלאומיות אתנית־תרבותית, הלאום מבוסס על מוצא, שפה, תרבות, היסטוריה ודת משותפים. כך למשל בגרמניה, בצ׳כיה ובישראל.", "בלאומיות אזרחית, הלאום הוא כלל אזרחי המדינה, בלי קשר למוצאם. כך למשל בצרפת ובארצות הברית.", "לכל היבט יש שאלה מרכזית, שעוזרת להבחין בין החלומות.", "בהיבט הלאומי: איזו זהות לאומית ישראל מבטאת בסמליה, במוסדותיה ובחוקיה?", "ובהיבט הדתי: מה מידת השילוב של הדת במדינה, ומי מקור הסמכות: ציבור האזרחים או ההלכה?", "בסרטון הבא נכיר את ארבעת החלומות בהיבט הדתי."]}, {"id": "v2", "file": "v2.mp4", "duration": 237, "transcript": ["בסרטון הזה נכיר ארבעה חלומות בהיבט הדתי.", "השאלה המרכזית היא מה מידת השילוב של הדת במדינה: יש הרוצים להרחיב את השפעת הדת, ויש הרוצים לצמצם אותה.", "אפשר לסדר את החלומות על רצף. בקצה אחד: מדינת הלכה.", "אחריה: מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי.", "אחריה: מדינה מסורתית, או מורשתית, תרבותית.", "ובקצה השני: מדינה חילונית, שיש בה הפרדה מלאה בין הדת למדינה.", "מקור הסמכות: ההלכה היהודית – ולא ציבור האזרחים (בשונה מדמוקרטיה).", "חוקי המדינה נקבעים לפי דיני התורה, בכל תחומי החיים – ההלכה היא החוק.", "הסמכות העליונה – חכמי ההלכה. קיום המצוות הוא חובה ציבורית.", "המדינה לא תהיה דמוקרטית, אבל יתקיימו בה מאפיינים הלכתיים שעולים בקנה אחד עם מאפיינים דמוקרטיים: ״אחרי רבים להטות״ (הכרעת הרוב), ״כל אדם נברא בצלם״ (שוויון וכבוד האדם), נבחרי ציבור בידי הקהילה (שלטון העם).", "בין תומכי העמדה יש תפיסות שונות לגבי מידת האכיפה הרצויה בבית הפרטי של האזרח.", "מקור הסמכות: ציבור האזרחים.", "למדינה ערך דתי – ולכן עליה לשאוף לשלב מרכיבים הלכתיים בחקיקה ובמרחב הציבורי, משיקולים דתיים. רק חלק מהחוקים – לא כולם.", "יהדות המדינה תתבטא בחיזוק האופי היהודי־הלכתי בעיקר במרחב הציבורי ובמעמד האישי (שבת, כשרות, נישואין, גיור), ובשילוב המשפט העברי בחקיקה ובפסיקה.", "בין היסוד הדתי ליסוד הדמוקרטי עשוי להיווצר מתח – ולכן יש לחתור לפתרונות ביניהם.", "עמדה זו קרובה למצב היום בישראל.", "מקור הסמכות: ציבור האזרחים.", "ישראל, כמדינת העם היהודי, צריכה לתת ביטוי בחקיקה ובמרחב הציבורי למורשת היהודית – במובן התרבותי והלאומי (חגים, סמלים, שפה).", "מתוך זיקה למורשת ולמסורת – אבל בלי מחויבות להלכה: היהדות היא תרבות ומורשת, לא חוק דתי, והמדינה לא כופה מצוות.", "מקור הסמכות: ציבור האזרחים.", "המדינה יהודית מבחינה לאומית, אבל יש להפריד לחלוטין בין הדת והמורשת היהודית לבין המדינה ומוסדותיה הפוליטיים – חוץ מסמלים.", "זה לא תפקיד המדינה לחוקק חוקים דתיים, לתת שירותי דת או להתערב בענייני דת – והיא לא מעדיפה דת מסוימת.", "המדינה מאפשרת פולחן דתי פרטי – הדת היא עניין פרטי של כל אדם.", "שני החלומות האמצעיים דומים, ולכן קל להתבלבל ביניהם.", "בחקיקה הלכתית חלקית, משלבים את ההלכה עצמה, משיקולים דתיים. למשל, נישואין וגירושין רק לפי ההלכה.", "במדינה מסורתית־תרבותית, מבטאים את המורשת משיקולים תרבותיים ולאומיים, בלי מחויבות להלכה.", "ניקח את השבת כדוגמה.", "במדינת הלכה, המדינה כולה תשמור שבת לפי ההלכה. בחקיקה הלכתית חלקית, השבת תישמר במרחב הציבורי מטעמים דתיים.", "במדינה מסורתית־תרבותית, השבת היא יום מנוחה לאומי ותרבותי. ובהפרדה מלאה, המדינה לא תחוקק חוקים דתיים על השבת.", "בסרטון הבא נעבור להיבט הלאומי, ונגלה איזה חלום בחרה מדינת ישראל."]}, {"id": "v3", "file": "v3.mp4", "duration": 258, "transcript": ["בסרטון הזה נכיר ארבעה חלומות בהיבט הלאומי.", "השאלה המרכזית: איזו זהות לאומית ישראל אמורה לבטא בסמליה, במוסדותיה ובחוקיה?", "ישראל היא מדינתו של העם היהודי בארץ ובתפוצות – מזוהה עם הלאום היהודי, ומבטאת את זכותו להגדרה עצמית לאומית.", "העדפה ללאום היהודי במדיניות ההגירה – כל יהודי זכאי לעלות (חוק השבות).", "עברית – השפה הרשמית המרכזית. מורשת ישראל – מרכיב מרכזי בתרבות.", "הסמלים, המועדים, החוקים והמוסדות מבטאים את היסודות היהודיים: מוצא, שפה, תרבות, היסטוריה, מורשת ודת.", "וגם דמוקרטית: לצד ההגדרה העצמית היהודית – שוויון מלא לכל האזרחים, בלי הבדל לאום, עדה או דת.", "הריבונות מסורה לכל האזרחים (״הדמוס״) – דרך הבחירות לכנסת ושאר זכויות האזרח.", "אין חפיפה מלאה בין לאומיות לאזרחות; יש גם יסודות אזרחיים משותפים לכל האזרחים, והכרה בזכויות קבוצתיות לקבוצות האתניות.", "בתוך העמדה יש רצף דעות – למשל על היקף ההעדפה בהגירה, או כמה מקום לתת לתרבויות אחרות במרחב הציבורי.", "✔ זו העמדה של ישראל: הזרם המרכזי בציונות, רוח הכרזת העצמאות, רוב האזרחים – ומעוגנת ביסודות החוקתיים (חוק יסוד: הכנסת וחוק המפלגות).", "זו העמדה שבחרה מדינת ישראל.", "זו הייתה עמדת הזרם המרכזי בציונות, היא ברוח הכרזת העצמאות, רוב האזרחים תומכים בה, והיא מעוגנת בחוקי היסוד.", "למשל, חוק יסוד: הכנסת אוסר על רשימה להתמודד בבחירות אם היא שוללת את קיום ישראל כמדינה יהודית ודמוקרטית.", "גם בין תומכי החלום הזה יש ויכוחים.", "כולם מסכימים על העדפה ליהודים בהגירה, על נוכחות התרבות היהודית במרחב הציבורי ועל שוויון לכל האזרחים.", "אבל הם מתווכחים, למשל, כמה להקל על הגירה של מי שאינם יהודים, וכמה מקום לתת לתרבויות אחרות.", "עכשיו נכיר שלושה חלומות שאינם תואמים את הגדרת ישראל כמדינה יהודית ודמוקרטית.", "הראשון: מדינת לאום יהודית אתנית־תרבותית לא דמוקרטית. גם היא מזוהה עם הלאום היהודי ומעדיפה יהודים,", "אבל היא אינה מחויבת לשוויון זכויות מלא בין כל אזרחיה.", "בכל מתח בין היסוד היהודי ליסוד הדמוקרטי, היסוד היהודי יגבר. בגרסה הקיצונית, היא רוצה מדינה ליהודים בלבד.", "השני: מדינה דו־לאומית דמוקרטית. המדינה תהיה מזוהה במידה שווה עם הלאום היהודי ועם הלאום הערבי, כמו בבלגיה.", "לכן צריך לשנות את הדגל, את הסמלים ואת ההמנון, ולבטל את ההכרה במוסדות הציוניים, כמו הסוכנות היהודית.", "ומדיניות ההגירה תתייחס בשוויון לערבים וליהודים, למשל בביטול חוק השבות.", "השלישי: מדינת לאום אזרחית דמוקרטית. העמדה מבקשת לבטל את זהותה היהודית של המדינה, כך שלא תהיה לה זיקה לשום לאום אתני־תרבותי.", "הזהות הלאומית תוגדר לפי האזרחות הישראלית בלבד, והסמלים, המועדים והחוקים יבטאו רק את מה שמשותף לכל האזרחים.", "מדיניות ההגירה לא תעדיף אף קבוצה, וחוק השבות יבוטל. דוגמאות למדינות כאלה: צרפת וארצות הברית.", "שני דברים לזכור.", "אין קשר הכרחי בין סוג הלאומיות של מדינה לבין היותה דמוקרטית: יש מדינות לאום אתניות דמוקרטיות, ויש שאינן.", "ושלושת החלומות האחרונים אינם תואמים את הגדרת ישראל כמדינה יהודית ודמוקרטית.", "בסרטון הבא נפתור יחד שאלת אירוע על החלומות, צעד אחר צעד."]}, {"id": "v4", "file": "v4.mp4", "duration": 173, "transcript": ["בסרטון הזה נפתור יחד שאלת אירוע על החלומות.", "נלמד לציין, להציג, לצטט ולהסביר.", "הנה הקטע. קראו אותו בעיון.", "עירייה החליטה שהשלטים בתחנות ייכתבו בעברית ובערבית. תושב התלונן, וחבר מועצת העיר השיב:", "ישראל היא מדינת הלאום של העם היהודי, ולכן העברית תופיע ראשונה. אבל כל אזרחי העיר שווים, ולכן גם דוברי הערבית צריכים להתמצא בקלות.", "והשאלה: ציינו והציגו את העמדה, החלום, בנוגע לזהות הלאומית של ישראל, שבאה לידי ביטוי בדברי חבר המועצה.", "שימו לב לשני רמזים: בנוגע לזהות הלאומית, ובדברי חבר המועצה.", "שלב ראשון: ציון. כותבים את שם החלום המלא.", "התשובה: מדינת לאום יהודית אתנית־תרבותית דמוקרטית. לא מספיק לכתוב רק: מדינה יהודית ודמוקרטית.", "שלב שני: הצגה. מציגים את שני הצדדים של החלום:", "הצד היהודי: מדינתו של העם היהודי, שמבטאת את זכותו להגדרה עצמית. והצד הדמוקרטי: שוויון מלא לכל האזרחים.", "שלב שלישי: ציטוט. מעתיקים מילה במילה את דברי חבר המועצה.", "כדאי לצטט את שני המשפטים, כי כל אחד מהם מבטא צד אחר של החלום.", "שלב רביעי: הסבר. מקשרים כל חלק בציטוט לרכיב בהגדרה.", "העברית ראשונה, כי ישראל היא מדינת הלאום של העם היהודי. והשלטים גם בערבית, כי המדינה מחויבת לשוויון בין כל אזרחיה.", "כמה טעויות נפוצות:", "לכתוב רק מדינה יהודית ודמוקרטית, במקום שם החלום המלא. או לבחור מדינה דו־לאומית בגלל השלטים בערבית.", "אבל במדינה דו־לאומית שני הלאומים שווים לגמרי בזהות המדינה, וכאן העברית ראשונה. וזכרו: להציג ולהסביר את שני הצדדים.", "הנושא מתאים גם לשאלת עמדה. למשל: האם להפעיל תחבורה ציבורית בשבת?", "נימוק בעד: חופש מדת, או חופש התנועה.", "נימוק נגד: הסדר הסטטוס קוו, או חוק שעות עבודה ומנוחה. זכרו לקשר כל מושג לסוגיה.", "זהו! עכשיו תורכם. עברו ללומדה ולבוחן המסכם, ובהצלחה!"]}];
+const GLOSS_PTS = {"״חלום״ – עמדה לגבי אופייה הרצוי של מדינת ישראל": [["מה?", "עמדה לגבי **הדמות / הזהות הרצויה** של מדינת ישראל – איך המדינה צריכה להיראות.", false], ["", "החלומות מחולקים ל**היבטים**: **לאומי** (של מי המדינה – איזו זהות לאומית היא מבטאת בסמלים, במוסדות ובחוקים), **דתי** (מה מקום הדת במדינה – מידת השילוב שלה) ו**אזרחי**.", false], ["", "החלום הוא **פאזל**: כל אדם מרכיב לעצמו חלום מחלקים של ההיבטים השונים.", false], ["", "**אין קשר הכרחי** בין הזהות של האדם (ומידת הקפדתו על אורח חיים דתי) לבין העמדה שלו לגבי זהות המדינה.", false], ["", "חלק מהחלומות מתאימים לאופייה של ישראל **כמדינה יהודית ודמוקרטית** – וחלק לא.", false]], "מדינת הלכה": [["מאיפה?", "**מקור הסמכות**: **ההלכה היהודית** – ולא ציבור האזרחים (בשונה מדמוקרטיה).", false], ["מה?", "חוקי המדינה נקבעים **לפי דיני התורה**, **בכל תחומי החיים** – ההלכה היא החוק.", false], ["מי?", "הסמכות העליונה – **חכמי ההלכה**. קיום המצוות הוא חובה ציבורית.", false], ["", "המדינה **לא תהיה דמוקרטית**, אבל יתקיימו בה מאפיינים הלכתיים שעולים בקנה אחד עם מאפיינים דמוקרטיים: ״**אחרי רבים להטות**״ (הכרעת הרוב), ״**כל אדם נברא בצלם**״ (שוויון וכבוד האדם), **נבחרי ציבור** בידי הקהילה (שלטון העם).", false], ["", "בין תומכי העמדה יש תפיסות שונות לגבי **מידת האכיפה** הרצויה בבית הפרטי של האזרח.", false]], "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי": [["מאיפה?", "**מקור הסמכות**: **ציבור האזרחים**.", false], ["מה?", "למדינה **ערך דתי** – ולכן עליה לשאוף לשלב **מרכיבים הלכתיים** בחקיקה ובמרחב הציבורי, **משיקולים דתיים**. רק חלק מהחוקים – לא כולם.", false], ["", "יהדות המדינה תתבטא בחיזוק האופי היהודי־הלכתי **בעיקר במרחב הציבורי ובמעמד האישי** (שבת, כשרות, נישואין, גיור), ובשילוב **המשפט העברי** בחקיקה ובפסיקה.", false], ["", "בין היסוד הדתי ליסוד הדמוקרטי עשוי להיווצר **מתח** – ולכן יש לחתור לפתרונות ביניהם.", false], ["", "עמדה זו **קרובה למצב היום** בישראל.", false]], "מדינה מסורתית (מורשתית)־תרבותית": [["מאיפה?", "**מקור הסמכות**: **ציבור האזרחים**.", false], ["מה?", "ישראל, כמדינת העם היהודי, צריכה לתת ביטוי **בחקיקה ובמרחב הציבורי** ל**מורשת היהודית** – **במובן התרבותי והלאומי** (חגים, סמלים, שפה).", false], ["", "מתוך **זיקה למורשת ולמסורת** – אבל **בלי מחויבות להלכה**: היהדות היא תרבות ומורשת, לא חוק דתי, והמדינה לא כופה מצוות.", false]], "מדינה חילונית שיש בה הפרדה מלאה בין הדת למדינה": [["מאיפה?", "**מקור הסמכות**: **ציבור האזרחים**.", false], ["מה?", "המדינה **יהודית מבחינה לאומית**, אבל יש **להפריד לחלוטין** בין הדת והמורשת היהודית לבין המדינה ומוסדותיה הפוליטיים – **חוץ מסמלים**.", false], ["", "זה לא תפקיד המדינה **לחוקק חוקים דתיים**, לתת **שירותי דת** או להתערב בענייני דת – והיא לא מעדיפה דת מסוימת.", false], ["", "המדינה מאפשרת **פולחן דתי פרטי** – הדת היא עניין פרטי של כל אדם.", false]], "מדינת לאום יהודית אתנית־תרבותית דמוקרטית": [["מה?", "ישראל היא **מדינתו של העם היהודי** בארץ ובתפוצות – מזוהה עם הלאום היהודי, ומבטאת את זכותו **להגדרה עצמית** לאומית.", false], ["", "**העדפה** ללאום היהודי במדיניות ההגירה – כל יהודי זכאי לעלות (חוק השבות).", false], ["", "**עברית** – השפה הרשמית המרכזית. **מורשת ישראל** – מרכיב מרכזי בתרבות.", false], ["", "הסמלים, המועדים, החוקים והמוסדות מבטאים את היסודות **היהודיים**: מוצא, שפה, תרבות, היסטוריה, מורשת ודת.", false], ["", "וגם **דמוקרטית**: לצד ההגדרה העצמית היהודית – **שוויון מלא** לכל האזרחים, בלי הבדל לאום, עדה או דת.", false], ["מי?", "**הריבונות** מסורה **לכל האזרחים** (״הדמוס״) – דרך הבחירות לכנסת ושאר זכויות האזרח.", false], ["", "אין חפיפה מלאה בין לאומיות לאזרחות; יש גם **יסודות אזרחיים משותפים** לכל האזרחים, והכרה ב**זכויות קבוצתיות** לקבוצות האתניות.", false], ["", "בתוך העמדה יש **רצף דעות** – למשל על היקף ההעדפה בהגירה, או כמה מקום לתת לתרבויות אחרות במרחב הציבורי.", false], ["", "✔ זו העמדה של **ישראל**: הזרם המרכזי בציונות, רוח הכרזת העצמאות, רוב האזרחים – ומעוגנת ביסודות החוקתיים (חוק יסוד: הכנסת וחוק המפלגות).", false]], "מדינת לאום יהודית אתנית־תרבותית לא דמוקרטית": [["מה?", "ישראל מזוהה עם הלאום **היהודי** ומבטאת את זכותו להגדרה עצמית – והסמלים, המועדים, החוקים והמוסדות מבטאים את היסודות היהודיים.", false], ["", "**העדפה** ללאום היהודי במדיניות ההגירה.", false], ["", "המדינה **לא מחויבת בהכרח לשוויון זכויות מלא** – רק ליהודים זכויות מלאות, והמיעוטים לא שווים.", false], ["", "בכל מתח בין היסוד היהודי ליסוד הדמוקרטי – **היהודי יגבר**.", false], ["", "הגרסה **הקיצונית**: לשלול את האזרחות של הערבים אזרחי ישראל – מדינה ליהודים בלבד.", false], ["", "✘ לא מתאים לישראל – פוגע באופי הדמוקרטי.", false]], "מדינה דו־לאומית דמוקרטית": [["מה?", "המדינה מזוהה עם **הלאום היהודי והלאום הערבי במידה שווה** (כמו בלגיה).", false], ["", "לשנות את **הדגל, הסמל, ההמנון** ומרכיבי זהות נוספים – כך שיבטאו באותו משקל גם את הזהות הערבית.", false], ["", "לבטל את ההכרה במוסדות הציוניים (הסוכנות היהודית, קק״ל).", false], ["", "הגירה **שוויונית** ליהודים ולערבים – ביטול חוק השבות או השוואתו לתביעת השיבה הפלסטינית.", false], ["", "גרסה נוספת: ״**מדינת כל לאומיה**״ – מדינה רב־תרבותית במישור הלאומי.", false], ["", "אין חפיפה מלאה בין לאומיות לאזרחות; יש **יסודות אזרחיים משותפים** לכל האזרחים.", false], ["", "✘ לא מתאים לישראל כמדינת הלאום של העם היהודי.", false]], "מדינת לאום אזרחית דמוקרטית": [["מה?", "**ביטול הזהות היהודית** של המדינה – אין זיקה לשום קבוצה לאומית אתנית־תרבותית.", false], ["", "הזהות הלאומית נקבעת **רק לפי האזרחות הישראלית** – מדינה של כל אזרחיה.", false], ["", "**חפיפה מלאה** בין לאומיות לאזרחות; היסודות המשותפים לכל האזרחים – **אזרחיים בלבד**.", false], ["", "הסמלים, המועדים, החוקים והמוסדות מבטאים **רק יסודות משותפים** לכל האזרחים – המדינה ניטרלית מבחינה לאומית.", false], ["", "בלי עדיפות לאף קבוצה לאומית בהגירה – **ביטול חוק השבות**.", false], ["", "✘ לא מתאים לישראל כמדינה יהודית.", false]]};
+/* Content of the "החלומות" self-study unit.
+   Concepts: curriculum + exam focus תשפ"ז (national and religious aspects; the civic aspect is not in the exam).
+   Definitions: textbook "להיות אזרחים בישראל" (ch. 3, 37, 38) and the ministry guide linked from the rubric (madal2). */
+
+const UNIT = {
+  title: "החלומות",
+  sub: "עמדות לגבי אופייה הרצוי של מדינת ישראל · יחידת לימוד עצמי באזרחות",
+  intro: [
+    "מדינת ישראל היא מדינה יהודית ודמוקרטית – אבל מה התוכן של כל אחד מהיסודות? ביחידה הזו תכירו את ה״חלומות״: העמדות השונות בציבור לגבי האופי הרצוי של המדינה.",
+    "בכל שיעור יש סרטון קצר, מצגת ושאלות לבדיקה עצמית. בסוף תמצאו סיכום, לומדה ובוחן מסכם.",
+    "היחידה מתמקדת בשני ההיבטים הנדרשים בבגרות: ההיבט הדתי וההיבט הלאומי."
+  ],
+  goals: [
+    "להסביר מהו ״חלום״ ומאילו היבטים הוא מורכב.",
+    "להציג את ארבעת החלומות בהיבט הדתי ולמקם אותם על הרצף.",
+    "להציג את ארבעת החלומות בהיבט הלאומי ולהבחין בין החלום שתואם את הגדרת ישראל כמדינה יהודית ודמוקרטית לבין אלה שאינם תואמים.",
+    "לזהות חלומות באירועים ולענות על שאלות בגרות."
+  ]
+};
+
+const LESSONS = [
+ { id: "l1", num: 1, title: "מהו חלום?", video: "v1", time: "20 דקות",
+   goals: ["להבין למה יש בציבור עמדות שונות על אופי המדינה", "להכיר את שלושת ההיבטים של חלום", "להיזכר בשני סוגי הלאומיות"],
+   deck: [
+    { k: "title", t: "מהו חלום?", s: "עמדות לגבי אופייה הרצוי של מדינת ישראל", icon: "puzzle" },
+    { k: "pts", t: "למה יש ״חלומות״?", icon: "history", items: ["ישראל הוקמה כמדינה יהודית ודמוקרטית", "הכרזת העצמאות לא פירטה מה התוכן של כל יסוד: יהדות כדת או כלאום? איזו דמוקרטיה?", "בגלל העמימות יש בציבור עמדות שונות – ״חלומות״"] },
+    { k: "def", t: "חלום – שלושה היבטים", icon: "puzzle", items: ["ההיבט הלאומי: איזו זהות לאומית המדינה מבטאת בסמליה, במוסדותיה ובחוקיה", "ההיבט הדתי: מה מידת השילוב של הדת במדינה", "ההיבט האזרחי: איך המדינה מתייחסת לזהות האישית והקבוצתית של אזרחיה (לא נדרש בבגרות תשפ״ז)"] },
+    { k: "pts", t: "חלום הוא כמו פאזל", icon: "puzzle", items: ["כל אדם מרכיב לעצמו חלום מחלקים בהיבטים השונים", "דוגמה: מדינת לאום יהודית אתנית־תרבותית דמוקרטית + הפרדה בין דת למדינה", "דוגמה: אותה עמדה לאומית + מדינה מסורתית־תרבותית"] },
+    { k: "two", t: "אין חפיפה בין זהות לעמדה", a: { h: "אדם שומר מצוות", items: ["יכול לתמוך בהפרדה בין דת למדינה"] }, b: { h: "אדם חילוני", items: ["יכול לתמוך בשילוב מורשת ואף הלכה בחקיקה, משיקולים לאומיים ותרבותיים"] } },
+    { k: "two", t: "תזכורת: סוגי לאומיות", a: { h: "לאומיות אתנית־תרבותית", items: ["הלאום מבוסס על מוצא, שפה, תרבות, היסטוריה ודת משותפים", "המדינה מבטאת את תרבותה של הקבוצה הלאומית הדומיננטית", "דוגמאות: גרמניה, צ׳כיה, ישראל"] }, b: { h: "לאומיות אזרחית", items: ["הלאום הוא כלל אזרחי המדינה, בלי קשר למוצאם", "המדינה ״מתעלמת״ מההשתייכות התרבותית והלאומית של אזרחיה", "דוגמאות: צרפת, ארצות הברית"] } },
+    { k: "pts", t: "סוג הלאומיות ≠ דמוקרטיה", icon: "scale", items: ["יש מדינות לאום אתניות־תרבותיות דמוקרטיות (גרמניה, צ׳כיה, ישראל) ויש שאינן", "יש מדינות לאום אזרחיות דמוקרטיות (צרפת, ארה״ב) ויש שאינן", "אתנוקרטיה: מדינה המזוהה עם לאום אחד ואינה נותנת זכויות ושוויון לאזרחים שאינם בני הלאום"] }
+   ],
+   check: [
+    { q: "מדוע יש בציבור הישראלי ״חלומות״ שונים לגבי אופי המדינה?", o: ["כי אין לישראל הכרזת עצמאות", "כי הכרזת העצמאות קבעה שישראל יהודית ודמוקרטית, אך לא פירטה מה התוכן של כל יסוד", "כי הכנסת אסרה להתווכח על הנושא", "כי כל האזרחים מסכימים על אופי המדינה, ולכן אין צורך לדון בנושא בכנסת, בבתי המשפט או בתקשורת"], a: 1, ex: "העמימות בתוכן היסוד היהודי והיסוד הדמוקרטי יצרה מגוון עמדות." },
+    { q: "איזה מן הבאים אינו היבט של ״חלום״?", o: ["ההיבט הלאומי", "ההיבט הדתי", "ההיבט האזרחי", "ההיבט הכלכלי"], a: 3, ex: "חלום מורכב משלושה היבטים: לאומי, דתי ואזרחי." },
+    { q: "אדם ששומר מצוות תומך בהפרדה בין דת למדינה. מה אפשר ללמוד מכך?", o: ["שהוא אינו דתי באמת", "שאין חפיפה הכרחית בין הזהות האישית של אדם לבין עמדתו לגבי אופי המדינה", "שהוא תומך במדינת הלכה", "שהוא תומך במדינה דו־לאומית, שבה שני הלאומים שווים לגמרי בזהות המדינה ובסמליה"], a: 1, ex: "זהות אישית (דתי/חילוני) ועמדה לגבי אופי המדינה הן שני דברים שונים." }
+   ] },
+
+ { id: "l2", num: 2, title: "ההיבט הדתי", video: "v2", time: "25 דקות",
+   goals: ["להציג ארבעה חלומות בהיבט הדתי", "לסדר אותם על רצף לפי מידת השילוב של הדת במדינה", "להבחין בין חקיקה הלכתית חלקית לבין מדינה מסורתית־תרבותית"],
+   deck: [
+    { k: "title", t: "ההיבט הדתי", s: "מה מידת השילוב של הדת במדינה?", icon: "torah" },
+    { k: "flow", t: "הרצף: מהרבה דת למעט דת", icon: "scale", items: ["מדינת הלכה", "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי", "מדינה מסורתית (מורשתית)־תרבותית", "מדינה חילונית – הפרדה מלאה בין דת למדינה"] },
+    { k: "def", t: "מדינת הלכה", icon: "torah", items: ["מקור הסמכות: ההלכה היהודית – ולא ציבור האזרחים", "חוקי המדינה ייקבעו לפי דיני התורה בכל תחומי החיים", "המדינה לא תהיה דמוקרטית, אך יהיו בה מאפיינים הלכתיים הדומים לדמוקרטיים: ״אחרי רבים להטות״ (הכרעת הרוב), ״כל אדם נברא בצלם״ (שוויון וכבוד האדם), נבחרי ציבור (שלטון העם)"] },
+    { k: "def", t: "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי", icon: "book", items: ["מקור הסמכות: ציבור האזרחים", "למדינה ערך דתי – לכן משלבים מרכיבים הלכתיים בחקיקה ובמרחב הציבורי, משיקולים דתיים", "בעיקר: שבת, כשרות, נישואין וגיור, ושילוב המשפט העברי; בין הדתי לדמוקרטי עלול להיווצר מתח"] },
+    { k: "def", t: "מדינה מסורתית (מורשתית)־תרבותית", icon: "candles", items: ["מקור הסמכות: ציבור האזרחים", "ישראל, כמדינת העם היהודי, נותנת ביטוי למורשת היהודית בחקיקה ובמרחב הציבורי – במובן התרבותי והלאומי", "זיקה למסורת ולמורשת – אבל בלי מחויבות להלכה"] },
+    { k: "def", t: "מדינה חילונית – הפרדה מלאה בין דת למדינה", icon: "split", items: ["מקור הסמכות: ציבור האזרחים", "המדינה יהודית מבחינה לאומית, אך הדת והמורשת נפרדות לחלוטין מהמדינה ומוסדותיה – למעט סמלים", "המדינה לא מחוקקת חוקים דתיים, לא נותנת שירותי דת ולא מתערבת בענייני דת – אך מאפשרת פולחן דתי פרטי"] },
+    { k: "two", t: "שני חלומות דומים – איך מבחינים?", a: { h: "חקיקה הלכתית חלקית", items: ["משלבים את ההלכה עצמה – משיקולים דתיים", "למשל: נישואין וגירושין של יהודים רק לפי ההלכה"] }, b: { h: "מסורתית־תרבותית", items: ["מבטאים את המורשת – משיקולים תרבותיים ולאומיים", "בלי מחויבות להלכה: למשל השבת כיום מנוחה לאומי"] } },
+    { k: "two", t: "דוגמה: השבת במרחב הציבורי", a: { h: "הרבה דת", items: ["מדינת הלכה: כל המדינה שומרת שבת לפי ההלכה", "חקיקה חלקית: השבת נשמרת במרחב הציבורי מטעמים דתיים"] }, b: { h: "מעט דת", items: ["מסורתית־תרבותית: יום מנוחה לאומי ותרבותי", "הפרדה: אין חקיקה דתית על השבת"] } },
+    { k: "pts", t: "בעולם: דגמי יחסי דת ומדינה", icon: "history", items: ["תיאוקרטיה – חוקי הדת הם חוקי המדינה (איראן)", "דת רשמית וכנסיית מדינה (בריטניה); כמה דתות מוכרות ומס כנסייה (גרמניה)", "הפרדה בין דת למדינה (ארה״ב, צרפת); ובכל הדמוקרטיות – חופש דת ואיסור אפליה דתית"] }
+   ],
+   check: [
+    { q: "מה מבדיל בין מדינת הלכה לבין שאר החלומות בהיבט הדתי?", o: ["במדינת הלכה מקור הסמכות הוא ההלכה ולא ציבור האזרחים", "במדינת הלכה אין שבת", "במדינת הלכה הכנסת מחוקקת את כל החוקים לפי רצון רוב האזרחים", "אין הבדל"], a: 0, ex: "בשלושת החלומות האחרים מקור הסמכות הוא ציבור האזרחים." },
+    { q: "״יש לשלב את ההלכה בדיני הנישואין, כי למדינה ערך דתי.״ איזה חלום בא לידי ביטוי?", o: ["מדינה מסורתית (מורשתית)־תרבותית בלי מחויבות להלכה", "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי", "הפרדה מלאה בין דת למדינה", "מדינת לאום אזרחית"], a: 1, ex: "שילוב ההלכה עצמה, משיקולים דתיים, בתחום המעמד האישי – חקיקה הלכתית חלקית." },
+    { q: "״החגים והשבת יבטאו את התרבות היהודית, אך המדינה אינה מחויבת להלכה.״ איזה חלום בא לידי ביטוי?", o: ["מדינת הלכה", "מדינה מסורתית (מורשתית)־תרבותית", "מדינה המשלבת חקיקה הלכתית חלקית", "מדינה דו־לאומית"], a: 1, ex: "זיקה למורשת במובן התרבותי והלאומי, בלי מחויבות להלכה." }
+   ] },
+
+ { id: "l3", num: 3, title: "ההיבט הלאומי", video: "v3", time: "25 דקות",
+   goals: ["להציג את החלום של מדינת לאום יהודית אתנית־תרבותית דמוקרטית", "להציג שלושה חלומות שאינם תואמים את הגדרת ישראל כמדינה יהודית ודמוקרטית", "להסביר מה מבדיל ביניהם"],
+   deck: [
+    { k: "title", t: "ההיבט הלאומי", s: "איזו זהות לאומית ישראל מבטאת בסמליה, במוסדותיה ובחוקיה?", icon: "flag" },
+    { k: "def", t: "מדינת לאום יהודית אתנית־תרבותית דמוקרטית", icon: "flag", items: ["מדינתו של העם היהודי בארץ ובתפוצות; מבטאת את זכותו להגדרה עצמית לאומית", "העדפה ליהודים בהגירה (חוק השבות), עברית כשפה מרכזית, מורשת ישראל בסמלים ובמועדים", "מחויבות לשוויון מלא בין כל האזרחים; הריבונות מסורה לכל האזרחים; זכויות קבוצתיות למיעוטים"] },
+    { k: "pts", t: "החלום שבחרה מדינת ישראל", icon: "check", items: ["עמדת הזרם המרכזי בציונות ורוח הכרזת העצמאות", "רוב האזרחים תומכים בה, והיא מעוגנת בחוקי היסוד", "חוק יסוד: הכנסת וחוק המפלגות אוסרים על רשימה ששוללת את קיום ישראל כמדינה יהודית ודמוקרטית להתמודד"] },
+    { k: "two", t: "ויכוחים בתוך החלום", a: { h: "כולם מסכימים", items: ["העדפה ליהודים בהגירה", "התרבות היהודית נוכחת במרחב הציבורי", "שוויון לכל האזרחים"] }, b: { h: "מתווכחים על", items: ["כמה להקל על הגירה של מי שאינם יהודים", "ביטול ״סעיף הנכד״ בחוק השבות", "היקף הייצוג של תרבויות אחרות"] } },
+    { k: "def", t: "לא תואם: מדינת לאום יהודית אתנית־תרבותית לא דמוקרטית", icon: "stop", items: ["מזוהה עם הלאום היהודי; העדפה ליהודים בהגירה ובסמלים", "אינה מחויבת לשוויון זכויות מלא בין כל אזרחיה", "בכל מתח – היסוד היהודי גובר; הגרסה הקיצונית: שלילת אזרחות הערבים ומדינה ליהודים בלבד"] },
+    { k: "def", t: "לא תואם: מדינה דו־לאומית דמוקרטית", icon: "twoflags", items: ["מזוהה במידה שווה עם הלאום היהודי והלאום הערבי (כמו בלגיה)", "שינוי הדגל, הסמלים וההמנון; ביטול ההכרה במוסדות הציוניים (הסוכנות היהודית, קק״ל)", "הגירה שוויונית: ביטול חוק השבות או השוואתו לשיבה הפלסטינית"] },
+    { k: "def", t: "לא תואם: מדינת לאום אזרחית דמוקרטית", icon: "ids", items: ["ביטול הזהות היהודית; אין זיקה לשום לאום אתני־תרבותי", "הזהות הלאומית = האזרחות הישראלית; הסמלים, המועדים והחוקים מבטאים רק את המשותף לכל האזרחים", "אין העדפה בהגירה – חוק השבות יבוטל (כמו בצרפת ובארה״ב)"] },
+    { k: "two", t: "איך מבחינים?", a: { h: "שאלה 1: עם מי המדינה מזוהה?", items: ["העם היהודי → יהודית (דמוקרטית או לא)", "שני לאומים בשווה → דו־לאומית", "אף לאום – רק האזרחות → אזרחית"] }, b: { h: "שאלה 2: שוויון לכל האזרחים?", items: ["כן → מדינת לאום יהודית אתנית־תרבותית דמוקרטית", "לא → מדינת לאום יהודית אתנית־תרבותית לא דמוקרטית"] } }
+   ],
+   check: [
+    { q: "מה ייחודו של החלום ״מדינת לאום יהודית אתנית־תרבותית דמוקרטית״?", o: ["המדינה מזוהה עם העם היהודי, ובה בעת מחויבת לשוויון מלא לכל אזרחיה", "המדינה מזוהה עם שני לאומים במידה שווה", "המדינה אינה מזוהה עם שום לאום", "בכל מתח בין היסוד היהודי לבין השוויון, היסוד היהודי גובר תמיד ובלי יוצא מן הכלל"], a: 0, ex: "השילוב בין הגדרה עצמית יהודית לבין שוויון מלא לכל האזרחים." },
+    { q: "״יש לשנות את הדגל וההמנון כך שיבטאו במידה שווה את הזהות היהודית והערבית.״ איזה חלום בא לידי ביטוי?", o: ["מדינת לאום אזרחית דמוקרטית", "מדינה דו־לאומית דמוקרטית", "מדינת לאום יהודית אתנית־תרבותית דמוקרטית", "מדינת הלכה"], a: 1, ex: "זיהוי שווה עם שני הלאומים – מדינה דו־לאומית." },
+    { q: "״המדינה תהיה של כל אזרחיה, בלי זיקה לשום לאום, וחוק השבות יבוטל.״ איזה חלום בא לידי ביטוי?", o: ["מדינת לאום אזרחית דמוקרטית", "מדינה דו־לאומית דמוקרטית", "מדינה מסורתית־תרבותית", "מדינת לאום יהודית אתנית־תרבותית לא דמוקרטית"], a: 0, ex: "הלאום = האזרחות בלבד, בלי זיקה ללאום אתני־תרבותי." }
+   ] },
+
+ { id: "l4", num: 4, title: "איך עונים בבגרות?", video: "v4", time: "20 דקות",
+   goals: ["לענות על שאלת אירוע: ציון, הצגה, ציטוט והסבר", "להימנע מטעויות נפוצות בזיהוי חלומות", "לבנות תשובה לשאלת עמדה"],
+   deck: [
+    { k: "title", t: "איך עונים בבגרות?", s: "שאלות על החלומות", icon: "check" },
+    { k: "flow", t: "ארבעה שלבים בשאלת אירוע", icon: "check", items: ["ציון – שם החלום המלא", "הצגה – כל רכיבי החלום, בלי להיעזר בקטע", "ציטוט – משפט מן הקטע, מילה במילה", "הסבר – קשר בין הציטוט לרכיב מסוים בהגדרה"] },
+    { k: "pts", t: "שימו לב לרמז בשאלה", icon: "doc", items: ["״בנוגע לזהות הלאומית״ → אחד מארבעת החלומות בהיבט הלאומי", "״בנוגע לזהות הדתית־תרבותית״ → אחד מארבעת החלומות בהיבט הדתי", "״בדברי…״ → התשובה נמצאת בדברי הדובר הזה"] },
+    { k: "two", t: "טעויות נפוצות", a: { h: "לא כך", items: ["לכתוב רק ״מדינה יהודית ודמוקרטית״", "לבחור ״דו־לאומית״ רק כי יש ערבית בשלטים", "לבלבל בין חקיקה הלכתית חלקית למסורתית־תרבותית"] }, b: { h: "כך", items: ["לציין את שם החלום המלא", "דו־לאומית = זיהוי שווה עם שני הלאומים", "לבדוק: הלכה משיקולים דתיים, או מורשת משיקולים תרבותיים?"] } },
+    { k: "pts", t: "שאלת עמדה", icon: "scale", items: ["סוגיה לדוגמה: תחבורה ציבורית בשבת", "בעד: חופש מדת / חופש התנועה", "נגד: הסדר הסטטוס קוו / חוק שעות עבודה ומנוחה – מושג אחר, לא כמעט־זהה"] }
+   ],
+   check: [
+    { q: "בשאלה כתוב: ״ציינו והציגו את העמדה (החלום) בנוגע לזהות הלאומית״. מתוך אילו חלומות בוחרים?", o: ["מדינת הלכה, חקיקה הלכתית חלקית, מסורתית־תרבותית, הפרדה", "מדינת לאום יהודית דמוקרטית, לא דמוקרטית, דו־לאומית, אזרחית", "ליברלית־אינדיבידואלית, רפובליקנית אזרחית, רפובליקנית אתנית ורב־תרבותית", "כל אחד מהם"], a: 1, ex: "״זהות לאומית״ מפנה לארבעת החלומות בהיבט הלאומי." },
+    { q: "מה צריך לכתוב בשלב ההצגה של החלום?", o: ["את הציטוט", "את כל רכיבי החלום, בלי להיעזר בקטע", "רק את שם החלום ואת הציטוט מן הקטע, בלי ההגדרה", "את דעתכם"], a: 1, ex: "ההצגה כוללת את כל הרכיבים, למשל בחלום הלאומי: גם הצד היהודי וגם הצד הדמוקרטי." },
+    { q: "בשלטים בעיר יש עברית וערבית, והעברית מופיעה ראשונה. מדוע זו אינה עדות למדינה דו־לאומית?", o: ["כי במדינה דו־לאומית כל השלטים כתובים רק בשפה של הלאום הגדול יותר, בלי השפה של המיעוט ובלי תרגום", "כי במדינה דו־לאומית שני הלאומים שווים לגמרי בזהות המדינה, וכאן העברית מקבלת עדיפות", "כי ערבית אינה שפה רשמית", "כי זו מדינת הלכה"], a: 1, ex: "עדיפות לעברית לצד יחס שוויוני לדוברי ערבית מבטאת מדינת לאום יהודית אתנית־תרבותית דמוקרטית." }
+   ] }
+];
+
+/* Glossary: concepts from the curriculum and exam focus; definitions from the textbook and the ministry guide. */
+const GLOSSARY = [
+ { group: "מושג כללי", term: "״חלום״ – עמדה לגבי אופייה הרצוי של מדינת ישראל", src: "ספר הלימוד, עמ׳ 495; מדריך המשרד",
+   def: "״חלום״ הוא עמדה של אדם לגבי האופי הרצוי של מדינת ישראל כמדינה יהודית ודמוקרטית. הכרזת העצמאות קבעה שישראל יהודית ודמוקרטית, אך לא פירטה מה התוכן של כל יסוד, ולכן יש בציבור עמדות שונות. כל חלום מתייחס לשלושה היבטים – הלאומי, הדתי והאזרחי – וכל אדם מרכיב לעצמו חלום מחלקים שונים, כמו פאזל. אין חפיפה הכרחית בין הזהות האישית של אדם, דתי או חילוני, לבין עמדתו לגבי אופי המדינה.",
+   m: { "מה": "עמדה לגבי האופי הרצוי של המדינה בשלושה היבטים.", "מדוע": "הכרזת העצמאות לא פירטה את תוכן היסוד היהודי והיסוד הדמוקרטי.", "מתי": "בכל ויכוח ציבורי על זהות המדינה: חקיקה, סמלים, שבת, הגירה.", "מאיפה": "מהשקפת העולם של האדם – לא בהכרח מהזהות האישית שלו.", "מי": "כל אזרח מרכיב לעצמו חלום." } },
+
+ { group: "ההיבט הדתי", term: "מדינת הלכה", src: "ספר הלימוד, עמ׳ 484, 497; מדריך המשרד",
+   def: "מדינת הלכה היא חלום שלפיו מקור הסמכות במדינה הוא ההלכה היהודית, ולא ציבור האזרחים. חוקי המדינה ייקבעו לפי דיני התורה בכל תחומי החיים, ולכן המדינה לא תהיה דמוקרטית. עם זאת, יתקיימו בה מאפיינים הלכתיים הדומים לדמוקרטיים, כמו ״אחרי רבים להטות״ (הכרעת הרוב), ״כל אדם נברא בצלם״ (שוויון וכבוד האדם) ובחירת נבחרי ציבור בידי הקהילה (שלטון העם).",
+   m: { "מה": "מדינה שחוקיה נקבעים לפי ההלכה בכל תחומי החיים.", "מדוע": "התפיסה שהמדינה צריכה להתנהל לפי התורה.", "מתי": "בכל תחומי החיים; יש מחלוקת על מידת האכיפה בבית הפרטי.", "מאיפה": "מקור הסמכות: ההלכה היהודית.", "מי": "דיני התורה קובעים – לא ציבור האזרחים." } },
+ { term: "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי", src: "ספר הלימוד, עמ׳ 485–486; מדריך המשרד",
+   def: "זהו חלום שלפיו מקור הסמכות במדינה הוא ציבור האזרחים, אך למדינה יש ערך דתי. לכן עליה לשלב מרכיבים מן ההלכה בחקיקה ובמרחב הציבורי, משיקולים דתיים. יהדות המדינה תבוא לידי ביטוי בעיקר במרחב הציבורי ובמעמד האישי – שבת, כשרות, נישואין וגיור – ובשילוב המשפט העברי בחקיקה ובפסיקה. בין היסוד הדתי ליסוד הדמוקרטי עלול להיווצר מתח, ויש לחפש פתרונות ביניהם.",
+   m: { "מה": "שילוב חלקי של ההלכה בחוקי המדינה.", "מדוע": "למדינה ערך דתי – שיקולים דתיים.", "מתי": "בעיקר בשבת, כשרות, נישואין וגירושין, גיור.", "מאיפה": "מקור הסמכות: ציבור האזרחים (הכנסת).", "מי": "הכנסת מחוקקת, ומשלבת הלכה בתחומים מסוימים." } },
+ { term: "מדינה מסורתית (מורשתית)־תרבותית", src: "ספר הלימוד, עמ׳ 486, 497; מדריך המשרד",
+   def: "זהו חלום שלפיו מקור הסמכות במדינה הוא ציבור האזרחים. ישראל, כמדינת העם היהודי, צריכה לתת ביטוי בחקיקה ובמרחב הציבורי למורשת היהודית, במובן התרבותי והלאומי. יש בה זיקה למסורת ולמורשת, אבל בלי מחויבות להלכה – למשל השבת כיום מנוחה לאומי, החגים, העברית ולוח השנה העברי.",
+   m: { "מה": "ביטוי למורשת היהודית בחקיקה ובמרחב הציבורי, בלי מחויבות להלכה.", "מדוע": "שיקולים תרבותיים ולאומיים – זו התרבות של העם היהודי.", "מתי": "בסמלים, בחגים, בשבת כיום מנוחה, בשפה ובלוח השנה.", "מאיפה": "מקור הסמכות: ציבור האזרחים.", "מי": "הכנסת והמדינה, כמדינת העם היהודי." } },
+ { term: "מדינה חילונית שיש בה הפרדה מלאה בין הדת למדינה", src: "ספר הלימוד, עמ׳ 484, 498; מדריך המשרד",
+   def: "זהו חלום שלפיו מקור הסמכות במדינה הוא ציבור האזרחים. מבחינה לאומית המדינה היא יהודית, אבל הדת והמורשת היהודית מופרדות לגמרי מן המדינה וממוסדותיה, חוץ מסמלים. אין זה מתפקיד המדינה לחוקק חוקים דתיים, לתת שירותי דת או להתערב בענייני דת, אבל עליה לאפשר לכל אדם לקיים פולחן דתי באופן פרטי.",
+   m: { "מה": "הפרדה מלאה בין הדת לבין המדינה ומוסדותיה.", "מדוע": "הדת היא עניין פרטי; חקיקה דתית פוגעת בחופש המצפון והדת.", "מתי": "בכל תחומי החקיקה והשירותים – למעט סמלים.", "מאיפה": "מקור הסמכות: ציבור האזרחים.", "מי": "המדינה אינה מתערבת; כל אדם מקיים את דתו באופן פרטי." } },
+
+ { group: "ההיבט הלאומי", term: "מדינת לאום יהודית אתנית־תרבותית דמוקרטית", src: "ספר הלימוד, עמ׳ 38–44, 499–500; מדריך המשרד",
+   def: "זהו חלום שלפיו ישראל היא מדינתו של העם היהודי בארץ ובתפוצות, והיא מבטאת את זכותו להגדרה עצמית לאומית. לכן יש העדפה ליהודים במדיניות ההגירה (חוק השבות), העברית היא השפה הרשמית המרכזית, ומורשת ישראל באה לידי ביטוי בסמלים, במועדים ובחוקים. לצד זה המדינה מחויבת לשוויון מלא בין כל אזרחיה בלי הבדל לאום, מוצא או דת, הריבונות מסורה לכל האזרחים, ויש הכרה בזכויות קבוצתיות מסוימות של המיעוטים. זה החלום שבחרה מדינת ישראל, והוא תואם את הגדרתה כמדינה יהודית ודמוקרטית.",
+   m: { "מה": "מדינת הלאום של העם היהודי, שמחויבת לשוויון לכל אזרחיה.", "מדוע": "מימוש זכותו של העם היהודי להגדרה עצמית, לצד ערכי הדמוקרטיה.", "מתי": "בחוק השבות, בעברית, בסמלים ובמועדים – ובזכויות שוות לכל האזרחים.", "מאיפה": "הזרם המרכזי בציונות, הכרזת העצמאות וחוקי היסוד.", "מי": "העם היהודי בארץ ובתפוצות; הריבונות – לכל אזרחי המדינה." } },
+ { term: "מדינת לאום יהודית אתנית־תרבותית לא דמוקרטית", src: "ספר הלימוד, עמ׳ 44, 502; מדריך המשרד",
+   def: "גם לפי חלום זה ישראל מזוהה עם הלאום היהודי ומבטאת את זכותו להגדרה עצמית, עם העדפה ליהודים בהגירה, בסמלים ובחוקים. אבל המדינה אינה מחויבת לשוויון זכויות מלא בין כל אזרחיה, ובכל מתח בין היסוד היהודי ליסוד הדמוקרטי – היסוד היהודי יגבר. גרסתו הקיצונית מבקשת לשלול את אזרחותם של אזרחי ישראל הערבים ולכונן מדינה ליהודים בלבד. חלום זה אינו תואם את הגדרת ישראל כמדינה יהודית ודמוקרטית.",
+   m: { "מה": "מדינה יהודית שאינה מחויבת לשוויון לכל אזרחיה.", "מדוע": "התפיסה שהיסוד היהודי קודם תמיד ליסוד הדמוקרטי.", "מתי": "בכל התנגשות בין היסודות – היהודי גובר.", "מאיפה": "אינו תואם את הכרזת העצמאות ואת חוקי היסוד.", "מי": "הלאום היהודי בלבד נהנה מזכויות מלאות." } },
+ { term: "מדינה דו־לאומית דמוקרטית", src: "ספר הלימוד, עמ׳ 41–43, 503; מדריך המשרד",
+   def: "לפי חלום זה, המדינה צריכה להיות מזוהה במידה שווה עם הלאום היהודי ועם הלאום הערבי, כמו בבלגיה. לכן יש לשנות את הדגל, הסמלים, ההמנון ומרכיבי זהות נוספים כך שיבטאו גם את הזהות הערבית, ולבטל את ההכרה במוסדות הציוניים כמו הסוכנות היהודית וקק״ל. מדיניות ההגירה תתייחס בשוויון ליהודים ולערבים – למשל בביטול חוק השבות או בהשוואתו לתביעת השיבה הפלסטינית. חלום זה אינו תואם את הגדרת ישראל כמדינה יהודית ודמוקרטית.",
+   m: { "מה": "מדינה של שני לאומים במידה שווה.", "מדוע": "שוויון לאומי מלא בין יהודים לערבים.", "מתי": "בסמלים, בהמנון, במוסדות ובמדיניות ההגירה.", "מאיפה": "אינו תואם את הכרזת העצמאות ואת חוקי היסוד.", "מי": "הלאום היהודי והלאום הערבי – בשווה." } },
+ { term: "מדינת לאום אזרחית דמוקרטית", src: "ספר הלימוד, עמ׳ 42–44, 497; מדריך המשרד",
+   def: "חלום זה מבקש לבטל את זהותה היהודית של המדינה, כך שלא תהיה לה זיקה לשום קבוצה לאומית אתנית־תרבותית. הזהות הלאומית תוגדר לפי האזרחות הישראלית בלבד, והסמלים, המועדים, החוקים והמוסדות יבטאו רק את מה שמשותף לכל האזרחים. מדיניות ההגירה לא תעדיף אף קבוצה, וחוק השבות יבוטל – כמו בצרפת ובארצות הברית. חלום זה אינו תואם את הגדרת ישראל כמדינה יהודית ודמוקרטית.",
+   m: { "מה": "מדינה שהלאום בה הוא האזרחות בלבד.", "מדוע": "המדינה צריכה להיות של כל אזרחיה, בלי זיקה ללאום אחד.", "מתי": "בסמלים, בחוקים ובמדיניות ההגירה – ביטול חוק השבות.", "מאיפה": "אינו תואם את הכרזת העצמאות ואת חוקי היסוד.", "מי": "כלל אזרחי המדינה, בלי קשר למוצאם." } }
+];
+
+const SUMMARY = {
+  title: "סיכום: החלומות – עמדות לגבי אופייה הרצוי של מדינת ישראל",
+  compare: [
+   { title: "ההיבט הדתי – השוואה", head: ["", "מדינת הלכה", "חקיקה הלכתית חלקית", "מסורתית־תרבותית", "הפרדה מלאה"],
+     rows: [["מקור הסמכות", "ההלכה", "ציבור האזרחים", "ציבור האזרחים", "ציבור האזרחים"],
+            ["מקום ההלכה בחוק", "בכל תחומי החיים", "בתחומים מסוימים, משיקולים דתיים", "אין מחויבות להלכה – ביטוי למורשת", "אין חקיקה דתית"],
+            ["השבת במרחב הציבורי", "לפי ההלכה", "נשמרת מטעמים דתיים", "יום מנוחה לאומי־תרבותי", "המדינה אינה מחוקקת חוקים דתיים"],
+            ["דמוקרטית?", "לא", "כן (עם מתח)", "כן", "כן"]] },
+   { title: "ההיבט הלאומי – השוואה", head: ["", "יהודית אתנית־תרבותית דמוקרטית", "יהודית אתנית־תרבותית לא דמוקרטית", "דו־לאומית דמוקרטית", "לאום אזרחית דמוקרטית"],
+     rows: [["עם מי המדינה מזוהה?", "העם היהודי", "העם היהודי", "היהודים והערבים בשווה", "שום לאום – רק האזרחות"],
+            ["חוק השבות", "קיים", "קיים", "מבוטל או מושווה לשיבה", "מבוטל"],
+            ["שוויון לכל האזרחים", "כן", "לא", "כן", "כן"],
+            ["תואם את ״יהודית ודמוקרטית״?", "כן – זה החלום של ישראל", "לא", "לא", "לא"]] }
+  ]
+};
+
+const ACTIVITIES = [
+ { type: "choice", title: "איזה חלום בהיבט הדתי?", intro: "לכל אמירה – בחרו את החלום שהיא מבטאת.",
+   opts: [["h", "מדינת הלכה"], ["p", "חקיקה הלכתית חלקית"], ["m", "מסורתית־תרבותית"], ["s", "הפרדה מלאה"]],
+   items: [
+    { t: "״חוקי המדינה צריכים להיקבע לפי דיני התורה בכל תחומי החיים.״", a: "h", ex: "מקור הסמכות הוא ההלכה – מדינת הלכה." },
+    { t: "״הכנסת תחוקק, אבל נישואין וגירושין של יהודים ייעשו רק לפי ההלכה, כי למדינה ערך דתי.״", a: "p", ex: "שילוב ההלכה בתחום מסוים, משיקולים דתיים." },
+    { t: "״ליל הסדר ונרות חנוכה הם חלק מהתרבות שלנו. המדינה צריכה לטפח אותם – גם בלי לחייב שמירת מצוות.״", a: "m", ex: "ביטוי למורשת במובן התרבותי והלאומי, בלי מחויבות להלכה." },
+    { t: "״המדינה לא צריכה לממן רבנים או לחוקק חוקים דתיים. מי שרוצה – יקיים את דתו בביתו ובקהילתו.״", a: "s", ex: "הפרדה מלאה: אין חקיקה ושירותי דת, אך מותר פולחן פרטי." },
+    { t: "״בבתי החולים הציבוריים יש לאסור הכנסת חמץ בפסח, כי כך קובעת ההלכה.״", a: "p", ex: "שילוב איסור הלכתי במרחב הציבורי, מטעמים דתיים." },
+    { t: "״השבת צריכה להיות יום מנוחה לאומי, עם תיאטראות ומוזיאונים פתוחים לבילוי משפחתי.״", a: "m", ex: "השבת כחלק מהתרבות הלאומית, לא לפי ההלכה." }
+   ] },
+ { type: "choice", title: "איזה חלום בהיבט הלאומי?", intro: "לכל אמירה – בחרו את החלום שהיא מבטאת.",
+   opts: [["j", "יהודית אתנית־תרבותית דמוקרטית"], ["n", "יהודית אתנית־תרבותית לא דמוקרטית"], ["b", "דו־לאומית דמוקרטית"], ["c", "לאום אזרחית דמוקרטית"]],
+   items: [
+    { t: "״חוק השבות ישמור על הרוב היהודי, ובאותה עת כל אזרח – יהודי או ערבי – יקבל זכויות שוות.״", a: "j", ex: "מדינת הלאום היהודי שמחויבת לשוויון לכל אזרחיה." },
+    { t: "״במקרה של מתח בין היהדות לשוויון, תמיד יש להעדיף את היהודים, גם במחיר פגיעה בזכויות של אזרחים אחרים.״", a: "n", ex: "אין מחויבות לשוויון זכויות מלא – לא דמוקרטית." },
+    { t: "״יש להחליף את ההמנון בהמנון שמבטא בשווה את הזהות היהודית ואת הזהות הערבית.״", a: "b", ex: "זיהוי שווה של המדינה עם שני הלאומים." },
+    { t: "״המדינה צריכה להיות ישראלית ולא יהודית: בלי חוק השבות, ועם סמלים שמשותפים לכל האזרחים.״", a: "c", ex: "הלאום הוא האזרחות בלבד." },
+    { t: "״העברית היא השפה המרכזית, ובכל זאת ילדים ערבים לומדים בשפתם ובתרבותם.״", a: "j", ex: "מדינה יהודית עם הכרה בזכויות קבוצתיות של המיעוטים." },
+    { t: "״יש לבטל את ההכרה בסוכנות היהודית ובקק״ל, ולפתוח את שערי הארץ בשווה ליהודים ולערבים.״", a: "b", ex: "ביטול המוסדות הציוניים והגירה שוויונית – דו־לאומית." }
+   ] },
+ { type: "order", title: "הרצף בהיבט הדתי", intro: "סדרו את החלומות מהרבה דת במדינה (למעלה) למעט דת (למטה), ולחצו ״בדיקה״.",
+   items: [{ t: "מדינת הלכה", tag: "1" }, { t: "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי", tag: "2" }, { t: "מדינה מסורתית (מורשתית)־תרבותית", tag: "3" }, { t: "מדינה חילונית – הפרדה מלאה בין דת למדינה", tag: "4" }] },
+ { type: "choice", title: "על איזה היבט מדברים?", intro: "לכל משפט – האם הוא עוסק בהיבט הלאומי, בהיבט הדתי או בהיבט האזרחי?",
+   opts: [["l", "לאומי"], ["d", "דתי"], ["e", "אזרחי"]],
+   items: [
+    { t: "״יש לשמור על חוק השבות כדי שישראל תהיה ביתו של כל יהודי.״", a: "l", ex: "זהות לאומית ומדיניות הגירה – ההיבט הלאומי." },
+    { t: "״חנויות צריכות להיות סגורות בשבת, כי כך מורה ההלכה.״", a: "d", ex: "מידת השילוב של הדת – ההיבט הדתי." },
+    { t: "״המדינה צריכה להיות ניטרלית ולא לקדם את התרבות של שום קבוצה.״", a: "e", ex: "יחס המדינה לזהויות של אזרחיה – ההיבט האזרחי (לא נדרש בבגרות, אבל חשוב להבחין בו)." },
+    { t: "״הדגל וההמנון צריכים לבטא את שני העמים.״", a: "l", ex: "סמלים וזהות לאומית – ההיבט הלאומי." },
+    { t: "״צריך לאפשר נישואים אזרחיים לכל מי שרוצה.״", a: "d", ex: "יחסי דת ומדינה – ההיבט הדתי." }
+   ] },
+ { type: "blanks", title: "השלימו את ההגדרה",
+   text: "מדינת לאום יהודית אתנית־תרבותית דמוקרטית: ישראל היא מדינתו של [1] בארץ ובתפוצות, ומבטאת את זכותו ל[2]. לכן יש העדפה ליהודים בהגירה באמצעות [3], והעברית היא [4]. לצד זה המדינה מחויבת ל[5] בין כל אזרחיה, ו[6] מסורה לכל האזרחים.",
+   opts: ["העם היהודי", "הגדרה עצמית לאומית", "חוק השבות", "השפה הרשמית המרכזית", "שוויון מלא", "הריבונות"],
+   distract: ["הלאום הערבי", "ההלכה", "חוק המפלגות", "הכרעת הרוב"] },
+ { type: "event", title: "שאלת אירוע – כמו בבוחן המסכם", intro: "כך ייראו שאלות האירוע בבוחן המסכם: בוחרים חלום, מסמנים את מרכיביו ובוחרים ציטוט.",
+   passage: "לקראת יום העצמאות הציעה עירייה לקיים בכיכר העיר ערב לימוד פתוח לכל, שבו יקראו שירה עברית, קטעים מן התנ״ך ומשירי החגים. אחד התושבים שאל אם מדובר באירוע דתי. מנהלת המרכז הקהילתי השיבה: ״זה לא אירוע דתי ואיש לא יידרש לקיים מצוות; התנ״ך והשירה העברית הם חלק מהתרבות של כולנו, ומדינת העם היהודי צריכה לטפח אותם.״",
+   concept: { q: "איזו עמדה (חלום) בנוגע לזהות הדתית־תרבותית של המדינה באה לידי ביטוי בדברי מנהלת המרכז הקהילתי?", o: ["מדינת הלכה", "מדינה המשלבת חקיקה דתית־הלכתית בהיקף חלקי", "מדינה מסורתית (מורשתית)־תרבותית", "מדינה חילונית – הפרדה מלאה בין דת למדינה"], a: 2,
+     ex: "המנהלת רוצה לבטא את המורשת היהודית במרחב הציבורי, במובן התרבותי והלאומי, בלי לחייב שמירת מצוות." },
+   parts: { q: "סמנו את כל המרכיבים הנכונים בהגדרת החלום:", o: ["מקור הסמכות במדינה הוא ציבור האזרחים", "המדינה נותנת ביטוי למורשת היהודית בחקיקה ובמרחב הציבורי, במובן התרבותי והלאומי", "יש זיקה למסורת, אך בלי מחויבות להלכה", "חוקי המדינה נקבעים לפי דיני התורה", "המדינה אינה נותנת שום ביטוי ציבורי למורשת היהודית"], a: [0, 1, 2] },
+   quote: { q: "איזה משפט מן הקטע מבטא את החלום?", o: ["לקראת יום העצמאות הציעה עירייה לקיים בכיכר העיר ערב לימוד פתוח לכל, שבו יקראו שירה עברית, קטעים מן התנ״ך ומשירי החגים.", "אחד התושבים שאל אם מדובר באירוע דתי.", "״זה לא אירוע דתי ואיש לא יידרש לקיים מצוות; התנ״ך והשירה העברית הם חלק מהתרבות של כולנו, ומדינת העם היהודי צריכה לטפח אותם.״"], a: 2,
+     ex: "בדברי המנהלת: טיפוח המורשת (״חלק מהתרבות של כולנו״) – בלי מחויבות להלכה (״איש לא יידרש לקיים מצוות״)." } }
+];
+
+/* The final quiz lives in Moodle. */
+const FINAL_QUIZ_NOTE = "הבוחן המסכם נמצא באתר. הוא כולל 16 שאלות אמריקאיות ושלוש שאלות אירוע סגורות, וכל אירוע בנוי כמו בבגרות: בחירת המושג, סימון מרכיבי ההגדרה, בחירת הציטוט ובחירת ההסבר שמקשר בין הציטוט לרכיב בהגדרה. הציון נשמר רק במכשיר שלכם.";
+
+/* >>> upgrade (generated from upgrade.py) */
+SUMMARY.exam = {"passage": "בדיון בכנסת על הצעת חוק שתחייב את כל חוקי המדינה להתאים לדיני התורה, אמר חבר כנסת: ״במדינה יהודית אמיתית, התורה היא החוקה. את החוק לא יקבע הרוב בכנסת, אלא ההלכה – בכל תחומי החיים.״ חברת כנסת אחרת השיבה שהצעה כזו תפגע באופייה הדמוקרטי של המדינה.", "question": "ציינו והציגו את העמדה (החלום) בנוגע לזהות הדתית־תרבותית של המדינה, שבאה לידי ביטוי בדברי חבר הכנסת. צטטו מן הקטע משפט שממנו לומדים כי העמדה באה לידי ביטוי, והסבירו כיצד.", "answer": [["ציינו", "מדינת הלכה."], ["הציגו", "מקור הסמכות במדינה הוא ההלכה היהודית, ולא ציבור האזרחים. חוקי המדינה נקבעים לפי דיני התורה בכל תחומי החיים, ולכן המדינה אינה דמוקרטית. עם זאת, יש בה מאפיינים הלכתיים הדומים לדמוקרטיים, כמו ״אחרי רבים להטות״."], ["צטטו", "״את החוק לא יקבע הרוב בכנסת, אלא ההלכה – בכל תחומי החיים.״"], ["הסבירו", "חבר הכנסת קובע שההלכה, ולא הרוב בכנסת, היא שתקבע את החוק. כך בא לידי ביטוי הרכיב: מקור הסמכות במדינה הוא ההלכה, ולא ציבור האזרחים."]], "bad": ["הסבר: ״חבר הכנסת אומר שהתורה היא החוקה ושההלכה תקבע את החוק בכל תחומי החיים.״", "זו חזרה על הציטוט במילים אחרות. לא נאמר לאיזה רכיב בהגדרה הציטוט מתאים."]};
+ACTIVITIES.filter(a => a.type === "event").forEach(a => { a.link = {"q": "איזה הסבר מקשר נכון בין המשפט שבחרתם לבין הגדרת העמדה (החלום)?", "o": ["הדובר אומר שזה לא אירוע דתי ושאיש לא יידרש לקיים מצוות, ושהתנ״ך והשירה הם חלק מהתרבות של כולנו.", "הדובר רוצה שהמדינה תטפח את התנ״ך ואת השירה העברית כתרבות, בלי לחייב קיום מצוות. זה הרכיב: ביטוי למורשת היהודית במובן התרבותי, בלי מחויבות להלכה.", "מדינה מסורתית (מורשתית)־תרבותית היא מדינה שמקור הסמכות בה הוא ציבור האזרחים, והיא נותנת ביטוי למורשת היהודית בחקיקה ובמרחב הציבורי במובן התרבותי והלאומי, ויש בה זיקה למסורת אך בלי מחויבות להלכה – וזה מה שקורה בקטע.", "הדובר רוצה לשלב את ההלכה בחקיקה ולחייב את כולם לקיים מצוות במרחב הציבורי."], "a": 1, "ex": "ההסבר מראה מה קורה בציטוט (טיפוח התרבות היהודית בלי לחייב מצוות) ומקשר לרכיב אחד בהגדרה."}; a.intro = "בוחרים מושג, מסמנים את מרכיביו, בוחרים ציטוט – ובוחרים את ההסבר שמקשר בין הציטוט להגדרה."; });
+/* <<< upgrade */
+
+
+/* ---------- SCORM 1.2 (works without an LMS too) ---------- */
+const SCORM = {
+  api: null,
+  find(w){ let n = 0; while (w && n++ < 12){ try { if (w.API) return w.API; } catch(e){} if (w.parent === w) break; w = w.parent; } return null; },
+  init(){
+    this.api = this.find(window) || (window.opener ? this.find(window.opener) : null);
+    if (!this.api) return;
+    try { this.api.LMSInitialize(""); if (this.get("cmi.core.lesson_status") === "not attempted") this.set("cmi.core.lesson_status", "incomplete"); } catch(e){ this.api = null; }
+  },
+  get(k){ try { return this.api ? this.api.LMSGetValue(k) : ""; } catch(e){ return ""; } },
+  set(k, v){ try { if (this.api) this.api.LMSSetValue(k, String(v)); } catch(e){} },
+  commit(){ try { if (this.api) this.api.LMSCommit(""); } catch(e){} },
+  finish(){ try { if (this.api){ this.api.LMSCommit(""); this.api.LMSFinish(""); this.api = null; } } catch(e){} }
+};
+SCORM.init();
+window.addEventListener("beforeunload", () => SCORM.finish());
+window.addEventListener("pagehide", () => SCORM.finish());
+
+/* ---------- state ---------- */
+const KEY = "dreams-unit-v1";
+let S = { done: {}, quiz: null, lomda: {} };
+(function load(){
+  let raw = SCORM.get("cmi.suspend_data");
+  // inside Moodle progress comes only from the LMS (per student); browser storage is for standalone use
+  if (!raw && !SCORM.api){ try { raw = localStorage.getItem(KEY) || ""; } catch(e){} }
+  try { if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+})();
+function save(){
+  const raw = JSON.stringify(S);
+  try { localStorage.setItem(KEY, raw); } catch(e){}
+  SCORM.set("cmi.suspend_data", raw.slice(0, 4000));
+  SCORM.commit();
+}
+const PARTS = [
+  { id: "home", label: "פתיחה" },
+  ...LESSONS.map(l => ({ id: l.id, label: `שיעור ${l.num}` })),
+  { id: "sum", label: "סיכום" },
+  { id: "lomda", label: "לומדה" },
+  { id: "quiz", label: "בוחן מסכם" }
+];
+const TRACKED = PARTS.filter(p => p.id !== "home" && p.id !== "quiz").map(p => p.id);
+function progress(){
+  const n = TRACKED.filter(id => S.done[id]).length;
+  const pct = Math.round(n / TRACKED.length * 100);
+  document.getElementById("progTxt").textContent = `התקדמות: ${pct}%`;
+  document.getElementById("progBar").style.width = pct + "%";
+  if (SCORM.api && n === TRACKED.length) SCORM.set("cmi.core.lesson_status", "completed");
+}
+function markDone(id){ S.done[id] = true; save(); renderNav(); progress(); }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Nov 29: a definition = numbered points; the five-Ms question sits beside its point. From the audited glossary when the
+// term is there (GLOSS_PTS); otherwise the unit's own definition, one sentence per point, with its five-Ms box.
+const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function defPoints(g) {
+  const P = (typeof GLOSS_PTS !== "undefined" && GLOSS_PTS[g.term]) || null;
+  if (P) {
+    let n = 0, h = "";
+    P.forEach(([q, t, sub], i) => {
+      if (sub) return;
+      const subs = []; for (let j = i + 1; j < P.length && P[j][2]; j++) subs.push(P[j][1]);
+      h += `<li><span class="q">${esc(q || "")}</span><div><span class="n">${++n}.</span>${bold(t)}${subs.length ? `<ul>${subs.map(s => `<li>${bold(s)}</li>`).join("")}</ul>` : ""}</div></li>`;
+    });
+    return `<ol class="pts">${h}</ol>`;
+  }
+  const ss = String(g.def).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [g.def];
+  return `<ol class="pts">${ss.map((s, i) => `<li><span class="q"></span><div><span class="n">${i + 1}.</span>${esc(s.trim())}</div></li>`).join("")}</ol>`
+    + (g.m ? `<div class="mm">${Object.entries(g.m).map(([k, v]) => `<div><b>${esc(k)}?</b>${esc(v)}</div>`).join("")}</div>` : "");
+}
+const $ = (sel, el = document) => el.querySelector(sel);
+let current = "home";
+function renderNav(){
+  document.getElementById("nav").innerHTML = PARTS.map(p =>
+    `<button type="button" data-go="${p.id}" ${p.id === current ? 'aria-current="page"' : ""}>${esc(p.label)}${S.done[p.id] ? '<span class="dn" aria-label="הושלם"></span>' : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g){ go(g.dataset.go); }
+});
+function go(id){
+  current = id; renderNav();
+  const m = document.getElementById("main");
+  if (id === "home") m.innerHTML = home();
+  else if (id === "sum") m.innerHTML = summary();
+  else if (id === "lomda") { m.innerHTML = lomda(); initLomda(); }
+  else if (id === "quiz") { m.innerHTML = quiz(); initQuiz(); }
+  else { const l = LESSONS.find(x => x.id === id); m.innerHTML = lesson(l); initLesson(l); }
+  SCORM.set("cmi.core.lesson_location", id); SCORM.commit();
+  window.scrollTo(0, 0); m.focus({ preventScroll: true });
+}
+
+/* ---------- pages ---------- */
+function home(){
+  return `<h2>${esc(UNIT.title)}</h2><p class="lead">${esc(UNIT.sub)}</p>
+  <div class="card">${UNIT.intro.map(p => `<p style="margin:0 0 8px">${esc(p)}</p>`).join("")}</div>
+  <div class="card goals"><b>בסוף היחידה תוכלו:</b><ul>${UNIT.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>מבנה היחידה</h3>
+  <div class="grid">
+   ${LESSONS.map(l => `<div class="tile"><b>שיעור ${l.num}: ${esc(l.title)}</b><span>סרטון · מצגת · בדיקה עצמית</span><span style="color:var(--muted);font-size:14px">כ־${esc(l.time)}</span>${S.done[l.id] ? '<span class="badge">הושלם</span>' : ""}<button class="btn go" data-go="${l.id}">כניסה</button></div>`).join("")}
+   <div class="tile"><b>סיכום</b><span>הגדרות לפי חמשת המ״מים וטבלת השוואה</span><button class="btn go" data-go="sum">כניסה</button></div>
+   <div class="tile"><b>לומדה</b><span>${ACTIVITIES.length} פעילויות תרגול אינטראקטיביות</span><button class="btn go" data-go="lomda">כניסה</button></div>
+   <div class="tile"><b>בוחן מסכם</b><span>שאלות אמריקאיות ושאלות אירוע סגורות</span><button class="btn or go" data-go="quiz">כניסה</button></div>
+  </div>`;
+}
+
+function videoBlock(vid){
+  const v = VIDEOS.find(x => x.id === vid);
+  if (!v) return "";
+  return `<div class="video"><video controls preload="metadata" src="videos/dreams-${esc(v.file)}"></video></div>
+  <details class="tr"><summary>תמליל הסרטון</summary>${v.transcript.map(t => `<p>${esc(t)}</p>`).join("")}</details>`;
+}
+
+function lesson(l){
+  const next = PARTS[PARTS.findIndex(p => p.id === l.id) + 1];
+  return `<h2>שיעור ${l.num}: ${esc(l.title)}</h2><p class="lead">זמן משוער: ${esc(l.time)}</p>
+  <div class="card goals"><b>מטרות השיעור</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>1. צפו בסרטון</h3>${videoBlock(l.video)}
+  <h3>2. עברו על המצגת</h3><div class="deck" id="deck"></div>
+  <h3>3. בדקו את עצמכם</h3><div id="chk"></div>
+  <div class="done-row"><button class="btn" id="finish">${S.done[l.id] ? "השיעור הושלם ✓" : "סיימתי את השיעור"}</button>
+  ${next ? `<button class="btn alt" data-go="${next.id}">המשך ל${esc(next.label)}</button>` : ""}</div>`;
+}
+function initLesson(l){
+  mountDeck($("#deck"), l.deck);
+  mountQuestions($("#chk"), l.check, true);
+  $("#finish").onclick = () => { markDone(l.id); $("#finish").textContent = "השיעור הושלם ✓"; };
+}
+
+/* slide deck */
+function slideHtml(s){
+  const ic = s.icon ? `<div class="ic">${ICONS[s.icon] || ""}</div>` : "";
+  if (s.k === "title") return `<div class="sl title">${ic}<h4>${esc(s.t)}</h4><p>${esc(s.s || "")}</p></div>`;
+  if (s.k === "pts" || s.k === "def") return `<div class="sl ${s.k}">${ic}<div class="mn"><h4>${esc(s.t)}</h4><ul>${s.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+  if (s.k === "two"){ const col = (c, cls) => `<div class="col ${cls}"><h5>${esc(c.h)}</h5>${c.items.map(x => `<div>${esc(x)}</div>`).join("")}</div>`;
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4><div class="cols">${col(s.a, "a")}${col(s.b, "b")}</div></div></div>`; }
+  if (s.k === "flow") return `<div class="sl">${ic}<div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => (i ? '<div class="ar"></div>' : "") + `<div class="st">${esc(x)}</div>`).join("")}</div></div>`;
+  if (s.k === "pyr"){ const c = ["var(--navy)", "var(--teal)", "var(--orange)"], w = [46, 70, 94];
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => `<div class="lv" style="width:${w[i]}%;background:${c[i]}">${esc(x)}</div>`).join("")}<div class="note">${esc(s.note || "")}</div></div></div>`; }
+  return "";
+}
+function mountDeck(el, deck){
+  let i = 0;
+  el.innerHTML = `<div class="stage" role="region" aria-roledescription="מצגת" aria-label="מצגת"><div class="canvas"></div></div>
+   <div class="deckbar"><button class="btn alt" data-p>הקודמת</button><button class="btn" data-n>הבאה</button>
+   <div class="dots">${deck.map((_, k) => `<button aria-label="שקופית ${k + 1}"></button>`).join("")}</div><span class="cnt"></span>
+   <button class="btn alt" data-f>מסך מלא</button></div>`;
+  const stage = $(".stage", el), cv = $(".canvas", el);
+  const fit = () => { cv.style.transform = `scale(${stage.clientWidth / 1280})`; };
+  const show = k => { i = Math.max(0, Math.min(deck.length - 1, k)); cv.innerHTML = slideHtml(deck[i]);
+    el.querySelectorAll(".dots button").forEach((b, n) => b.setAttribute("aria-current", n === i ? "true" : "false"));
+    $(".cnt", el).textContent = `${i + 1} / ${deck.length}`; $("[data-p]", el).disabled = i === 0; $("[data-n]", el).disabled = i === deck.length - 1; fit(); };
+  $("[data-p]", el).onclick = () => show(i - 1);
+  $("[data-n]", el).onclick = () => show(i + 1);
+  el.querySelectorAll(".dots button").forEach((b, n) => b.onclick = () => show(n));
+  $("[data-f]", el).onclick = () => { try { (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); } catch(e){} };
+  stage.tabIndex = 0;
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i + 1); if (e.key === "ArrowRight") show(i - 1); });
+  try { new ResizeObserver(fit).observe(stage); } catch(e){ window.addEventListener("resize", fit); }
+  document.addEventListener("fullscreenchange", fit);
+  show(0);
+}
+
+/* multiple-choice blocks with immediate feedback */
+function mountQuestions(el, qs){
+  el.innerHTML = qs.map((q, n) => `<div class="q" data-n="${n}"><div class="qt">${n + 1}. ${esc(q.q)}</div><div class="opts">${q.o.map((o, k) => `<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="fbx" aria-live="polite"></div></div>`).join("");
+  el.querySelectorAll(".q").forEach(box => {
+    const q = qs[+box.dataset.n];
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      box.querySelectorAll(".opt").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(k === q.a ? "right" : "wrong");
+      $(".fbx", box).innerHTML = `<div class="fb ${k === q.a ? "ok" : "no"}">${k === q.a ? "נכון! " : "לא בדיוק. "}${esc(q.ex || "")}</div>`;
+    });
+  });
+}
+
+function summary(){
+  const cmp = SUMMARY.compare;
+  return `<h2>${esc(SUMMARY.title)}</h2><p class="lead">המושגים של תוכנית הלימודים. ההגדרות לפי ספר הלימוד ״להיות אזרחים בישראל״, ולצד כל אחת – חמשת המ״מים: מה, מדוע, מתי, מאיפה ומי.</p>
+  <div class="noprint" style="margin-bottom:14px"><button class="btn alt" onclick="window.print()">הדפסת הסיכום</button></div>
+  ${GLOSSARY.map(g => (g.group ? `<h3>${esc(g.group)}</h3>` : "") + `<div class="card term"><h4>${esc(g.term)}</h4><div class="src">מקור: ${esc(g.src)}</div>${defPoints(g)}</div>`).join("")}
+  ${[].concat(cmp || []).map(t => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="cmp"><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+   ${t.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
+  ${SUMMARY.timeline ? `<h3>ציר זמן</h3><div class="card"><div class="tl">${SUMMARY.timeline.map(t => `<div><b>${esc(t.y)}</b>${esc(t.t)}</div>`).join("")}</div></div>` : ""}
+  ${examBlock(SUMMARY.exam)}
+  <div class="done-row noprint"><button class="btn" id="sumDone" onclick="markDone('sum');this.textContent='הסיכום נקרא ✓'">${S.done.sum ? "הסיכום נקרא ✓" : "קראתי את הסיכום"}</button><button class="btn alt" data-go="lomda">המשך ללומדה</button></div>`;
+}
+
+/* ---------- how to answer in the bagrut (ministry emphases) + a worked example from the unit ---------- */
+const EXAM_RULES = [
+  ["ציינו", "כתבו את שם המושג בלבד – המושג הספציפי. למשל: ״הזכות לפרטיות״ ולא ״הזכות לכבוד״."],
+  ["הציגו", "כתבו את כל רכיבי ההגדרה, במילים שלכם. אל תשתמשו במילת המושג עצמה (לא ״דמוקרטיה שמתגוננת״), ואל תביאו דוגמה מהקטע במקום הגדרה."],
+  ["צטטו", "העתיקו מן הקטע משפט אחד, מילה במילה ובמרכאות – מהמקום שהשאלה מפנה אליו (״בדברי…״). העתקה של קטע שלם איננה ציטוט."],
+  ["הסבירו", "קשרו בין מה שקורה במשפט שציטטתם לבין רכיב אחד מסוים בהגדרה. אל תחזרו על הציטוט במילים אחרות, ואל תכתבו שוב את כל ההגדרה."],
+  ["קראו את השאלה", "האם שואלים על פגיעה בזכות או על מימוש שלה? בדברי מי? עונים בדיוק על מה שנשאל."]
+];
+function examBlock(X){
+  return `<h3>איך עונים בבחינה</h3><div class="card goals"><dl class="model" style="background:none;padding:0;margin:0">${EXAM_RULES.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl></div>`
+   + (X ? `<h3>דוגמה פתורה</h3><div class="card"><div class="passage">${esc(X.passage)}</div><p class="qt">${esc(X.question)}</p>
+     <dl class="model">${X.answer.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+     <div class="fb no" style="margin-top:12px"><b>תשובה שמפסידה נקודות:</b> ${esc(X.bad[0])}<br><b>למה?</b> ${esc(X.bad[1])}</div></div>` : "");
+}
+
+/* ---------- lomda: activities come from ACTIVITIES in the content file ---------- */
+function lomda(){
+  return `<h2>לומדה</h2><p class="lead">${ACTIVITIES.length} פעילויות. על כל תשובה תקבלו משוב מיד. בסוף, לחצו ״סיימתי את הלומדה״.</p>
+  ${ACTIVITIES.map((a, n) => `<div class="card act"><h3>פעילות ${n + 1}: ${esc(a.title)}</h3>${a.intro ? `<p>${a.intro}</p>` : ""}<div id="act${n}"></div></div>`).join("")}
+  <div class="done-row"><button class="btn" id="lomdaDone">${S.done.lomda ? "הלומדה הושלמה ✓" : "סיימתי את הלומדה"}</button><button class="btn alt" data-go="quiz">המשך לבוחן המסכם</button></div>`;
+}
+function choiceList(el, items, opts, key){
+  let got = {}, right = 0;
+  el.innerHTML = items.map((c, n) => `<div class="case" data-n="${n}"><p>${esc(c.t)}</p><div class="chs">${opts.map(([v, lab]) => `<button type="button" class="chip" data-v="${v}">${esc(lab)}</button>`).join("")}</div><div class="ex" aria-live="polite"></div></div>`).join("") + `<p class="score"></p>`;
+  const scoreEl = $(".score", el);
+  el.querySelectorAll(".case").forEach(box => {
+    const c = items[+box.dataset.n];
+    box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const ok = String(b.dataset.v) === String(c.a);
+      box.querySelectorAll(".chip").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(ok ? "right" : "wrong");
+      $(".ex", box).textContent = (ok ? "נכון. " : "לא נכון. ") + (c.ex || "");
+      if (!(box.dataset.n in got)){ got[box.dataset.n] = ok; if (ok) right++; }
+      scoreEl.textContent = `תשובות נכונות בניסיון הראשון: ${right} מתוך ${items.length}`;
+      S.lomda[key] = right; save();
+    });
+  });
+}
+function orderList(el, items, key){
+  let order = items.map((t, k) => k).sort(() => Math.random() - .5);
+  el.innerHTML = `<div class="order"></div><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  const box = $(".order", el);
+  const draw = () => { box.innerHTML = order.map((k, pos) => `<div class="it" data-k="${k}"><button class="mv" aria-label="הזזה למעלה" data-up="${pos}" ${pos === 0 ? "disabled" : ""}>▲</button><button class="mv" aria-label="הזזה למטה" data-dn="${pos}" ${pos === order.length - 1 ? "disabled" : ""}>▼</button><span>${esc(items[k].t)}</span><b class="yr" hidden>${esc(items[k].tag || "")}</b></div>`).join(""); };
+  draw();
+  box.onclick = e => { const u = e.target.closest("[data-up]"), d = e.target.closest("[data-dn]");
+    if (u){ const p = +u.dataset.up; [order[p - 1], order[p]] = [order[p], order[p - 1]]; draw(); box.querySelectorAll("[data-up]")[p - 1]?.focus(); }
+    if (d){ const p = +d.dataset.dn; [order[p + 1], order[p]] = [order[p], order[p + 1]]; draw(); box.querySelectorAll("[data-dn]")[p + 1]?.focus(); } };
+  $(".btn", el).onclick = () => { let r = 0; box.querySelectorAll(".it").forEach((it, pos) => { const ok = +it.dataset.k === pos; if (ok) r++; it.classList.toggle("right", ok); it.classList.toggle("wrong", !ok); $(".yr", it).hidden = false; });
+    $(".score", el).textContent = `${r} מתוך ${items.length} במקום הנכון`; S.lomda[key] = r; save(); };
+}
+function blanks(el, B, key){
+  const pool = B.opts.concat(B.distract || []).sort();
+  el.innerHTML = `<p style="line-height:2.3">${esc(B.text).replace(/\[(\d)\]/g, (_, n) => `<span class="blank"><select aria-label="השלמה ${n}" data-n="${n}"><option value="">בחרו…</option>${pool.map(o => `<option>${esc(o)}</option>`).join("")}</select></span>`)}</p><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  $(".btn", el).onclick = () => { let r = 0; el.querySelectorAll("select").forEach(s => { const ok = s.value === B.opts[+s.dataset.n - 1]; if (ok) r++; s.classList.toggle("right", ok); s.classList.toggle("wrong", !ok); });
+    $(".score", el).textContent = `${r} מתוך ${B.opts.length} נכונות`; S.lomda[key] = r; save(); };
+}
+function eventQ(el, P, key){
+  const radio = (name, q) => `<fieldset class="q"><legend class="qt">${esc(q.q)}</legend><div class="opts">${q.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="radio" name="${name}" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
+  el.innerHTML = `<div class="passage">${esc(P.passage)}</div>` + radio(key + "c", P.concept)
+    + `<fieldset class="q"><legend class="qt">${esc(P.parts.q)}</legend><div class="opts">${P.parts.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="checkbox" name="${key}p" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`
+    + radio(key + "q", P.quote) + (P.link ? radio(key + "l", P.link) : "")
+    + `<div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div><div class="efb" aria-live="polite"></div>`;
+  const total = P.link ? 4 : 3;
+  $(".btn", el).onclick = () => {
+    const mark = (name, isRight) => el.querySelectorAll(`input[name=${name}]`).forEach(i => { const lab = i.closest(".opt"); lab.classList.toggle("right", isRight(+i.value)); lab.classList.toggle("wrong", i.checked && !isRight(+i.value)); });
+    const c = el.querySelector(`input[name=${key}c]:checked`), q = el.querySelector(`input[name=${key}q]:checked`), l = el.querySelector(`input[name=${key}l]:checked`);
+    const picked = [...el.querySelectorAll(`input[name=${key}p]:checked`)].map(i => +i.value);
+    mark(key + "c", k => k === P.concept.a); mark(key + "q", k => k === P.quote.a); mark(key + "p", k => P.parts.a.includes(k));
+    if (P.link) mark(key + "l", k => k === P.link.a);
+    let r = 0; if (c && +c.value === P.concept.a) r++; if (q && +q.value === P.quote.a) r++;
+    if (picked.length === P.parts.a.length && picked.every(k => P.parts.a.includes(k))) r++;
+    if (P.link && l && +l.value === P.link.a) r++;
+    $(".score", el).textContent = `${r} מתוך ${total} חלקים נכונים`;
+    $(".efb", el).innerHTML = `<div class="fb ok"><b>המושג:</b> ${esc(P.concept.ex)}<br><b>הציטוט:</b> ${esc(P.quote.ex)}${P.link ? `<br><b>ההסבר:</b> ${esc(P.link.ex)}` : ""}</div>`;
+    S.lomda[key] = r; save();
+  };
+}
+/* open writing with self-check: write first, then reveal the model answer and tick the checklist */
+function writeTask(el, W, key){
+  el.innerHTML = (W.passage ? `<div class="passage">${esc(W.passage)}</div>` : "")
+    + W.tasks.map(t => `<p style="margin:6px 0"><b>${esc(t)}</b></p>`).join("")
+    + `<label class="qt" for="${key}t" style="display:block;margin-top:10px">כתבו את תשובתכם כאן (התשובה לא נשמרת ולא נבדקת – זה תרגול כתיבה):</label><textarea id="${key}t"></textarea>
+    <div class="done-row"><button class="btn">סיימתי לכתוב – הצגת תשובה לדוגמה</button></div><div class="wres" hidden>
+    <dl class="model">${W.model.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+    <div class="card chk" style="margin-top:10px"><b>בדיקה עצמית – סמנו מה יש בתשובה שלכם:</b>${W.checklist.map((c, n) => `<label><input type="checkbox" data-c="${n}"> ${esc(c)}</label>`).join("")}<p class="score"></p></div></div>`;
+  const res = $(".wres", el), sc = $(".score", el);
+  $(".btn", el).onclick = () => { res.hidden = false; S.lomda[key] = 1; save(); };
+  el.querySelectorAll("[data-c]").forEach(b => b.onchange = () => {
+    const n = el.querySelectorAll("[data-c]:checked").length;
+    sc.textContent = n === W.checklist.length ? "מצוין – התשובה כוללת את כל הנדרש." : `סימנתם ${n} מתוך ${W.checklist.length}. השלימו את מה שחסר בתשובה.`;
+  });
+}
+function initLomda(){
+  ACTIVITIES.forEach((a, n) => {
+    const el = $("#act" + n), key = "a" + n;
+    if (a.type === "choice") choiceList(el, a.items, a.opts, key);
+    else if (a.type === "order") orderList(el, a.items, key);
+    else if (a.type === "blanks") blanks(el, a, key);
+    else if (a.type === "event") eventQ(el, a, key);
+    else if (a.type === "write") writeTask(el, a, key);
+  });
+  $("#lomdaDone").onclick = () => { markDone("lomda"); $("#lomdaDone").textContent = "הלומדה הושלמה ✓"; };
+}
+
+/* ---------- final quiz (in Moodle) ---------- */
+function quiz(){
+  const ready = TRACKED.every(id => S.done[id]);
+  return `<h2>בוחן מסכם</h2><p class="lead">בוחן לבדיקה עצמית. התוצאה מופיעה מיד.</p>
+  <div class="card goals"><p style="margin:0 0 8px">${esc(FINAL_QUIZ_NOTE)}</p>
+   <p style="margin:0"><a class="btn or" style="display:inline-block;text-decoration:none" href="../#/quiz/dreams">לבוחן המסכם</a></p></div>
+  <div class="card"><b>לפני שמתחילים, בדקו:</b><ul style="margin:6px 0 0">${PARTS.filter(p => TRACKED.includes(p.id)).map(p => `<li>${esc(p.label)}: ${S.done[p.id] ? "הושלם ✓" : "עוד לא הושלם"}</li>`).join("")}</ul>
+   ${ready ? '<p class="badge" style="margin-top:10px">סיימתם את כל היחידה – בהצלחה בבוחן!</p>' : '<p style="color:var(--muted);margin:10px 0 0">מומלץ להשלים את כל החלקים לפני הבוחן.</p>'}</div>`;
+}
+function initQuiz(){}
+
+renderNav(); progress();
+const start = SCORM.get("cmi.core.lesson_location");
+go(PARTS.some(p => p.id === start) ? start : "home");
+</script>
+</body>
+</html>

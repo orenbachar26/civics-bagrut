@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הרעיון הלאומי, ישראל והעם היהודי בתפוצות – יחידת לימוד עצמי</title>
+<style>
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Bold.ttf") format("truetype");font-weight:700}
+:root{--teal:#1F7A74;--teal2:#2b958e;--orange:#E8912D;--navy:#17324d;--cream:#f7f3ea;--card:#fff;--line:#e3ddd0;--ok:#2e8b57;--bad:#c8453b;--muted:#5d6b78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--navy);font-family:Rubik,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(16px,4vw)}
+header .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:24px}
+header h1 span{color:var(--orange)}
+header .prog{margin-inline-start:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+header .bar{width:160px;height:10px;border-radius:6px;background:#ffffff30;overflow:hidden}
+header .bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:6px max(10px,2vw)}
+nav button{border:0;background:none;padding:9px 14px;border-radius:999px;white-space:nowrap;color:var(--navy)}
+nav button[aria-current="page"]{background:var(--teal);color:#fff}
+nav button .dn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-start:6px;vertical-align:middle}
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 60px}
+h2{color:var(--teal);font-size:30px;margin:0 0 6px}
+h3{color:var(--navy);font-size:22px;margin:28px 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.goals{border-right:6px solid var(--orange)}
+.goals ul{margin:6px 0 0;padding-inline-start:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile b{color:var(--teal);font-size:19px}
+.tile .go{margin-top:auto;align-self:flex-start}
+.btn{border:0;border-radius:999px;padding:9px 18px;background:var(--teal);color:#fff;font-weight:700}
+.btn.alt{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.btn.or{background:var(--orange)}
+.btn[disabled]{opacity:.45;cursor:default}
+.video{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block}
+details.tr{margin-top:8px}
+details.tr summary{cursor:pointer;color:var(--teal);font-weight:700}
+details.tr p{margin:6px 0;color:var(--muted)}
+/* slide deck: a fixed 1280x720 canvas scaled to fit */
+.deck{position:relative}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--cream)}
+.canvas{position:absolute;top:0;right:0;width:1280px;height:720px;transform-origin:top right}
+.deckbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.deckbar .dots{display:flex;gap:5px;flex-wrap:wrap}
+.deckbar .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#cfc8b8;padding:0}
+.deckbar .dots button[aria-current="true"]{background:var(--orange)}
+.deckbar .cnt{color:var(--muted);font-size:14px;margin-inline-start:auto}
+/* slide internals (canvas units) */
+.sl{position:absolute;inset:0;display:flex;align-items:center;gap:40px;padding:40px 60px;background-image:radial-gradient(#1F7A7414 2px,transparent 2px);background-size:26px 26px}
+.sl .ic{width:270px;height:270px;flex:none}
+.sl .mn{flex:1;min-width:0}
+.sl h4{font-size:48px;line-height:1.15;color:var(--teal);margin:0 0 22px}
+.sl ul{list-style:none;margin:0;padding:0}
+.sl li{font-size:28px;line-height:1.35;margin:0 0 14px;padding:12px 20px;background:#fff;border-right:8px solid var(--orange);border-radius:10px}
+.sl.title{flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.sl.title .ic{width:230px;height:230px}
+.sl.title h4{font-size:66px;margin:0}
+.sl.title p{font-size:32px;margin:0}
+.sl.def li{border-right-color:var(--teal)}
+.sl .cols{display:flex;gap:24px}
+.sl .col{flex:1;background:#fff;border-radius:14px;padding:16px 22px;border-top:10px solid var(--teal)}
+.sl .col.b{border-top-color:var(--orange)}
+.sl .col h5{font-size:32px;margin:0 0 8px;color:var(--teal)}
+.sl .col.b h5{color:#b5651a}
+.sl .col div{font-size:25px;line-height:1.35;margin:8px 0;padding-right:18px;position:relative}
+.sl .col div:before{content:"";position:absolute;right:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.sl .st{font-size:28px;background:#fff;border-radius:12px;padding:12px 20px;border-right:8px solid var(--teal)}
+.sl .ar{width:0;height:0;margin:6px auto;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid var(--orange)}
+.sl .lv{margin:0 auto 10px;text-align:center;color:#fff;font-size:28px;padding:12px;border-radius:10px}
+.sl .note{font-size:25px;line-height:1.4;margin-top:12px;background:#fff;border-radius:12px;padding:12px 18px;border-right:8px solid var(--orange)}
+/* questions */
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.q .qt{font-weight:700;margin-bottom:10px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:right;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;color:var(--navy)}
+.q .opt:hover{border-color:var(--teal2)}
+.q .opt.sel{border-color:var(--teal);background:#e8f4f2}
+.q .opt.right{border-color:var(--ok);background:#e6f4ec}
+.q .opt.wrong{border-color:var(--bad);background:#fbe9e7}
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:16px}
+.fb.ok{background:#e6f4ec;color:#1f5e3b}
+.fb.no{background:#fbe9e7;color:#8a2c24}
+/* glossary */
+.term{border-right:6px solid var(--teal)}
+.term h4{margin:0 0 4px;font-size:22px;color:var(--teal)}
+.term .src{font-size:13px;color:var(--muted);margin-bottom:8px}
+.term p{margin:0 0 10px}
+ol.pts{list-style:none;margin:0 0 10px;padding:0}
+ol.pts>li{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;margin-bottom:6px}
+ol.pts .q{background:#e9f4f3;color:var(--teal);font-weight:700;font-size:14px;border-radius:999px;text-align:center;padding:3px 6px;min-height:1px}
+ol.pts .q:empty{visibility:hidden}
+ol.pts .n{color:var(--teal);font-weight:700;margin-left:4px}
+ol.pts ul{margin:4px 0 0;padding-right:22px}
+ol.pts ul li{margin-bottom:2px;font-size:.95em}
+ol.pts ul li::marker{color:#e8912d}
+@media (max-width:520px){ol.pts>li{grid-template-columns:60px 1fr}}
+.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.mm div{background:#f4f1e8;border-radius:10px;padding:8px 12px;font-size:15px}
+.mm b{display:block;color:#b5651a}
+table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}
+table.cmp th{background:#e8f4f2;color:var(--teal)}
+.tl{position:relative;padding-right:26px}
+.tl:before{content:"";position:absolute;right:8px;top:4px;bottom:4px;width:4px;background:var(--orange);border-radius:2px}
+.tl div{position:relative;margin-bottom:12px}
+.tl div:before{content:"";position:absolute;right:-24px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid var(--cream)}
+.tl b{color:var(--teal);margin-inline-end:8px}
+/* lomda */
+.act h3{margin-top:0}
+.case{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.case p{flex:1 1 320px;margin:0}
+.case .chs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;color:var(--navy)}
+.chip.right{border-color:var(--ok);background:#e6f4ec}
+.chip.wrong{border-color:var(--bad);background:#fbe9e7}
+.case .ex{flex-basis:100%;font-size:15px;color:var(--muted)}
+.order{display:grid;gap:8px}
+.order .it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.order .it span{flex:1}
+.order .it.right{border-color:var(--ok);background:#e6f4ec}
+.order .it.wrong{border-color:var(--bad);background:#fbe9e7}
+.mv{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px}
+.blank{display:inline-block;margin:2px 4px}
+.blank select{font:inherit;padding:3px 6px;border-radius:8px;border:2px solid var(--line);max-width:100%}
+.blank select.right{border-color:var(--ok);background:#e6f4ec}
+.blank select.wrong{border-color:var(--bad);background:#fbe9e7}
+.score{font-weight:700;color:var(--teal)}
+.big-score{font-size:46px;font-weight:700;color:var(--teal);margin:0}
+textarea{width:100%;min-height:120px;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--navy)}
+.passage{background:#f4f1e8;border:1px solid #d9d2c0;border-radius:12px;padding:14px 16px;margin:8px 0 12px}
+.model{background:#e8f4f2;border-radius:12px;padding:12px 16px;margin-top:10px}
+.model dt{font-weight:700;color:var(--teal)}
+.model dd{margin:0 0 8px}
+.chk label{display:block;margin:4px 0}
+.done-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.badge{display:inline-block;background:#e6f4ec;color:#1f5e3b;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+@media (max-width:640px){header .prog{margin-inline-start:0;width:100%}header .bar{flex:1}h2{font-size:25px}}
+@media print{nav,header .prog,.noprint,.btn{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+<style>.btn.or{color:#1a2233}</style>
+</head>
+<body>
+<header><div class="row"><a href="../" style="color:#fff;font-size:15px;border:1px solid #ffffff66;border-radius:999px;padding:5px 14px;text-decoration:none">→ חזרה לאתר</a><h1><span>הרעיון הלאומי, ישראל והעם היהודי בתפוצות</span> · יחידת לימוד עצמי</h1>
+<div class="prog"><span id="progTxt">התקדמות: 0%</span><div class="bar" aria-hidden="true"><i id="progBar"></i></div></div></div></header>
+<nav aria-label="חלקי היחידה"><div class="in" id="nav"></div></nav>
+<main id="main" tabindex="-1"></main>
+<p style="max-width:80ch;margin:0 auto;padding:18px 20px 26px;text-align:center;font-size:16px;line-height:1.6;color:#4a5568"><b>ט.ל.ח (טעות לעולם חוזרת).</b> מפעילי האתר אינם לוקחים אחריות על טעויות בחומרים או על השימוש בהם.<br>© 2026 אורן בכר. כל הזכויות שמורות, חוץ מתכנים של אחרים.<br><a style="color:inherit" href="../terms.html">תנאי שימוש, פרטיות וקרדיטים</a> · <a style="color:inherit" href="../accessibility.html">הצהרת נגישות</a></p>
+
+<script>
+const ICONS = {"shield": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 32 L156 52 V98 C156 134 132 158 100 170 C68 158 44 134 44 98 V52 Z\" fill=\"#1F7A74\"/><path d=\"M100 48 L142 63 V98 C142 125 125 144 100 154 Z\" fill=\"#2b958e\"/><path d=\"M76 100 l18 18 l32 -36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "ballot": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><rect x=\"80\" y=\"36\" width=\"44\" height=\"58\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\" transform=\"rotate(-8 102 65)\"/><path d=\"M88 62 l9 9 l17 -19\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\" transform=\"rotate(-8 102 65)\"/><rect x=\"62\" y=\"112\" width=\"76\" height=\"8\" rx=\"4\" fill=\"#ffffff55\"/></svg>", "crack": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><path d=\"M100 88 L92 108 L108 120 L96 140 L104 160\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linejoin=\"round\"/><text x=\"100\" y=\"66\" text-anchor=\"middle\" font-size=\"64\" font-weight=\"700\" fill=\"#E8912D\" font-family=\"Rubik\">?</text></svg>", "history": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"112\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"26\" rx=\"10\" fill=\"#17324d\"/><circle cx=\"74\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><circle cx=\"126\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><path d=\"M68 96 h64 M68 116 h64 M68 136 h40\" stroke=\"#1F7A74\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>", "bulb": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 36 C130 36 150 58 150 84 C150 104 138 116 128 126 C122 132 120 138 120 146 H80 C80 138 78 132 72 126 C62 116 50 104 50 84 C50 58 70 36 100 36 Z\" fill=\"#E8912D\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"10\" rx=\"4\" fill=\"#17324d\"/><rect x=\"84\" y=\"164\" width=\"32\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M90 110 l10 -24 l10 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linejoin=\"round\"/></svg>", "people": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"72\" cy=\"78\" r=\"18\" fill=\"#1F7A74\"/><path d=\"M42 140 C42 112 58 100 72 100 C86 100 102 112 102 140 Z\" fill=\"#1F7A74\"/><circle cx=\"128\" cy=\"78\" r=\"18\" fill=\"#17324d\"/><path d=\"M98 140 C98 112 114 100 128 100 C142 100 158 112 158 140 Z\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"64\" r=\"20\" fill=\"#E8912D\"/><path d=\"M66 152 C66 118 84 104 100 104 C116 104 134 118 134 152 Z\" fill=\"#E8912D\"/></svg>", "stop": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#f8dcd8\"/><polygon points=\"74,40 126,40 160,74 160,126 126,160 74,160 40,126 40,74\" fill=\"#c8453b\"/><rect x=\"66\" y=\"92\" width=\"68\" height=\"16\" rx=\"6\" fill=\"#fff\"/></svg>", "scale": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"96\" y=\"44\" width=\"8\" height=\"108\" fill=\"#17324d\"/><rect x=\"66\" y=\"150\" width=\"68\" height=\"12\" rx=\"5\" fill=\"#17324d\"/><rect x=\"44\" y=\"58\" width=\"112\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M58 66 L40 110 H76 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M142 66 L124 110 H160 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M36 110 a22 14 0 0 0 44 0 Z\" fill=\"#1F7A74\"/><path d=\"M120 110 a22 14 0 0 0 44 0 Z\" fill=\"#E8912D\"/></svg>", "check": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"54\" y=\"40\" width=\"92\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M70 70 l8 8 l14 -16 M70 100 l8 8 l14 -16 M70 130 l8 8 l14 -16\" fill=\"none\" stroke=\"#1F7A74\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M104 72 h28 M104 102 h28 M104 132 h28\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "flag": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"56\" y=\"40\" width=\"7\" height=\"124\" rx=\"3\" fill=\"#17324d\"/><rect x=\"63\" y=\"46\" width=\"88\" height=\"62\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"63\" y=\"54\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><rect x=\"63\" y=\"92\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><polygon points=\"107,64 116,80 98,80\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/><polygon points=\"107,86 116,70 98,70\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/></svg>", "book": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 60 C84 50 62 48 44 52 V150 C62 146 84 148 100 158 Z\" fill=\"#1F7A74\"/><path d=\"M100 60 C116 50 138 48 156 52 V150 C138 146 116 148 100 158 Z\" fill=\"#17324d\"/><path d=\"M58 76 h28 M58 94 h28 M58 112 h28 M114 76 h28 M114 94 h28 M114 112 h28\" stroke=\"#ffffff88\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "gavel": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"60\" y=\"56\" width=\"70\" height=\"30\" rx=\"8\" fill=\"#17324d\" transform=\"rotate(-35 95 71)\"/><rect x=\"96\" y=\"80\" width=\"14\" height=\"76\" rx=\"6\" fill=\"#E8912D\" transform=\"rotate(-35 103 118)\"/><rect x=\"44\" y=\"146\" width=\"84\" height=\"16\" rx=\"6\" fill=\"#1F7A74\"/></svg>", "speech": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><rect x=\"62\" y=\"84\" width=\"76\" height=\"14\" rx=\"6\" fill=\"#fff\"/><line x1=\"56\" y1=\"140\" x2=\"150\" y2=\"46\" stroke=\"#c8453b\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>", "talk": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><circle cx=\"72\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"100\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"128\" cy=\"93\" r=\"9\" fill=\"#fff\"/></svg>", "lock": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M70 92 V72 a30 30 0 0 1 60 0 V92\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"14\"/><rect x=\"52\" y=\"90\" width=\"96\" height=\"74\" rx=\"12\" fill=\"#E8912D\"/><circle cx=\"100\" cy=\"122\" r=\"11\" fill=\"#17324d\"/><rect x=\"95\" y=\"124\" width=\"10\" height=\"22\" rx=\"4\" fill=\"#17324d\"/></svg>", "alert": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 38 L164 152 H36 Z\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><rect x=\"93\" y=\"78\" width=\"14\" height=\"44\" rx=\"6\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"136\" r=\"8\" fill=\"#17324d\"/></svg>", "virus": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"100\" cy=\"100\" r=\"40\" fill=\"#1F7A74\"/><g transform=\"rotate(0 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(45 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(90 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(135 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(180 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(225 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(270 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(315 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><circle cx=\"88\" cy=\"92\" r=\"7\" fill=\"#ffffff66\"/><circle cx=\"112\" cy=\"112\" r=\"9\" fill=\"#ffffff66\"/></svg>", "doc": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M58 40 H122 L146 64 V160 H58 Z\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M122 40 V64 H146\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M74 86 h56 M74 106 h56 M74 126 h40\" stroke=\"#1F7A74\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M74 146 h30\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "puzzle": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M48 48 H92 V62 a12 12 0 1 0 0 24 V100 H48 Z\" fill=\"#1F7A74\"/><path d=\"M108 48 H152 V100 H138 a12 12 0 1 0 -24 0 H108 V86 a12 12 0 1 1 0 -24 Z\" fill=\"#E8912D\"/><path d=\"M48 108 H62 a12 12 0 1 0 24 0 H100 V152 H48 Z\" fill=\"#17324d\"/><path d=\"M108 108 H152 V152 H108 V138 a12 12 0 1 0 0 -24 Z\" fill=\"#2b958e\"/></svg>", "torah": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"58\" y=\"52\" width=\"84\" height=\"96\" rx=\"6\" fill=\"#f4e6c4\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"44\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"136\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M74 76 h52 M74 94 h52 M74 112 h52 M74 130 h34\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "candles": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"66\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"110\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M78 74 C70 62 78 52 78 46 C86 56 88 64 78 74 Z\" fill=\"#E8912D\"/><path d=\"M122 74 C114 62 122 52 122 46 C130 56 132 64 122 74 Z\" fill=\"#E8912D\"/><rect x=\"54\" y=\"148\" width=\"92\" height=\"12\" rx=\"5\" fill=\"#1F7A74\"/></svg>", "split": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 40 V160\" stroke=\"#17324d\" stroke-width=\"8\" stroke-dasharray=\"14 10\"/><rect x=\"40\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#1F7A74\"/><rect x=\"112\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#E8912D\"/><path d=\"M52 86 h24 M52 100 h24 M52 114 h18\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M136 82 v36 M124 94 h24\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "twoflags": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"52\" y=\"46\" width=\"48\" height=\"36\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"52\" y=\"52\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"52\" y=\"71\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"148\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"36\" fill=\"#1F7A74\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"12\" fill=\"#17324d\"/><rect x=\"100\" y=\"114\" width=\"48\" height=\"12\" fill=\"#fff\"/></svg>", "ids": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"40\" y=\"58\" width=\"120\" height=\"84\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><circle cx=\"74\" cy=\"92\" r=\"14\" fill=\"#1F7A74\"/><path d=\"M54 128 C56 112 92 112 94 128 Z\" fill=\"#1F7A74\"/><path d=\"M106 84 h38 M106 100 h38 M106 116 h26\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "plane": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 C108 36 112 46 112 56 V86 L160 112 V126 L112 112 V140 L128 152 V162 L100 154 L72 162 V152 L88 140 V112 L40 126 V112 L88 86 V56 C88 46 92 36 100 36 Z\" fill=\"#1F7A74\" stroke=\"#17324d\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>", "shieldbook": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 L152 54 V96 C152 130 130 152 100 164 C70 152 48 130 48 96 V54 Z\" fill=\"#17324d\"/><path d=\"M100 70 C90 64 76 63 66 65 V122 C76 120 90 121 100 127 Z\" fill=\"#fff\"/><path d=\"M100 70 C110 64 124 63 134 65 V122 C124 120 110 121 100 127 Z\" fill=\"#E8912D\"/></svg>", "star": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><polygon points=\"100,34 118,80 166,82 128,112 142,160 100,132 58,160 72,112 34,82 82,80\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linejoin=\"round\"/></svg>"};
+const VIDEOS = [{"id": "v1", "file": "v1.mp4", "duration": 95, "transcript": ["שלום! מדינת ישראל הוקמה כמדינת הלאום של העם היהודי. אבל מה זה בכלל לאום? ובמה הוא שונה מקבוצה אתנית? בואו נתחיל.", "המילה היוונית אתנוס = עם, במובן של בני מוצא משותף.", "קבוצת אנשים עם מוצא משותף – צאצאים של אותם דורות קודמים.", "יש להם תרבות משותפת: שפה, מנהגים, אורח חיים, זיכרון היסטורי – ולפעמים גם דת.", "קבוצה אתנית לא בהכרח רוצה מדינה משלה – וזה ההבדל בינה לבין לאום. היא לא בהכרח דורשת הגדרה עצמית או ריבונות (מדינה עצמאית).", "קבוצת אנשים שיש להם מאפיינים משותפים – מוצא ותרבות, או אזרחות משותפת (או שניהם).", "יש להם שאיפה להגדרה עצמית: מדינה משלהם, או ניהול עצמי (אוטונומיה) בתוך מדינה – או שכבר יש להם.", "הם רואים את עצמם כקבוצה אחת, ויש להם תודעה לאומית: תחושת שייכות וגורל משותף.", "ההבדל המרכזי: לקבוצה אתנית יש מאפיינים משותפים, אבל לא בהכרח שאיפה למדינה. חלק מהקבוצות האתניות המשיכו לחיות בלי שאיפה מדינית.", "לאום הוא קבוצה שיש לה גם שאיפה להגדרה עצמית. כך קמו התנועות הלאומיות, ובהן התנועה הציונית, שהביאה להקמת מדינת ישראל."]}, {"id": "v2", "file": "v2.mp4", "duration": 104, "transcript": ["על מה מבוססת הזהות המשותפת של לאום? יש שתי תשובות, ומהן נוצרים שני סוגי לאומיות.", "השאיפה של בני הלאום לשלטון עצמי – לחיות יחד במדינה משלהם, או לנהל את עצמם בתוך מדינה.", "מבוססת על מוצא, שפה, תרבות, מנהגים, מסורות והיסטוריה – ולפעמים גם דת משותפת.", "הדברים האלה מאחדים את בני הלאום ונותנים להם תחושת שייכות.", "הלאום קדם למדינה: אפשר להיות שייך ללאום בלי להיות אזרח המדינה, ויש אזרחים שלא שייכים ללאום.", "ישראל – מדינת לאום מהסוג הזה.", "השאיפה של בני הלאום לשלטון עצמי – לחיות יחד במדינה משלהם, או לנהל את עצמם בתוך מדינה.", "מבוססת על האזרחות במדינה אחת.", "בני הלאום רוצים לחיות יחד במדינה אחת – עם אותו משטר, אותם חוקים ו״טוב משותף״.", "כל אזרחי המדינה – ורק הם – שייכים ללאום.", "המדינה היא ה״דבק״ שמחבר את בני הלאום.", "היסודות שלה ניתנים לבחירה (לא נולדים איתם): שותפות, ערכים ונורמות (כללי התנהגות) משותפים.", "ההבדל המרכזי הוא בשאלה מה מאחד את בני הלאום. בלאומיות אתנית־תרבותית, המוצא והתרבות; ואין חפיפה בין הלאום לבין אזרחי המדינה.", "בלאומיות אזרחית, האזרחות היא שמאחדת, ויש חפיפה מלאה: כל אזרח הוא בן הלאום. ישראל, כמו מדינות רבות, מזוהה עם המודל האתני־תרבותי."]}, {"id": "v3", "file": "v3.mp4", "duration": 134, "transcript": ["רוב העם היהודי עדיין חי מחוץ לישראל. בסרטון הזה נכיר את המחויבות ההדדית: של מדינת ישראל כלפי יהודי התפוצות, ושל יהודי התפוצות כלפי ישראל.", "מחויבות ישראל כלפי יהודי התפוצות באה לידי ביטוי בכמה דרכים. ראשית, חוק השבות וחוק האזרחות: כל יהודי רשאי לעלות לישראל ולקבל בה אזרחות.", "שנית, מוסדות מטעם המדינה מטפלים בחיזוק הזהות היהודית בתפוצות ובעלייה: משרד התפוצות, המשרד לקליטת עלייה, וההסתדרות הציונית, שמעמדה מעוגן בחוק.", "שלישית, המדינה נחלצת לעזרת יהודים במצוקה, כמו במבצע משה ובמבצע שלמה, שהעלו את יהודי אתיופיה.", "רביעית, לפי חוק העונשין, ישראל רשאית לשפוט מי שפגע ביהודי באשר הוא יהודי, גם מחוץ לישראל, וגם אם הנפגע אינו אזרח ישראלי.", "וחמישית, החוק לעשיית דין בנאצים ובעוזריהם, שלפיו הובא אייכמן למשפט בירושלים.", "ומהצד השני, מחויבות יהודי התפוצות כלפי ישראל. ראשית, תמיכה פוליטית: ארגונים ושדולות, כמו איפא״ק בארצות הברית, משתדלים להשפיע על ממשלותיהם לתמוך בישראל.", "שנית, תמיכה כלכלית: לאורך השנים תרמו יהודי התפוצות סכומים גדולים לפעילויות בישראל, למשל דרך המגבית היהודית המאוחדת.", "ושלישית: הדור הצעיר בקהילות רבות מזדהה פחות עם ישראל, ולכן נעשים מאמצים לחזק את הקשר, כמו פרויקט תגלית ושליחי הסוכנות היהודית.", "ויש גם מחלוקת: האם ישראל צריכה להתחשב בעמדת יהודי התפוצות בהחלטות שמשפיעות גם עליהם?", "התומכים אומרים: ישראל היא מדינת הלאום של העם היהודי, ולכן גורלה קשור בגורל יהודי התפוצות.", "המתנגדים אומרים: יהודי התפוצות אינם אזרחי המדינה ואינם נושאים בחובות, ולכן אין להם זכות להתערב.", "דוגמאות לכך הן סוגיית הגיור, ומעמדה של ירושלים במשא ומתן."]}, {"id": "v4", "file": "v4.mp4", "duration": 72, "transcript": ["בבגרות שואלים על סוגי הלאומיות ועל המחויבות ההדדית. בואו נראה איך לא להתבלבל, ונתרגל.", "הטעות הנפוצה: לבלבל בין שני הכיוונים. כששואלים על מחויבות המדינה כלפי יהודי התפוצות, מי שפועל הוא המדינה: חוק השבות, מוסדות, חילוץ יהודים, וחוק העונשין.", "וכששואלים על מחויבות יהודי התפוצות כלפי ישראל, מי שפועל הוא יהודי התפוצות: שדולות, תרומות וחיזוק הקשר. תמיד בדקו: מי עושה מה, ולמען מי.", "והנה תרגול: בעקבות פיגועים אנטישמיים בצרפת הודיעה הממשלה על תוכנית חירום. השרה אמרה: נפתח מרכזי מידע, נשלח שליחים לקהילות, ונעניק לכל משפחה שתעלה סיוע בדיור ובלימוד השפה העברית.", "מה בא לידי ביטוי? מחויבות מדינת ישראל כלפי יהודי התפוצות. ההסבר: משרד ממשלתי שולח שליחים ומעניק סיוע לעולים. זה הרכיב: מוסדות מטעם המדינה מטפלים בעלייה ובקליטה של יהודי התפוצות."]}];
+const GLOSS_PTS = {"קבוצה אתנית־תרבותית": [["מאיפה?", "המילה היוונית **אתנוס** = עם, במובן של בני מוצא משותף.", false], ["מה?", "קבוצת אנשים עם **מוצא משותף** – צאצאים של אותם דורות קודמים.", false], ["", "יש להם **תרבות משותפת**: שפה, מנהגים, אורח חיים, זיכרון היסטורי – ולפעמים גם דת.", false], ["", "קבוצה אתנית **לא בהכרח רוצה מדינה** משלה – וזה ההבדל בינה לבין לאום. היא לא בהכרח דורשת הגדרה עצמית או ריבונות (מדינה עצמאית).", false]], "לאומיות אתנית־תרבותית": [["מה?", "**השאיפה** של בני הלאום לשלטון עצמי – לחיות יחד במדינה משלהם, או לנהל את עצמם בתוך מדינה.", false], ["מאיפה?", "מבוססת על **מוצא, שפה, תרבות, מנהגים, מסורות והיסטוריה** – ולפעמים גם דת משותפת.", false], ["", "הדברים האלה **מאחדים** את בני הלאום ונותנים להם **תחושת שייכות**.", false], ["מי?", "הלאום **קדם למדינה**: אפשר להיות שייך ללאום בלי להיות אזרח המדינה, ויש אזרחים שלא שייכים ללאום.", false], ["", "ישראל – מדינת לאום מהסוג הזה.", false]], "לאומיות אזרחית": [["מה?", "**השאיפה** של בני הלאום לשלטון עצמי – לחיות יחד במדינה משלהם, או לנהל את עצמם בתוך מדינה.", false], ["מאיפה?", "מבוססת על **האזרחות** במדינה אחת.", false], ["מה?", "בני הלאום **רוצים לחיות יחד** במדינה אחת – עם אותו משטר, אותם חוקים ו״טוב משותף״.", false], ["מי?", "**כל אזרחי המדינה – ורק הם** – שייכים ללאום.", false], ["", "המדינה היא ה״דבק״ שמחבר את בני הלאום.", false], ["", "היסודות שלה **ניתנים לבחירה** (לא נולדים איתם): שותפות, ערכים ונורמות (כללי התנהגות) משותפים.", false]], "תפוצות": [["מה?", "**יהודי התפוצות** = קהילות יהודיות שחיות **מחוץ לארץ ישראל**.", false], ["מה?", "קהילות של **קבוצה אתנית־לאומית** שהתפזרו למדינות שונות – ושם הן **מיעוט**.", false], ["", "רבות מהן שומרות על **קשר עם ארץ המוצא**.", false], ["", "ליהודי התפוצות 3 מרכיבי זהות:", false], ["", "**אזרחי** – הם אזרחי המדינה שבה הם גרים.", true], ["", "**לאומי** – קשר לעם היהודי (ולישראל).", true], ["", "**דתי** – קשר לדת היהודית.", true]], "מחויבות מדינת ישראל כלפי יהודי התפוצות": [["מדוע?", "ישראל = מדינת הלאום של כל היהודים – ולכן אחראית להם.", false], ["", "חוק השבות וחוק האזרחות – כל יהודי יכול לעלות.", false], ["", "מוסדות שמחזקים זהות יהודית ועלייה.", false], ["", "עזרה ליהודים במצוקה בעולם.", false], ["", "ענישה של מי שפגע ביהודי בגלל יהדותו – גם בחו״ל.", false], ["", "**החוק לעשיית דין בנאצים ובעוזריהם** – ישראל שופטת את מי שפגע ב**יהודים באירופה** בשואה, אף שהם **לא היו אזרחי ישראל** (המדינה עוד לא הייתה קיימת) והפשעים נעשו **מחוץ לישראל**. כך ישראל פועלת כמדינה של **העם היהודי כולו**.", false], ["", "המוסדות: **ההסתדרות הציונית העולמית** (מעמדה מעוגן בחוק), **שרים** לענייני התפוצות ולקליטת העלייה; וגם **מבצעי עלייה** וסיוע למסורבי עלייה.", false]], "מחויבות יהודי התפוצות כלפי מדינת ישראל": [["מי?", "יהודים בעולם מרגישים קשר לישראל.", false], ["", "תמיכה פוליטית – ארגונים ולובי.", false], ["", "תמיכה כלכלית – תרומות.", false], ["", "חיזוק הקשר של הצעירים – למשל ״תגלית״.", false], ["", "**הדור הצעיר** בקהילות רבות מזדהה **פחות** עם ישראל – ולכן יש מאמצים לחזק את ההזדהות (תגלית, שליחי הסוכנות היהודית).", false]], "מעורבות או התערבות – המחלוקת": [["מה?", "מחלוקת: האם ישראל צריכה **להתחשב בעמדת יהודי התפוצות** בהחלטות על דת, מדיניות חוץ וביטחון?", false], ["", "**בעד**: ההחלטות משפיעות גם עליהם – הגורל שלהם קשור בגורל ישראל.", false], ["", "**נגד**: הם לא אזרחי המדינה, ולא נושאים בחובות ובתוצאות של החיים כאן.", false]]};
+/* Content of the "הרעיון הלאומי, ישראל והעם היהודי בתפוצות" self-study unit (topics 3 + 6, merged).
+   Focus תשפ"ז: topic 3 – ethnic group vs nation; ethnic-cultural vs civic nationalism
+   (OUT: conditions for a state, the nation-state continuum, justifications for the nation-state);
+   topic 6 – mutual responsibility and commitment.
+   Definitions: textbook "להיות אזרחים בישראל" pp. 36–38, 72–83; ministry rubric winter תשפ"ו (034225) q.1. */
+
+const UNIT = {
+  title: "הרעיון הלאומי, ישראל והעם היהודי בתפוצות",
+  sub: "קבוצה אתנית ולאום, סוגי לאומיות והמחויבות ההדדית · יחידת לימוד עצמי באזרחות",
+  intro: [
+    "מדינת ישראל הוקמה כמדינת הלאום של העם היהודי – אבל רוב העם היהודי עדיין חי מחוץ לה. ביחידה הזו תלמדו מהו לאום ובמה הוא שונה מקבוצה אתנית, מהם שני סוגי הלאומיות, ומהי המחויבות ההדדית בין מדינת ישראל לבין יהודי התפוצות.",
+    "בכל שיעור יש סרטון קצר, מצגת ושאלות לבדיקה עצמית. בסוף תמצאו סיכום, לומדה ובוחן מסכם.",
+    "החומר מבוסס על ספר הלימוד ״להיות אזרחים בישראל״ (פרקים ג׳ ו־ו׳) ועל מחוון הבגרות. תנאי היסוד למדינה, רצף המשמעויות של מדינת לאום וההצדקות למדינת לאום אינם בחומר לבגרות תשפ״ז."
+  ],
+  goals: [
+    "להבחין בין קבוצה אתנית־תרבותית לבין לאום.",
+    "להציג את שני סוגי הלאומיות – אתנית־תרבותית ואזרחית – ואת ההבדל ביניהם.",
+    "להציג את מחויבות מדינת ישראל כלפי יהודי התפוצות.",
+    "להציג את מחויבות יהודי התפוצות כלפי מדינת ישראל, ולא לבלבל בין שני הכיוונים."
+  ]
+};
+
+const LESSONS = [
+ { id: "l1", num: 1, title: "קבוצה אתנית ולאום", video: "v1", time: "15 דקות",
+   goals: ["להגדיר קבוצה אתנית־תרבותית", "להגדיר לאום ולאומיות", "להבחין בין קבוצה אתנית לבין לאום"],
+   deck: [
+    { k: "title", t: "קבוצה אתנית ולאום", s: "מהו הרעיון הלאומי?", icon: "people" },
+    { k: "def", t: "קבוצה אתנית־תרבותית", icon: "people", items: ["אתנוס – עם, במובן של בני מוצא משותף", "מכנה משותף: מנהגים, שפה, אורחות חיים, טקסים וזיכרון היסטורי", "לעיתים גם דת משותפת"] },
+    { k: "def", t: "לאום ולאומיות", icon: "flag", items: ["לאום – קבוצה עם מאפיינים משותפים ושאיפה להגדרה עצמית", "לאומיות – רעיון מדיני: לכל לאום זכות למדינה משלו", "בה ישמור ויקדם את זהותו המשותפת"] },
+    { k: "two", t: "מה ההבדל?", a: { h: "קבוצה אתנית", items: ["מוצא, שפה, תרבות וזיכרון משותף", "אין בהכרח שאיפה למדינה"] }, b: { h: "לאום", items: ["אותם מאפיינים משותפים", "+ שאיפה להגדרה עצמית ולמדינה ריבונית"] } },
+    { k: "pts", t: "הלאומיות היהודית", icon: "torah", items: ["בעת העתיקה – מדינה ריבונית", "בגלות – אמונה וגעגוע לציון", "בעת החדשה – תחיית העברית והתנועה הציונית"] }
+   ],
+   check: [
+    { q: "מה מבדיל לאום מקבוצה אתנית־תרבותית?", o: ["השאיפה להגדרה עצמית", "שפה ומנהגים משותפים", "זיכרון היסטורי משותף", "כל התשובות נכונות"], a: 0, ex: "שפה, מנהגים וזיכרון משותפים יש גם לקבוצה אתנית." },
+    { q: "מה פירוש המילה היוונית ״אתנוס״?", o: ["עם, במובן של בני מוצא משותף", "מדינה שיש לה ריבונות על שטח", "אזרחים החיים תחת אותם חוקים", "דת משותפת לכל המאמינים בה"], a: 0, ex: "צאצאי אותם דורות קודמים." },
+    { q: "מהי לאומיות?", o: ["רעיון שלפיו לכל לאום זכות למדינה", "שנאה לבני לאומים אחרים", "שיטת בחירות של מדינה דמוקרטית ליברלית", "הסכם בין מדינות על גבולותיהן"], a: 0, ex: "מדינה שבה ישמור ויקדם את זהותו המשותפת." }
+   ] },
+
+ { id: "l2", num: 2, title: "שני סוגי לאומיות", video: "v2", time: "20 דקות",
+   goals: ["להציג את הלאומיות האתנית־תרבותית", "להציג את הלאומיות האזרחית", "להבחין ביניהן ולזהות דוגמאות"],
+   deck: [
+    { k: "title", t: "שני סוגי לאומיות", s: "אתנית־תרבותית ואזרחית", icon: "scale" },
+    { k: "def", t: "לאומיות אתנית־תרבותית", icon: "people", items: ["מוצא, שפה, תרבות, מנהגים, מסורות, היסטוריה ולעיתים דת", "הלאום קדם למדינה", "אין חפיפה בין בני הלאום לאזרחי המדינה"] },
+    { k: "def", t: "לאומיות אזרחית", icon: "flag", items: ["מבוססת על האזרחות במדינה אחת", "נכונות לחיות יחד תחת אותו משטר ואותם חוקים", "המדינה היא הדבק המלכד; כל האזרחים – ורק הם – בני הלאום"] },
+    { k: "two", t: "ההבדל המרכזי", a: { h: "אתנית־תרבותית", items: ["מאחדים: מוצא ותרבות", "יהודי בצרפת – בן הלאום היהודי", "דוגמה: ישראל"] }, b: { h: "אזרחית", items: ["מאחדת: האזרחות", "כל אזרח ארה״ב – אמריקאי", "דוגמה: ארצות הברית"] } },
+    { k: "pts", t: "שימו לב", icon: "alert", items: ["ישראל מזוהה עם המודל האתני־תרבותי", "חלק מאזרחי ישראל אינם יהודים", "מיליוני יהודים אינם אזרחי ישראל"] }
+   ],
+   check: [
+    { q: "על מה מבוססת לאומיות אזרחית?", o: ["על האזרחות במדינה אחת", "על מוצא ודת משותפים", "על שפה ומסורת עתיקות", "על זיכרון היסטורי של גלות ושיבה"], a: 0, ex: "המדינה היא הדבק המלכד." },
+    { q: "״יהודי שחי בארגנטינה הוא בן הלאום היהודי, אף שאינו אזרח ישראל.״ איזה סוג לאומיות זה מבטא?", o: ["אתנית־תרבותית", "אזרחית", "דו־לאומית – שני לאומים במדינה", "רב־לאומית"], a: 0, ex: "בלאומיות אתנית־תרבותית אין חפיפה בין הלאום לאזרחות." },
+    { q: "מה נכון לגבי לאומיות אתנית־תרבותית?", o: ["הלאום קדם למדינה", "כל אזרחי המדינה הם בני הלאום", "רק אזרחי המדינה הם בני הלאום", "המדינה היא שיצרה את הלאום"], a: 0, ex: "ולכן הזהות אינה תלויה באזרחות." }
+   ] },
+
+ { id: "l3", num: 3, title: "ישראל והעם היהודי בתפוצות", video: "v3", time: "25 דקות",
+   goals: ["להציג את מחויבות מדינת ישראל כלפי יהודי התפוצות", "להציג את מחויבות יהודי התפוצות כלפי ישראל", "להכיר את המחלוקת על מעורבות יהודי התפוצות"],
+   deck: [
+    { k: "title", t: "ישראל והעם היהודי בתפוצות", s: "מחויבות הדדית", icon: "people" },
+    { k: "def", t: "תפוצות", icon: "people", items: ["קהילות של קבוצה אתנית־לאומית שנפוצו למדינות שונות", "בהן הן קבוצות מיעוט", "שומרות על קשר עם ארץ המוצא ועם קהילות אחרות"] },
+    { k: "pts", t: "מחויבות ישראל כלפי התפוצות", icon: "shield", items: ["חוק השבות וחוק האזרחות – עלייה ואזרחות", "מוסדות: משרד התפוצות, משרד הקליטה, ההסתדרות הציונית", "חילוץ יהודים במצוקה – מבצע משה, מבצע שלמה", "חוק העונשין; משפט הנאצים ועוזריהם (אייכמן)"] },
+    { k: "pts", t: "מחויבות התפוצות כלפי ישראל", icon: "people", items: ["תמיכה פוליטית – ארגונים ושדולות (איפא״ק)", "תמיכה כלכלית – תרומות והשקעות (המגבית)", "חיזוק הזהות של הדור הצעיר – תגלית, שליחי הסוכנות"] },
+    { k: "two", t: "מעורבות או התערבות?", a: { h: "בעד שיתוף", items: ["ההחלטות משפיעות גם על יהודי התפוצות", "גורל ישראל קשור בגורלם"] }, b: { h: "נגד שיתוף", items: ["אינם אזרחי המדינה", "אינם נושאים בחובות החיים בה"] } }
+   ],
+   check: [
+    { q: "איזו דוגמה מבטאת את מחויבות מדינת ישראל כלפי יהודי התפוצות?", o: ["מבצע שלמה", "שדולת איפא״ק", "תרומות המגבית", "כל התשובות נכונות"], a: 0, ex: "איפא״ק והמגבית – מחויבות יהודי התפוצות כלפי ישראל." },
+    { q: "מה קובע חוק העונשין לגבי פגיעה ביהודי בחו״ל באשר הוא יהודי?", o: ["ישראל רשאית לשפוט את הפוגע", "רק מדינת המגורים רשאית לשפוט", "רק אם הנפגע הוא אזרח ישראלי", "החוק אינו חל מחוץ לגבולות ישראל"], a: 0, ex: "גם אם הנפגע אינו אזרח ישראלי." },
+    { q: "״שדולה יהודית בוושינגטון פועלת לאישור סיוע ביטחוני לישראל.״ מה זה מבטא?", o: ["תמיכה פוליטית של יהודי התפוצות", "מחויבות המדינה כלפי יהודי התפוצות", "חילוץ יהודים במצוקה בידי המדינה", "לאומיות אזרחית אמריקאית בלבד"], a: 0, ex: "מי שפועל הם יהודי התפוצות – למען ישראל." }
+   ] },
+
+ { id: "l4", num: 4, title: "איך עונים בבגרות?", video: "v4", time: "20 דקות",
+   goals: ["לזהות את כיוון המחויבות – מי פועל ולמען מי", "לזהות סוג לאומיות בקטע", "לענות על שאלת אירוע"],
+   deck: [
+    { k: "title", t: "איך עונים בבגרות?", s: "שאלות על הלאומיות והתפוצות", icon: "check" },
+    { k: "two", t: "מי פועל ולמען מי?", a: { h: "המדינה → התפוצות", items: ["חוק השבות, מוסדות, חילוץ", "חוק העונשין, משפט הנאצים"] }, b: { h: "התפוצות → המדינה", items: ["שדולות ותמיכה פוליטית", "תרומות; חיזוק הדור הצעיר"] } },
+    { k: "flow", t: "שלושה חלקים בשאלת אירוע", icon: "check", items: ["ציינו והציגו – איזו מחויבות (או איזה סוג לאומיות) ומה רכיביה", "צטטו – משפט אחד, מהמקום שהשאלה מפנה אליו", "הסבירו – מה קורה בציטוט, ולאיזה רכיב זה מתאים"] }
+   ],
+   check: [
+    { q: "״השר לענייני התפוצות פתח בתי ספר עבריים בקהילות במזרח אירופה.״ מה בא לידי ביטוי?", o: ["מחויבות ישראל כלפי התפוצות", "מחויבות התפוצות כלפי ישראל", "לאומיות אזרחית", "כל התשובות נכונות"], a: 0, ex: "מוסד מטעם המדינה מחזק את הזהות היהודית בתפוצות." },
+    { q: "״נדבן יהודי מקנדה תרם בית חולים לעיר בצפון.״ מה בא לידי ביטוי?", o: ["מחויבות התפוצות כלפי ישראל", "מחויבות ישראל כלפי התפוצות", "חוק השבות", "החוק לעשיית דין בנאצים"], a: 0, ex: "תמיכה כלכלית של יהודי התפוצות." },
+    { q: "״כל מי שמחזיק באזרחות המדינה הוא בן האומה, בלי קשר למוצאו.״ איזה סוג לאומיות זה?", o: ["אזרחית", "אתנית־תרבותית", "דתית", "קבוצה אתנית"], a: 0, ex: "חפיפה מלאה בין אזרחות ללאום." }
+   ] }
+];
+
+const GLOSSARY = [
+ { group: "הרעיון הלאומי", term: "קבוצה אתנית־תרבותית", src: "ספר הלימוד, עמ׳ 37",
+   def: "המילה היוונית ״אתנוס״ פירושה עם, במובן של בני מוצא משותף – צאצאי אותם דורות קודמים החיים בשטח מסוים. קבוצה אתנית־תרבותית היא קבוצת אנשים בעלי מכנה משותף במנהגים, בשפה, באורחות חיים, בטקסים ובזיכרון היסטורי, ולעיתים גם בדת. מאפיינים אלה מאחדים את בני הקבוצה ויוצרים ביניהם תודעה של שייכות, אך לא לכל קבוצה אתנית יש שאיפה מדינית.",
+   m: { "מה": "קבוצה בעלת מוצא ותרבות משותפים.", "מדוע": "מאפיינים משותפים יוצרים תחושת שייכות.", "מתי": "מאז העת העתיקה – בני אדם התלכדו לקבוצות.", "מאיפה": "מוצא, שפה, מנהגים וזיכרון היסטורי.", "מי": "בני הקבוצה – גם בלי שאיפה למדינה." } },
+ { term: "לאום ולאומיות", src: "ספר הלימוד, עמ׳ 36",
+   def: "לאום הוא קבוצת אנשים שיש להם מאפיינים משותפים ושאיפה להגדרה עצמית. לאומיות היא רעיון מדיני – השקפת עולם הטוענת כי לכל לאום יש זהות משותפת, ויש לו זכות למדינה משלו, שבה יקיים, ישמור ויקדם את אותה זהות. הלאומיות מתבססת על ההכרה של בני הקבוצה במכנים המשותפים ביניהם, על רצונם לחיות יחד ועל השאיפה למדינה ריבונית של בני הלאום.",
+   m: { "מה": "קבוצה עם מאפיינים משותפים ושאיפה להגדרה עצמית.", "מדוע": "כדי לשמור ולקדם את הזהות המשותפת במדינה משלה.", "מתי": "התפשטה בעת החדשה, מסוף המאה ה־18.", "מאיפה": "מתנועות לאומיות – כמו האיטלקית והציונית.", "מי": "בני הלאום, למשל העם היהודי." } },
+ { group: "סוגי לאומיות", term: "לאומיות אתנית־תרבותית", src: "ספר הלימוד, עמ׳ 37",
+   def: "הבסיס ללאומיות אתנית־תרבותית הוא מאפיינים משותפים: מוצא, היסטוריה, שפה, תרבות, מסורות, מנהגים ואורח חיים, ולפעמים גם דת. הם מבדילים את הלאום מאחרים, מאחדים את חבריו ויוצרים אצלם תחושת שייכות. הלאום האתני־תרבותי קדם למדינה, ולכן הזהות המשותפת אינה תלויה בשאלה אם בני הלאום הם אזרחי מדינת הלאום שלהם. אין חפיפה בין ההשתייכות הלאומית לבין האזרחות: חלק מאזרחי ישראל אינם יהודים, ומיליוני יהודים הם אזרחי מדינות אחרות.",
+   m: { "מה": "לאומיות שמאחדים אותה מוצא ותרבות.", "מדוע": "הלאום קדם למדינה.", "מתי": "בכל מקום שבו הלאום אינו חופף לאזרחות.", "מאיפה": "מוצא, שפה, מסורת, היסטוריה ולעיתים דת.", "מי": "למשל ישראל ומדינות לאום רבות." } },
+ { term: "לאומיות אזרחית", src: "ספר הלימוד, עמ׳ 37",
+   def: "לאומיות אזרחית (מדינתית) מבוססת על האזרחות במדינה אחת. לאומים מדינתיים התגבשו סביב נכונות לחיות יחדיו במדינה אחת, תוך קבלת אותו משטר ואותם חוקים, והזהות המשותפת של בני הלאום מושתתת על היותם אזרחים של אותה מדינה – המדינה היא הדבק המלכד. חברי הלאום האזרחי הם אזרחי המדינה, ורק הם: למשל, כל אזרחי ארצות הברית שייכים לאומה האמריקאית.",
+   m: { "מה": "לאומיות שמאחדת אותה האזרחות.", "מדוע": "נכונות לחיות יחד תחת אותו משטר וחוקים.", "מתי": "כשהמדינה היא שמלכדת את בני הלאום.", "מאיפה": "האזרחות המשותפת.", "מי": "כל אזרחי המדינה – ורק הם (למשל ארה״ב)." } },
+ { group: "ישראל והתפוצות", term: "תפוצות", src: "ספר הלימוד, עמ׳ 72",
+   def: "תפוצות הן קהילות של קבוצה אתנית־לאומית שנפוצו למדינות שונות והפכו בהן לקבוצות מיעוט; רבות מהן שומרות על קשר עם ארץ המוצא ועם קהילות נוספות בעולם. ליהודי התפוצות שלושה מרכיבי זהות: אזרחי – הם רואים עצמם אזרחי מדינות מגוריהם; לאומי – זיקה לעם היהודי ולמדינת ישראל; ודתי – זיקה לדת היהודית. לעיתים מתגלע מתח בין מרכיבי הזהות, כמו בפרשת פולארד.",
+   m: { "מה": "קהילות יהודיות מחוץ לישראל.", "מדוע": "פיזור העם היהודי בגלות.", "מתי": "מאז הגלות – ועד היום רוב העם חי מחוץ לישראל.", "מאיפה": "בעיקר ארה״ב, צרפת, קנדה ובריטניה.", "מי": "כ־8 מיליון יהודים מחוץ לישראל." } },
+ { term: "מחויבות מדינת ישראל כלפי יהודי התפוצות", src: "ספר הלימוד, עמ׳ 73–75; מחוון בגרות חורף תשפ״ו",
+   def: "מחויבות ישראל כלפי יהודי התפוצות מבוססת על התפיסה שיהודי ישראל ויהודי התפוצות חולקים גורל משותף. היא באה לידי ביטוי בחוק השבות ובחוק האזרחות, המאפשרים לכל יהודי לעלות ולקבל אזרחות; במוסדות מטעם המדינה – משרד התפוצות, המשרד לקליטת עלייה וההסתדרות הציונית שמעמדה מעוגן בחוק – המחזקים את הזהות היהודית ומטפלים בעלייה; ובחילוץ יהודים במצוקה, כמו במבצעי משה ושלמה. בנוסף, חוק העונשין מאפשר לשפוט מי שפגע ביהודי באשר הוא יהודי גם מחוץ לישראל, והחוק לעשיית דין בנאצים ובעוזריהם מאפשר להעניש את מי שפשע נגד העם היהודי בשואה.",
+   m: { "מה": "דאגת המדינה ליהודים בכל העולם.", "מדוע": "ישראל היא מדינת הלאום של העם היהודי – גורל משותף.", "מתי": "מאז הקמת המדינה ועד היום.", "מאיפה": "הכרזת העצמאות, חוק השבות, חוק העונשין.", "מי": "מוסדות המדינה ומשרדי הממשלה." } },
+ { term: "מחויבות יהודי התפוצות כלפי מדינת ישראל", src: "ספר הלימוד, עמ׳ 78–82; מחוון בגרות חורף תשפ״ו",
+   def: "רוב יהודי התפוצות חשים קשר וזיקה למדינת ישראל, ואלה החשים זיקה עמוקה פועלים למענה. בתחום הפוליטי – ארגונים ושדולות, כמו איפא״ק, משתדלים להשפיע על ממשלותיהם לתמוך בישראל ויוצרים דעת קהל אוהדת. בתחום הכלכלי – לאורך השנים תומכים יהודי התפוצות בפעילויות בישראל בסכומים גדולים, בתרומות ובהשקעות, למשל דרך המגבית היהודית המאוחדת. הדור הצעיר בקהילות רבות מזדהה פחות עם ישראל, ולכן נעשים מאמצים לחזק את הקשר – כמו פרויקט תגלית ושליחי הסוכנות היהודית.",
+   m: { "מה": "תמיכת יהודי התפוצות בישראל.", "מדוע": "זיקה לעם היהודי ולמדינתו.", "מתי": "לאורך השנים, ובמיוחד בעתות משבר.", "מאיפה": "ארגונים ושדולות, תרומות והשקעות.", "מי": "יהודי התפוצות וארגוניהם." } },
+ { term: "מעורבות או התערבות – המחלוקת", src: "ספר הלימוד, עמ׳ 83",
+   def: "שאלה שנויה במחלוקת היא אם ובאיזו מידה ישראל צריכה להתחשב בעמדת יהודי התפוצות בהחלטות בתחום הדת – כמו מיהו יהודי והגיור – ובתחום החוץ והביטחון – כמו מעמד ירושלים. התומכים טוענים שההחלטות משפיעות גם על יהודי התפוצות, ושגורלה של ישראל כמדינת לאום אתנית־תרבותית קשור בגורלם. המתנגדים טוענים שיהודי התפוצות אינם אזרחי המדינה ואינם נושאים בחובות החיים בה, ולכן אין להם זכות להתערב בהחלטותיה.",
+   m: { "מה": "המחלוקת על השפעת יהודי התפוצות על החלטות ישראל.", "מדוע": "ההחלטות משפיעות גם עליהם, אך הם אינם אזרחים.", "מתי": "בהחלטות על גיור, מיהו יהודי וירושלים.", "מאיפה": "מהיחסים בין ישראל לבין הקהילות.", "מי": "ממשלת ישראל ומנהיגי יהדות התפוצות." } }
+];
+
+const SUMMARY = {
+  title: "סיכום: הרעיון הלאומי, ישראל והעם היהודי בתפוצות",
+  compare: [
+   { title: "שני סוגי לאומיות", head: ["", "לאומיות אתנית־תרבותית", "לאומיות אזרחית"],
+     rows: [["מה מאחד את בני הלאום?", "מוצא, שפה, תרבות, מסורת, היסטוריה, לעיתים דת", "האזרחות במדינה אחת"],
+            ["מה קדם למה?", "הלאום קדם למדינה", "המדינה היא הדבק המלכד"],
+            ["חפיפה בין לאום לאזרחות?", "אין חפיפה", "חפיפה מלאה – כל האזרחים, ורק הם"],
+            ["דוגמה", "ישראל – העם היהודי", "ארצות הברית – האומה האמריקאית"]] },
+   { title: "המחויבות ההדדית – מי פועל ולמען מי?", head: ["", "ישראל ← כלפי התפוצות", "התפוצות ← כלפי ישראל"],
+     rows: [["מי פועל?", "מוסדות המדינה", "יהודי התפוצות וארגוניהם"],
+            ["רכיבים", "חוק השבות והאזרחות; מוסדות לזהות ולעלייה; חילוץ יהודים; חוק העונשין; משפט הנאצים", "תמיכה פוליטית; תמיכה כלכלית; חיזוק הזדהות הדור הצעיר"],
+            ["דוגמאות", "מבצע שלמה; משפט אייכמן; משרד התפוצות", "איפא״ק; המגבית המאוחדת; תגלית"]] }
+  ]
+};
+
+const ACTIVITIES = [
+ { type: "choice", title: "קבוצה אתנית או לאום?", intro: "לכל תיאור – האם מדובר בקבוצה אתנית־תרבותית בלבד, או בלאום?",
+   opts: [["e", "קבוצה אתנית"], ["n", "לאום"]],
+   items: [
+    { t: "לבני הקבוצה שפה ומנהגים משותפים, אבל אין להם שאיפה להקים מדינה.", a: "e", ex: "אין שאיפה להגדרה עצמית." },
+    { t: "בני הקבוצה הקימו תנועה שמטרתה מדינה ריבונית משלהם.", a: "n", ex: "שאיפה להגדרה עצמית." },
+    { t: "בני הקבוצה שומרים על טקסים וזיכרון היסטורי משותף, ומסתפקים בחיים כמיעוט.", a: "e", ex: "מכנה משותף – בלי שאיפה מדינית." },
+    { t: "התנועה הציונית פעלה להקמת מדינה יהודית בארץ ישראל.", a: "n", ex: "לאומיות יהודית מודרנית." }
+   ] },
+ { type: "choice", title: "איזה סוג לאומיות?", intro: "לכל משפט – בחרו את סוג הלאומיות.",
+   opts: [["t", "אתנית־תרבותית"], ["z", "אזרחית"]],
+   items: [
+    { t: "״כל מי שקיבל אזרחות במדינה הוא בן האומה שלנו.״", a: "z", ex: "חפיפה בין אזרחות ללאום." },
+    { t: "״יהודי שחי בבריטניה הוא חלק מהעם היהודי.״", a: "t", ex: "הלאום אינו תלוי באזרחות." },
+    { t: "״אותנו מאחדים מוצא, שפה ומסורת – עוד לפני שהייתה לנו מדינה.״", a: "t", ex: "הלאום קדם למדינה." },
+    { t: "״המדינה וחוקיה הם שמלכדים אותנו לעם אחד.״", a: "z", ex: "המדינה – הדבק המלכד." }
+   ] },
+ { type: "choice", title: "מי מחויב למי?", intro: "לכל דוגמה – איזו מחויבות באה לידי ביטוי?",
+   opts: [["i", "ישראל כלפי התפוצות"], ["d", "התפוצות כלפי ישראל"]],
+   items: [
+    { t: "צה״ל והמוסד העלו את יהודי אתיופיה במבצע שלמה.", a: "i", ex: "חילוץ יהודים במצוקה." },
+    { t: "ארגון יהודי בארה״ב שכנע חברי קונגרס לתמוך בישראל.", a: "d", ex: "תמיכה פוליטית." },
+    { t: "בית משפט בישראל שפט אדם שתקף בית כנסת בחו״ל.", a: "i", ex: "חוק העונשין – עבירות נגד העם היהודי." },
+    { t: "קהילה בצרפת אספה תרומות למען ילדים בעוטף עזה.", a: "d", ex: "תמיכה כלכלית." },
+    { t: "צעירים יהודים מקנדה הגיעו לסיור של תגלית.", a: "d", ex: "חיזוק הזדהות הדור הצעיר." }
+   ] },
+ { type: "blanks", title: "השלימו את ההגדרות",
+   text: "לאום הוא קבוצה בעלת מאפיינים משותפים ושאיפה ל[1]. בלאומיות [2] הלאום קדם למדינה. בלאומיות [3] כל אזרחי המדינה, ורק הם, הם בני הלאום. ישראל מזוהה עם המודל ה[4]. לפי חוק [5], כל יהודי רשאי לעלות לישראל. שדולת איפא״ק היא דוגמה לתמיכה [6] של יהודי התפוצות.",
+   opts: ["הגדרה עצמית", "אתנית־תרבותית", "אזרחית", "אתני־תרבותי", "השבות", "פוליטית"],
+   distract: ["דו־לאומית", "העונשין", "כלכלית", "אזרחי"] },
+ { type: "event", title: "שאלת אירוע – כמו בבוחן המסכם", intro: "",
+   passage: "פעיל בארגון יהודי בלוס אנג׳לס סיפר: ״בכל שנה אנחנו מגייסים מיליוני דולרים לבתי חולים ולמעונות יום בישראל.״ ראש הארגון הוסיף: ״אנחנו גם נפגשים עם נציגי הקונגרס ומבקשים מהם לתמוך בישראל.״",
+   concept: { q: "איזו מחויבות באה לידי ביטוי בדברי הפעיל?", o: ["מחויבות יהודי התפוצות כלפי ישראל", "מחויבות ישראל כלפי יהודי התפוצות", "לאומיות אזרחית", "חוק השבות"], a: 0,
+     ex: "יהודי התפוצות פועלים למען ישראל." },
+   parts: { q: "סמנו את כל המרכיבים הנכונים במחויבות זו:", o: ["תמיכה פוליטית – ארגונים ושדולות", "תמיכה כלכלית – תרומות והשקעות", "חיזוק הזדהות הדור הצעיר – תגלית, שליחי הסוכנות", "חילוץ יהודים במצוקה", "שפיטת מי שפגע ביהודי בחו״ל"], a: [0, 1, 2] },
+   quote: { q: "איזה משפט מן הקטע מבטא את המחויבות, כפי שהיא באה לידי ביטוי בדברי הפעיל?", o: ["פעיל בארגון יהודי בלוס אנג׳לס סיפר:", "״בכל שנה אנחנו מגייסים מיליוני דולרים לבתי חולים ולמעונות יום בישראל.״", "״אנחנו גם נפגשים עם נציגי הקונגרס ומבקשים מהם לתמוך בישראל.״"], a: 1,
+     ex: "השאלה מכוונת ל״דברי הפעיל״ – לא לדברי ראש הארגון." } }
+];
+
+const FINAL_QUIZ_NOTE = "הבוחן המסכם נמצא באתר. הוא כולל 16 שאלות אמריקאיות ושלוש שאלות אירוע סגורות, וכל אירוע בנוי כמו בבגרות: בחירת המושג, סימון מרכיבי ההגדרה, בחירת הציטוט ובחירת ההסבר שמקשר בין הציטוט לרכיב בהגדרה. הציון נשמר רק במכשיר שלכם.";
+
+/* >>> upgrade (generated from upgrade.py) */
+SUMMARY.exam = {"passage": "בכנס של יהודי צרפת אמר נציג משרד התפוצות: ״המדינה מממנת בתי ספר עבריים בקהילות שלכם, ושולחת אליכם מורים ושליחים, כדי שילדיכם ישמרו על זהותם היהודית ועל הקשר לישראל.״", "question": "הציגו את מחויבות מדינת ישראל כלפי יהודי התפוצות. צטטו מן הקטע משפט שממנו לומדים כי היא באה לידי ביטוי בדברי הנציג, והסבירו כיצד.", "answer": [["ציינו", "מחויבות מדינת ישראל כלפי יהודי התפוצות."], ["הציגו", "ישראל מחויבת ליהודי התפוצות, מתוך תפיסה שהם חולקים גורל משותף. חוק השבות וחוק האזרחות מאפשרים לכל יהודי לעלות לישראל ולקבל אזרחות, ומוסדות מטעם המדינה – כמו משרד התפוצות וההסתדרות הציונית – מחזקים את הזהות היהודית ומטפלים בעלייה. המדינה גם נחלצת לעזרת יהודים במצוקה, ושופטת מי שפגע ביהודי באשר הוא יהודי, גם מחוץ לישראל."], ["צטטו", "״המדינה מממנת בתי ספר עבריים בקהילות שלכם, ושולחת אליכם מורים ושליחים, כדי שילדיכם ישמרו על זהותם היהודית ועל הקשר לישראל.״"], ["הסבירו", "משרד ממשלתי מממן בתי ספר ושולח מורים לקהילה בצרפת כדי שהילדים ישמרו על זהותם. כך בא לידי ביטוי הרכיב: מוסדות מטעם המדינה פועלים לחיזוק הזהות היהודית של יהודי התפוצות."]], "bad": ["הסבר: ״יהודי צרפת תורמים לישראל ותומכים בה – זו המחויבות ההדדית.״", "בקטע מי שפועל הוא המדינה, למען יהודי התפוצות – לא להפך. תמיד בדקו מי עושה מה ולמען מי, וקשרו לרכיב של הכיוון הנכון."]};
+ACTIVITIES.filter(a => a.type === "event").forEach(a => { a.link = {"q": "איזה הסבר מקשר נכון בין המשפט שבחרתם לבין המושג?", "o": ["הפעיל סיפר שבכל שנה הם מגייסים מיליוני דולרים לבתי חולים ולמעונות יום בישראל.", "מחויבות יהודי התפוצות כלפי ישראל כוללת תמיכה פוליטית של ארגונים ושדולות, תמיכה כלכלית בתרומות ובהשקעות, וחיזוק הזדהות הדור הצעיר – וזה מה שקורה בקטע.", "הארגון מגייס כסף לבתי חולים ולמעונות בישראל. זה הרכיב: תמיכה כלכלית של יהודי התפוצות בישראל.", "הפעיל מתאר את חוק השבות – מחויבות המדינה."], "a": 2, "ex": "ההסבר מראה מה קורה בציטוט ומקשר לרכיב אחד – תמיכה כלכלית."}; a.intro = "בוחרים מושג, מסמנים את מרכיביו, בוחרים ציטוט – ובוחרים את ההסבר שמקשר בין הציטוט להגדרה."; });
+/* <<< upgrade */
+
+
+/* ---------- SCORM 1.2 (works without an LMS too) ---------- */
+const SCORM = {
+  api: null,
+  find(w){ let n = 0; while (w && n++ < 12){ try { if (w.API) return w.API; } catch(e){} if (w.parent === w) break; w = w.parent; } return null; },
+  init(){
+    this.api = this.find(window) || (window.opener ? this.find(window.opener) : null);
+    if (!this.api) return;
+    try { this.api.LMSInitialize(""); if (this.get("cmi.core.lesson_status") === "not attempted") this.set("cmi.core.lesson_status", "incomplete"); } catch(e){ this.api = null; }
+  },
+  get(k){ try { return this.api ? this.api.LMSGetValue(k) : ""; } catch(e){ return ""; } },
+  set(k, v){ try { if (this.api) this.api.LMSSetValue(k, String(v)); } catch(e){} },
+  commit(){ try { if (this.api) this.api.LMSCommit(""); } catch(e){} },
+  finish(){ try { if (this.api){ this.api.LMSCommit(""); this.api.LMSFinish(""); this.api = null; } } catch(e){} }
+};
+SCORM.init();
+window.addEventListener("beforeunload", () => SCORM.finish());
+window.addEventListener("pagehide", () => SCORM.finish());
+
+/* ---------- state ---------- */
+const KEY = "nation-diaspora-unit-v1";
+let S = { done: {}, quiz: null, lomda: {} };
+(function load(){
+  let raw = SCORM.get("cmi.suspend_data");
+  // inside Moodle progress comes only from the LMS (per student); browser storage is for standalone use
+  if (!raw && !SCORM.api){ try { raw = localStorage.getItem(KEY) || ""; } catch(e){} }
+  try { if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+})();
+function save(){
+  const raw = JSON.stringify(S);
+  try { localStorage.setItem(KEY, raw); } catch(e){}
+  SCORM.set("cmi.suspend_data", raw.slice(0, 4000));
+  SCORM.commit();
+}
+const PARTS = [
+  { id: "home", label: "פתיחה" },
+  ...LESSONS.map(l => ({ id: l.id, label: `שיעור ${l.num}` })),
+  { id: "sum", label: "סיכום" },
+  { id: "lomda", label: "לומדה" },
+  { id: "quiz", label: "בוחן מסכם" }
+];
+const TRACKED = PARTS.filter(p => p.id !== "home" && p.id !== "quiz").map(p => p.id);
+function progress(){
+  const n = TRACKED.filter(id => S.done[id]).length;
+  const pct = Math.round(n / TRACKED.length * 100);
+  document.getElementById("progTxt").textContent = `התקדמות: ${pct}%`;
+  document.getElementById("progBar").style.width = pct + "%";
+  if (SCORM.api && n === TRACKED.length) SCORM.set("cmi.core.lesson_status", "completed");
+}
+function markDone(id){ S.done[id] = true; save(); renderNav(); progress(); }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Nov 29: a definition = numbered points; the five-Ms question sits beside its point. From the audited glossary when the
+// term is there (GLOSS_PTS); otherwise the unit's own definition, one sentence per point, with its five-Ms box.
+const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function defPoints(g) {
+  const P = (typeof GLOSS_PTS !== "undefined" && GLOSS_PTS[g.term]) || null;
+  if (P) {
+    let n = 0, h = "";
+    P.forEach(([q, t, sub], i) => {
+      if (sub) return;
+      const subs = []; for (let j = i + 1; j < P.length && P[j][2]; j++) subs.push(P[j][1]);
+      h += `<li><span class="q">${esc(q || "")}</span><div><span class="n">${++n}.</span>${bold(t)}${subs.length ? `<ul>${subs.map(s => `<li>${bold(s)}</li>`).join("")}</ul>` : ""}</div></li>`;
+    });
+    return `<ol class="pts">${h}</ol>`;
+  }
+  const ss = String(g.def).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [g.def];
+  return `<ol class="pts">${ss.map((s, i) => `<li><span class="q"></span><div><span class="n">${i + 1}.</span>${esc(s.trim())}</div></li>`).join("")}</ol>`
+    + (g.m ? `<div class="mm">${Object.entries(g.m).map(([k, v]) => `<div><b>${esc(k)}?</b>${esc(v)}</div>`).join("")}</div>` : "");
+}
+const $ = (sel, el = document) => el.querySelector(sel);
+let current = "home";
+function renderNav(){
+  document.getElementById("nav").innerHTML = PARTS.map(p =>
+    `<button type="button" data-go="${p.id}" ${p.id === current ? 'aria-current="page"' : ""}>${esc(p.label)}${S.done[p.id] ? '<span class="dn" aria-label="הושלם"></span>' : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g){ go(g.dataset.go); }
+});
+function go(id){
+  current = id; renderNav();
+  const m = document.getElementById("main");
+  if (id === "home") m.innerHTML = home();
+  else if (id === "sum") m.innerHTML = summary();
+  else if (id === "lomda") { m.innerHTML = lomda(); initLomda(); }
+  else if (id === "quiz") { m.innerHTML = quiz(); initQuiz(); }
+  else { const l = LESSONS.find(x => x.id === id); m.innerHTML = lesson(l); initLesson(l); }
+  SCORM.set("cmi.core.lesson_location", id); SCORM.commit();
+  window.scrollTo(0, 0); m.focus({ preventScroll: true });
+}
+
+/* ---------- pages ---------- */
+function home(){
+  return `<h2>${esc(UNIT.title)}</h2><p class="lead">${esc(UNIT.sub)}</p>
+  <div class="card">${UNIT.intro.map(p => `<p style="margin:0 0 8px">${esc(p)}</p>`).join("")}</div>
+  <div class="card goals"><b>בסוף היחידה תוכלו:</b><ul>${UNIT.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>מבנה היחידה</h3>
+  <div class="grid">
+   ${LESSONS.map(l => `<div class="tile"><b>שיעור ${l.num}: ${esc(l.title)}</b><span>סרטון · מצגת · בדיקה עצמית</span><span style="color:var(--muted);font-size:14px">כ־${esc(l.time)}</span>${S.done[l.id] ? '<span class="badge">הושלם</span>' : ""}<button class="btn go" data-go="${l.id}">כניסה</button></div>`).join("")}
+   <div class="tile"><b>סיכום</b><span>הגדרות לפי חמשת המ״מים וטבלת השוואה</span><button class="btn go" data-go="sum">כניסה</button></div>
+   <div class="tile"><b>לומדה</b><span>${ACTIVITIES.length} פעילויות תרגול אינטראקטיביות</span><button class="btn go" data-go="lomda">כניסה</button></div>
+   <div class="tile"><b>בוחן מסכם</b><span>שאלות אמריקאיות ושאלות אירוע סגורות</span><button class="btn or go" data-go="quiz">כניסה</button></div>
+  </div>`;
+}
+
+function videoBlock(vid){
+  const v = VIDEOS.find(x => x.id === vid);
+  if (!v) return "";
+  return `<div class="video"><video controls preload="metadata" src="videos/nation-${esc(v.file)}"></video></div>
+  <details class="tr"><summary>תמליל הסרטון</summary>${v.transcript.map(t => `<p>${esc(t)}</p>`).join("")}</details>`;
+}
+
+function lesson(l){
+  const next = PARTS[PARTS.findIndex(p => p.id === l.id) + 1];
+  return `<h2>שיעור ${l.num}: ${esc(l.title)}</h2><p class="lead">זמן משוער: ${esc(l.time)}</p>
+  <div class="card goals"><b>מטרות השיעור</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>1. צפו בסרטון</h3>${videoBlock(l.video)}
+  <h3>2. עברו על המצגת</h3><div class="deck" id="deck"></div>
+  <h3>3. בדקו את עצמכם</h3><div id="chk"></div>
+  <div class="done-row"><button class="btn" id="finish">${S.done[l.id] ? "השיעור הושלם ✓" : "סיימתי את השיעור"}</button>
+  ${next ? `<button class="btn alt" data-go="${next.id}">המשך ל${esc(next.label)}</button>` : ""}</div>`;
+}
+function initLesson(l){
+  mountDeck($("#deck"), l.deck);
+  mountQuestions($("#chk"), l.check, true);
+  $("#finish").onclick = () => { markDone(l.id); $("#finish").textContent = "השיעור הושלם ✓"; };
+}
+
+/* slide deck */
+function slideHtml(s){
+  const ic = s.icon ? `<div class="ic">${ICONS[s.icon] || ""}</div>` : "";
+  if (s.k === "title") return `<div class="sl title">${ic}<h4>${esc(s.t)}</h4><p>${esc(s.s || "")}</p></div>`;
+  if (s.k === "pts" || s.k === "def") return `<div class="sl ${s.k}">${ic}<div class="mn"><h4>${esc(s.t)}</h4><ul>${s.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+  if (s.k === "two"){ const col = (c, cls) => `<div class="col ${cls}"><h5>${esc(c.h)}</h5>${c.items.map(x => `<div>${esc(x)}</div>`).join("")}</div>`;
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4><div class="cols">${col(s.a, "a")}${col(s.b, "b")}</div></div></div>`; }
+  if (s.k === "flow") return `<div class="sl">${ic}<div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => (i ? '<div class="ar"></div>' : "") + `<div class="st">${esc(x)}</div>`).join("")}</div></div>`;
+  if (s.k === "pyr"){ const c = ["var(--navy)", "var(--teal)", "var(--orange)"], w = [46, 70, 94];
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => `<div class="lv" style="width:${w[i]}%;background:${c[i]}">${esc(x)}</div>`).join("")}<div class="note">${esc(s.note || "")}</div></div></div>`; }
+  return "";
+}
+function mountDeck(el, deck){
+  let i = 0;
+  el.innerHTML = `<div class="stage" role="region" aria-roledescription="מצגת" aria-label="מצגת"><div class="canvas"></div></div>
+   <div class="deckbar"><button class="btn alt" data-p>הקודמת</button><button class="btn" data-n>הבאה</button>
+   <div class="dots">${deck.map((_, k) => `<button aria-label="שקופית ${k + 1}"></button>`).join("")}</div><span class="cnt"></span>
+   <button class="btn alt" data-f>מסך מלא</button></div>`;
+  const stage = $(".stage", el), cv = $(".canvas", el);
+  const fit = () => { cv.style.transform = `scale(${stage.clientWidth / 1280})`; };
+  const show = k => { i = Math.max(0, Math.min(deck.length - 1, k)); cv.innerHTML = slideHtml(deck[i]);
+    el.querySelectorAll(".dots button").forEach((b, n) => b.setAttribute("aria-current", n === i ? "true" : "false"));
+    $(".cnt", el).textContent = `${i + 1} / ${deck.length}`; $("[data-p]", el).disabled = i === 0; $("[data-n]", el).disabled = i === deck.length - 1; fit(); };
+  $("[data-p]", el).onclick = () => show(i - 1);
+  $("[data-n]", el).onclick = () => show(i + 1);
+  el.querySelectorAll(".dots button").forEach((b, n) => b.onclick = () => show(n));
+  $("[data-f]", el).onclick = () => { try { (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); } catch(e){} };
+  stage.tabIndex = 0;
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i + 1); if (e.key === "ArrowRight") show(i - 1); });
+  try { new ResizeObserver(fit).observe(stage); } catch(e){ window.addEventListener("resize", fit); }
+  document.addEventListener("fullscreenchange", fit);
+  show(0);
+}
+
+/* multiple-choice blocks with immediate feedback */
+function mountQuestions(el, qs){
+  el.innerHTML = qs.map((q, n) => `<div class="q" data-n="${n}"><div class="qt">${n + 1}. ${esc(q.q)}</div><div class="opts">${q.o.map((o, k) => `<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="fbx" aria-live="polite"></div></div>`).join("");
+  el.querySelectorAll(".q").forEach(box => {
+    const q = qs[+box.dataset.n];
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      box.querySelectorAll(".opt").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(k === q.a ? "right" : "wrong");
+      $(".fbx", box).innerHTML = `<div class="fb ${k === q.a ? "ok" : "no"}">${k === q.a ? "נכון! " : "לא בדיוק. "}${esc(q.ex || "")}</div>`;
+    });
+  });
+}
+
+function summary(){
+  const cmp = SUMMARY.compare;
+  return `<h2>${esc(SUMMARY.title)}</h2><p class="lead">המושגים של תוכנית הלימודים. ההגדרות לפי ספר הלימוד ״להיות אזרחים בישראל״, ולצד כל אחת – חמשת המ״מים: מה, מדוע, מתי, מאיפה ומי.</p>
+  <div class="noprint" style="margin-bottom:14px"><button class="btn alt" onclick="window.print()">הדפסת הסיכום</button></div>
+  ${GLOSSARY.map(g => (g.group ? `<h3>${esc(g.group)}</h3>` : "") + `<div class="card term"><h4>${esc(g.term)}</h4><div class="src">מקור: ${esc(g.src)}</div>${defPoints(g)}</div>`).join("")}
+  ${[].concat(cmp || []).map(t => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="cmp"><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+   ${t.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
+  ${SUMMARY.timeline ? `<h3>ציר זמן</h3><div class="card"><div class="tl">${SUMMARY.timeline.map(t => `<div><b>${esc(t.y)}</b>${esc(t.t)}</div>`).join("")}</div></div>` : ""}
+  ${examBlock(SUMMARY.exam)}
+  <div class="done-row noprint"><button class="btn" id="sumDone" onclick="markDone('sum');this.textContent='הסיכום נקרא ✓'">${S.done.sum ? "הסיכום נקרא ✓" : "קראתי את הסיכום"}</button><button class="btn alt" data-go="lomda">המשך ללומדה</button></div>`;
+}
+
+/* ---------- how to answer in the bagrut (ministry emphases) + a worked example from the unit ---------- */
+const EXAM_RULES = [
+  ["ציינו", "כתבו את שם המושג בלבד – המושג הספציפי. למשל: ״הזכות לפרטיות״ ולא ״הזכות לכבוד״."],
+  ["הציגו", "כתבו את כל רכיבי ההגדרה, במילים שלכם. אל תשתמשו במילת המושג עצמה (לא ״דמוקרטיה שמתגוננת״), ואל תביאו דוגמה מהקטע במקום הגדרה."],
+  ["צטטו", "העתיקו מן הקטע משפט אחד, מילה במילה ובמרכאות – מהמקום שהשאלה מפנה אליו (״בדברי…״). העתקה של קטע שלם איננה ציטוט."],
+  ["הסבירו", "קשרו בין מה שקורה במשפט שציטטתם לבין רכיב אחד מסוים בהגדרה. אל תחזרו על הציטוט במילים אחרות, ואל תכתבו שוב את כל ההגדרה."],
+  ["קראו את השאלה", "האם שואלים על פגיעה בזכות או על מימוש שלה? בדברי מי? עונים בדיוק על מה שנשאל."]
+];
+function examBlock(X){
+  return `<h3>איך עונים בבחינה</h3><div class="card goals"><dl class="model" style="background:none;padding:0;margin:0">${EXAM_RULES.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl></div>`
+   + (X ? `<h3>דוגמה פתורה</h3><div class="card"><div class="passage">${esc(X.passage)}</div><p class="qt">${esc(X.question)}</p>
+     <dl class="model">${X.answer.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+     <div class="fb no" style="margin-top:12px"><b>תשובה שמפסידה נקודות:</b> ${esc(X.bad[0])}<br><b>למה?</b> ${esc(X.bad[1])}</div></div>` : "");
+}
+
+/* ---------- lomda: activities come from ACTIVITIES in the content file ---------- */
+function lomda(){
+  return `<h2>לומדה</h2><p class="lead">${ACTIVITIES.length} פעילויות. על כל תשובה תקבלו משוב מיד. בסוף, לחצו ״סיימתי את הלומדה״.</p>
+  ${ACTIVITIES.map((a, n) => `<div class="card act"><h3>פעילות ${n + 1}: ${esc(a.title)}</h3>${a.intro ? `<p>${a.intro}</p>` : ""}<div id="act${n}"></div></div>`).join("")}
+  <div class="done-row"><button class="btn" id="lomdaDone">${S.done.lomda ? "הלומדה הושלמה ✓" : "סיימתי את הלומדה"}</button><button class="btn alt" data-go="quiz">המשך לבוחן המסכם</button></div>`;
+}
+function choiceList(el, items, opts, key){
+  let got = {}, right = 0;
+  el.innerHTML = items.map((c, n) => `<div class="case" data-n="${n}"><p>${esc(c.t)}</p><div class="chs">${opts.map(([v, lab]) => `<button type="button" class="chip" data-v="${v}">${esc(lab)}</button>`).join("")}</div><div class="ex" aria-live="polite"></div></div>`).join("") + `<p class="score"></p>`;
+  const scoreEl = $(".score", el);
+  el.querySelectorAll(".case").forEach(box => {
+    const c = items[+box.dataset.n];
+    box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const ok = String(b.dataset.v) === String(c.a);
+      box.querySelectorAll(".chip").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(ok ? "right" : "wrong");
+      $(".ex", box).textContent = (ok ? "נכון. " : "לא נכון. ") + (c.ex || "");
+      if (!(box.dataset.n in got)){ got[box.dataset.n] = ok; if (ok) right++; }
+      scoreEl.textContent = `תשובות נכונות בניסיון הראשון: ${right} מתוך ${items.length}`;
+      S.lomda[key] = right; save();
+    });
+  });
+}
+function orderList(el, items, key){
+  let order = items.map((t, k) => k).sort(() => Math.random() - .5);
+  el.innerHTML = `<div class="order"></div><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  const box = $(".order", el);
+  const draw = () => { box.innerHTML = order.map((k, pos) => `<div class="it" data-k="${k}"><button class="mv" aria-label="הזזה למעלה" data-up="${pos}" ${pos === 0 ? "disabled" : ""}>▲</button><button class="mv" aria-label="הזזה למטה" data-dn="${pos}" ${pos === order.length - 1 ? "disabled" : ""}>▼</button><span>${esc(items[k].t)}</span><b class="yr" hidden>${esc(items[k].tag || "")}</b></div>`).join(""); };
+  draw();
+  box.onclick = e => { const u = e.target.closest("[data-up]"), d = e.target.closest("[data-dn]");
+    if (u){ const p = +u.dataset.up; [order[p - 1], order[p]] = [order[p], order[p - 1]]; draw(); box.querySelectorAll("[data-up]")[p - 1]?.focus(); }
+    if (d){ const p = +d.dataset.dn; [order[p + 1], order[p]] = [order[p], order[p + 1]]; draw(); box.querySelectorAll("[data-dn]")[p + 1]?.focus(); } };
+  $(".btn", el).onclick = () => { let r = 0; box.querySelectorAll(".it").forEach((it, pos) => { const ok = +it.dataset.k === pos; if (ok) r++; it.classList.toggle("right", ok); it.classList.toggle("wrong", !ok); $(".yr", it).hidden = false; });
+    $(".score", el).textContent = `${r} מתוך ${items.length} במקום הנכון`; S.lomda[key] = r; save(); };
+}
+function blanks(el, B, key){
+  const pool = B.opts.concat(B.distract || []).sort();
+  el.innerHTML = `<p style="line-height:2.3">${esc(B.text).replace(/\[(\d)\]/g, (_, n) => `<span class="blank"><select aria-label="השלמה ${n}" data-n="${n}"><option value="">בחרו…</option>${pool.map(o => `<option>${esc(o)}</option>`).join("")}</select></span>`)}</p><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  $(".btn", el).onclick = () => { let r = 0; el.querySelectorAll("select").forEach(s => { const ok = s.value === B.opts[+s.dataset.n - 1]; if (ok) r++; s.classList.toggle("right", ok); s.classList.toggle("wrong", !ok); });
+    $(".score", el).textContent = `${r} מתוך ${B.opts.length} נכונות`; S.lomda[key] = r; save(); };
+}
+function eventQ(el, P, key){
+  const radio = (name, q) => `<fieldset class="q"><legend class="qt">${esc(q.q)}</legend><div class="opts">${q.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="radio" name="${name}" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
+  el.innerHTML = `<div class="passage">${esc(P.passage)}</div>` + radio(key + "c", P.concept)
+    + `<fieldset class="q"><legend class="qt">${esc(P.parts.q)}</legend><div class="opts">${P.parts.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="checkbox" name="${key}p" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`
+    + radio(key + "q", P.quote) + (P.link ? radio(key + "l", P.link) : "")
+    + `<div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div><div class="efb" aria-live="polite"></div>`;
+  const total = P.link ? 4 : 3;
+  $(".btn", el).onclick = () => {
+    const mark = (name, isRight) => el.querySelectorAll(`input[name=${name}]`).forEach(i => { const lab = i.closest(".opt"); lab.classList.toggle("right", isRight(+i.value)); lab.classList.toggle("wrong", i.checked && !isRight(+i.value)); });
+    const c = el.querySelector(`input[name=${key}c]:checked`), q = el.querySelector(`input[name=${key}q]:checked`), l = el.querySelector(`input[name=${key}l]:checked`);
+    const picked = [...el.querySelectorAll(`input[name=${key}p]:checked`)].map(i => +i.value);
+    mark(key + "c", k => k === P.concept.a); mark(key + "q", k => k === P.quote.a); mark(key + "p", k => P.parts.a.includes(k));
+    if (P.link) mark(key + "l", k => k === P.link.a);
+    let r = 0; if (c && +c.value === P.concept.a) r++; if (q && +q.value === P.quote.a) r++;
+    if (picked.length === P.parts.a.length && picked.every(k => P.parts.a.includes(k))) r++;
+    if (P.link && l && +l.value === P.link.a) r++;
+    $(".score", el).textContent = `${r} מתוך ${total} חלקים נכונים`;
+    $(".efb", el).innerHTML = `<div class="fb ok"><b>המושג:</b> ${esc(P.concept.ex)}<br><b>הציטוט:</b> ${esc(P.quote.ex)}${P.link ? `<br><b>ההסבר:</b> ${esc(P.link.ex)}` : ""}</div>`;
+    S.lomda[key] = r; save();
+  };
+}
+/* open writing with self-check: write first, then reveal the model answer and tick the checklist */
+function writeTask(el, W, key){
+  el.innerHTML = (W.passage ? `<div class="passage">${esc(W.passage)}</div>` : "")
+    + W.tasks.map(t => `<p style="margin:6px 0"><b>${esc(t)}</b></p>`).join("")
+    + `<label class="qt" for="${key}t" style="display:block;margin-top:10px">כתבו את תשובתכם כאן (התשובה לא נשמרת ולא נבדקת – זה תרגול כתיבה):</label><textarea id="${key}t"></textarea>
+    <div class="done-row"><button class="btn">סיימתי לכתוב – הצגת תשובה לדוגמה</button></div><div class="wres" hidden>
+    <dl class="model">${W.model.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+    <div class="card chk" style="margin-top:10px"><b>בדיקה עצמית – סמנו מה יש בתשובה שלכם:</b>${W.checklist.map((c, n) => `<label><input type="checkbox" data-c="${n}"> ${esc(c)}</label>`).join("")}<p class="score"></p></div></div>`;
+  const res = $(".wres", el), sc = $(".score", el);
+  $(".btn", el).onclick = () => { res.hidden = false; S.lomda[key] = 1; save(); };
+  el.querySelectorAll("[data-c]").forEach(b => b.onchange = () => {
+    const n = el.querySelectorAll("[data-c]:checked").length;
+    sc.textContent = n === W.checklist.length ? "מצוין – התשובה כוללת את כל הנדרש." : `סימנתם ${n} מתוך ${W.checklist.length}. השלימו את מה שחסר בתשובה.`;
+  });
+}
+function initLomda(){
+  ACTIVITIES.forEach((a, n) => {
+    const el = $("#act" + n), key = "a" + n;
+    if (a.type === "choice") choiceList(el, a.items, a.opts, key);
+    else if (a.type === "order") orderList(el, a.items, key);
+    else if (a.type === "blanks") blanks(el, a, key);
+    else if (a.type === "event") eventQ(el, a, key);
+    else if (a.type === "write") writeTask(el, a, key);
+  });
+  $("#lomdaDone").onclick = () => { markDone("lomda"); $("#lomdaDone").textContent = "הלומדה הושלמה ✓"; };
+}
+
+/* ---------- final quiz (in Moodle) ---------- */
+function quiz(){
+  const ready = TRACKED.every(id => S.done[id]);
+  return `<h2>בוחן מסכם</h2><p class="lead">בוחן לבדיקה עצמית. התוצאה מופיעה מיד.</p>
+  <div class="card goals"><p style="margin:0 0 8px">${esc(FINAL_QUIZ_NOTE)}</p>
+   <p style="margin:0"><a class="btn or" style="display:inline-block;text-decoration:none" href="../#/quiz/nation">לבוחן המסכם</a></p></div>
+  <div class="card"><b>לפני שמתחילים, בדקו:</b><ul style="margin:6px 0 0">${PARTS.filter(p => TRACKED.includes(p.id)).map(p => `<li>${esc(p.label)}: ${S.done[p.id] ? "הושלם ✓" : "עוד לא הושלם"}</li>`).join("")}</ul>
+   ${ready ? '<p class="badge" style="margin-top:10px">סיימתם את כל היחידה – בהצלחה בבוחן!</p>' : '<p style="color:var(--muted);margin:10px 0 0">מומלץ להשלים את כל החלקים לפני הבוחן.</p>'}</div>`;
+}
+function initQuiz(){}
+
+renderNav(); progress();
+const start = SCORM.get("cmi.core.lesson_location");
+go(PARTS.some(p => p.id === start) ? start : "home");
+</script>
+</body>
+</html>

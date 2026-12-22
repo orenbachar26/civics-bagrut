@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הממשלה – הרשות המבצעת – יחידת לימוד עצמי</title>
+<style>
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Bold.ttf") format("truetype");font-weight:700}
+:root{--teal:#1F7A74;--teal2:#2b958e;--orange:#E8912D;--navy:#17324d;--cream:#f7f3ea;--card:#fff;--line:#e3ddd0;--ok:#2e8b57;--bad:#c8453b;--muted:#5d6b78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--navy);font-family:Rubik,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(16px,4vw)}
+header .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:24px}
+header h1 span{color:var(--orange)}
+header .prog{margin-inline-start:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+header .bar{width:160px;height:10px;border-radius:6px;background:#ffffff30;overflow:hidden}
+header .bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:6px max(10px,2vw)}
+nav button{border:0;background:none;padding:9px 14px;border-radius:999px;white-space:nowrap;color:var(--navy)}
+nav button[aria-current="page"]{background:var(--teal);color:#fff}
+nav button .dn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-start:6px;vertical-align:middle}
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 60px}
+h2{color:var(--teal);font-size:30px;margin:0 0 6px}
+h3{color:var(--navy);font-size:22px;margin:28px 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.goals{border-right:6px solid var(--orange)}
+.goals ul{margin:6px 0 0;padding-inline-start:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile b{color:var(--teal);font-size:19px}
+.tile .go{margin-top:auto;align-self:flex-start}
+.btn{border:0;border-radius:999px;padding:9px 18px;background:var(--teal);color:#fff;font-weight:700}
+.btn.alt{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.btn.or{background:var(--orange)}
+.btn[disabled]{opacity:.45;cursor:default}
+.video{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block}
+details.tr{margin-top:8px}
+details.tr summary{cursor:pointer;color:var(--teal);font-weight:700}
+details.tr p{margin:6px 0;color:var(--muted)}
+/* slide deck: a fixed 1280x720 canvas scaled to fit */
+.deck{position:relative}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--cream)}
+.canvas{position:absolute;top:0;right:0;width:1280px;height:720px;transform-origin:top right}
+.deckbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.deckbar .dots{display:flex;gap:5px;flex-wrap:wrap}
+.deckbar .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#cfc8b8;padding:0}
+.deckbar .dots button[aria-current="true"]{background:var(--orange)}
+.deckbar .cnt{color:var(--muted);font-size:14px;margin-inline-start:auto}
+/* slide internals (canvas units) */
+.sl{position:absolute;inset:0;display:flex;align-items:center;gap:40px;padding:40px 60px;background-image:radial-gradient(#1F7A7414 2px,transparent 2px);background-size:26px 26px}
+.sl .ic{width:270px;height:270px;flex:none}
+.sl .mn{flex:1;min-width:0}
+.sl h4{font-size:48px;line-height:1.15;color:var(--teal);margin:0 0 22px}
+.sl ul{list-style:none;margin:0;padding:0}
+.sl li{font-size:28px;line-height:1.35;margin:0 0 14px;padding:12px 20px;background:#fff;border-right:8px solid var(--orange);border-radius:10px}
+.sl.title{flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.sl.title .ic{width:230px;height:230px}
+.sl.title h4{font-size:66px;margin:0}
+.sl.title p{font-size:32px;margin:0}
+.sl.def li{border-right-color:var(--teal)}
+.sl .cols{display:flex;gap:24px}
+.sl .col{flex:1;background:#fff;border-radius:14px;padding:16px 22px;border-top:10px solid var(--teal)}
+.sl .col.b{border-top-color:var(--orange)}
+.sl .col h5{font-size:32px;margin:0 0 8px;color:var(--teal)}
+.sl .col.b h5{color:#b5651a}
+.sl .col div{font-size:25px;line-height:1.35;margin:8px 0;padding-right:18px;position:relative}
+.sl .col div:before{content:"";position:absolute;right:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.sl .st{font-size:28px;background:#fff;border-radius:12px;padding:12px 20px;border-right:8px solid var(--teal)}
+.sl .ar{width:0;height:0;margin:6px auto;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid var(--orange)}
+.sl .lv{margin:0 auto 10px;text-align:center;color:#fff;font-size:28px;padding:12px;border-radius:10px}
+.sl .note{font-size:25px;line-height:1.4;margin-top:12px;background:#fff;border-radius:12px;padding:12px 18px;border-right:8px solid var(--orange)}
+/* questions */
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.q .qt{font-weight:700;margin-bottom:10px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:right;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;color:var(--navy)}
+.q .opt:hover{border-color:var(--teal2)}
+.q .opt.sel{border-color:var(--teal);background:#e8f4f2}
+.q .opt.right{border-color:var(--ok);background:#e6f4ec}
+.q .opt.wrong{border-color:var(--bad);background:#fbe9e7}
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:16px}
+.fb.ok{background:#e6f4ec;color:#1f5e3b}
+.fb.no{background:#fbe9e7;color:#8a2c24}
+/* glossary */
+.term{border-right:6px solid var(--teal)}
+.term h4{margin:0 0 4px;font-size:22px;color:var(--teal)}
+.term .src{font-size:13px;color:var(--muted);margin-bottom:8px}
+.term p{margin:0 0 10px}
+ol.pts{list-style:none;margin:0 0 10px;padding:0}
+ol.pts>li{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;margin-bottom:6px}
+ol.pts .q{background:#e9f4f3;color:var(--teal);font-weight:700;font-size:14px;border-radius:999px;text-align:center;padding:3px 6px;min-height:1px}
+ol.pts .q:empty{visibility:hidden}
+ol.pts .n{color:var(--teal);font-weight:700;margin-left:4px}
+ol.pts ul{margin:4px 0 0;padding-right:22px}
+ol.pts ul li{margin-bottom:2px;font-size:.95em}
+ol.pts ul li::marker{color:#e8912d}
+@media (max-width:520px){ol.pts>li{grid-template-columns:60px 1fr}}
+.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.mm div{background:#f4f1e8;border-radius:10px;padding:8px 12px;font-size:15px}
+.mm b{display:block;color:#b5651a}
+table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}
+table.cmp th{background:#e8f4f2;color:var(--teal)}
+.tl{position:relative;padding-right:26px}
+.tl:before{content:"";position:absolute;right:8px;top:4px;bottom:4px;width:4px;background:var(--orange);border-radius:2px}
+.tl div{position:relative;margin-bottom:12px}
+.tl div:before{content:"";position:absolute;right:-24px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid var(--cream)}
+.tl b{color:var(--teal);margin-inline-end:8px}
+/* lomda */
+.act h3{margin-top:0}
+.case{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.case p{flex:1 1 320px;margin:0}
+.case .chs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;color:var(--navy)}
+.chip.right{border-color:var(--ok);background:#e6f4ec}
+.chip.wrong{border-color:var(--bad);background:#fbe9e7}
+.case .ex{flex-basis:100%;font-size:15px;color:var(--muted)}
+.order{display:grid;gap:8px}
+.order .it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.order .it span{flex:1}
+.order .it.right{border-color:var(--ok);background:#e6f4ec}
+.order .it.wrong{border-color:var(--bad);background:#fbe9e7}
+.mv{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px}
+.blank{display:inline-block;margin:2px 4px}
+.blank select{font:inherit;padding:3px 6px;border-radius:8px;border:2px solid var(--line);max-width:100%}
+.blank select.right{border-color:var(--ok);background:#e6f4ec}
+.blank select.wrong{border-color:var(--bad);background:#fbe9e7}
+.score{font-weight:700;color:var(--teal)}
+.big-score{font-size:46px;font-weight:700;color:var(--teal);margin:0}
+textarea{width:100%;min-height:120px;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--navy)}
+.passage{background:#f4f1e8;border:1px solid #d9d2c0;border-radius:12px;padding:14px 16px;margin:8px 0 12px}
+.model{background:#e8f4f2;border-radius:12px;padding:12px 16px;margin-top:10px}
+.model dt{font-weight:700;color:var(--teal)}
+.model dd{margin:0 0 8px}
+.chk label{display:block;margin:4px 0}
+.done-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.badge{display:inline-block;background:#e6f4ec;color:#1f5e3b;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+@media (max-width:640px){header .prog{margin-inline-start:0;width:100%}header .bar{flex:1}h2{font-size:25px}}
+@media print{nav,header .prog,.noprint,.btn{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+<style>.btn.or{color:#1a2233}</style>
+</head>
+<body>
+<header><div class="row"><a href="../" style="color:#fff;font-size:15px;border:1px solid #ffffff66;border-radius:999px;padding:5px 14px;text-decoration:none">→ חזרה לאתר</a><h1><span>הממשלה – הרשות המבצעת</span> · יחידת לימוד עצמי</h1>
+<div class="prog"><span id="progTxt">התקדמות: 0%</span><div class="bar" aria-hidden="true"><i id="progBar"></i></div></div></div></header>
+<nav aria-label="חלקי היחידה"><div class="in" id="nav"></div></nav>
+<main id="main" tabindex="-1"></main>
+<p style="max-width:80ch;margin:0 auto;padding:18px 20px 26px;text-align:center;font-size:16px;line-height:1.6;color:#4a5568"><b>ט.ל.ח (טעות לעולם חוזרת).</b> מפעילי האתר אינם לוקחים אחריות על טעויות בחומרים או על השימוש בהם.<br>© 2026 אורן בכר. כל הזכויות שמורות, חוץ מתכנים של אחרים.<br><a style="color:inherit" href="../terms.html">תנאי שימוש, פרטיות וקרדיטים</a> · <a style="color:inherit" href="../accessibility.html">הצהרת נגישות</a></p>
+
+<script>
+const ICONS = {"shield": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 32 L156 52 V98 C156 134 132 158 100 170 C68 158 44 134 44 98 V52 Z\" fill=\"#1F7A74\"/><path d=\"M100 48 L142 63 V98 C142 125 125 144 100 154 Z\" fill=\"#2b958e\"/><path d=\"M76 100 l18 18 l32 -36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "ballot": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><rect x=\"80\" y=\"36\" width=\"44\" height=\"58\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\" transform=\"rotate(-8 102 65)\"/><path d=\"M88 62 l9 9 l17 -19\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\" transform=\"rotate(-8 102 65)\"/><rect x=\"62\" y=\"112\" width=\"76\" height=\"8\" rx=\"4\" fill=\"#ffffff55\"/></svg>", "crack": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><path d=\"M100 88 L92 108 L108 120 L96 140 L104 160\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linejoin=\"round\"/><text x=\"100\" y=\"66\" text-anchor=\"middle\" font-size=\"64\" font-weight=\"700\" fill=\"#E8912D\" font-family=\"Rubik\">?</text></svg>", "history": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"112\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"26\" rx=\"10\" fill=\"#17324d\"/><circle cx=\"74\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><circle cx=\"126\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><path d=\"M68 96 h64 M68 116 h64 M68 136 h40\" stroke=\"#1F7A74\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>", "bulb": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 36 C130 36 150 58 150 84 C150 104 138 116 128 126 C122 132 120 138 120 146 H80 C80 138 78 132 72 126 C62 116 50 104 50 84 C50 58 70 36 100 36 Z\" fill=\"#E8912D\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"10\" rx=\"4\" fill=\"#17324d\"/><rect x=\"84\" y=\"164\" width=\"32\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M90 110 l10 -24 l10 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linejoin=\"round\"/></svg>", "people": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"72\" cy=\"78\" r=\"18\" fill=\"#1F7A74\"/><path d=\"M42 140 C42 112 58 100 72 100 C86 100 102 112 102 140 Z\" fill=\"#1F7A74\"/><circle cx=\"128\" cy=\"78\" r=\"18\" fill=\"#17324d\"/><path d=\"M98 140 C98 112 114 100 128 100 C142 100 158 112 158 140 Z\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"64\" r=\"20\" fill=\"#E8912D\"/><path d=\"M66 152 C66 118 84 104 100 104 C116 104 134 118 134 152 Z\" fill=\"#E8912D\"/></svg>", "stop": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#f8dcd8\"/><polygon points=\"74,40 126,40 160,74 160,126 126,160 74,160 40,126 40,74\" fill=\"#c8453b\"/><rect x=\"66\" y=\"92\" width=\"68\" height=\"16\" rx=\"6\" fill=\"#fff\"/></svg>", "scale": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"96\" y=\"44\" width=\"8\" height=\"108\" fill=\"#17324d\"/><rect x=\"66\" y=\"150\" width=\"68\" height=\"12\" rx=\"5\" fill=\"#17324d\"/><rect x=\"44\" y=\"58\" width=\"112\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M58 66 L40 110 H76 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M142 66 L124 110 H160 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M36 110 a22 14 0 0 0 44 0 Z\" fill=\"#1F7A74\"/><path d=\"M120 110 a22 14 0 0 0 44 0 Z\" fill=\"#E8912D\"/></svg>", "check": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"54\" y=\"40\" width=\"92\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M70 70 l8 8 l14 -16 M70 100 l8 8 l14 -16 M70 130 l8 8 l14 -16\" fill=\"none\" stroke=\"#1F7A74\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M104 72 h28 M104 102 h28 M104 132 h28\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "flag": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"56\" y=\"40\" width=\"7\" height=\"124\" rx=\"3\" fill=\"#17324d\"/><rect x=\"63\" y=\"46\" width=\"88\" height=\"62\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"63\" y=\"54\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><rect x=\"63\" y=\"92\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><polygon points=\"107,64 116,80 98,80\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/><polygon points=\"107,86 116,70 98,70\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/></svg>", "book": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 60 C84 50 62 48 44 52 V150 C62 146 84 148 100 158 Z\" fill=\"#1F7A74\"/><path d=\"M100 60 C116 50 138 48 156 52 V150 C138 146 116 148 100 158 Z\" fill=\"#17324d\"/><path d=\"M58 76 h28 M58 94 h28 M58 112 h28 M114 76 h28 M114 94 h28 M114 112 h28\" stroke=\"#ffffff88\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "gavel": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"60\" y=\"56\" width=\"70\" height=\"30\" rx=\"8\" fill=\"#17324d\" transform=\"rotate(-35 95 71)\"/><rect x=\"96\" y=\"80\" width=\"14\" height=\"76\" rx=\"6\" fill=\"#E8912D\" transform=\"rotate(-35 103 118)\"/><rect x=\"44\" y=\"146\" width=\"84\" height=\"16\" rx=\"6\" fill=\"#1F7A74\"/></svg>", "speech": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><rect x=\"62\" y=\"84\" width=\"76\" height=\"14\" rx=\"6\" fill=\"#fff\"/><line x1=\"56\" y1=\"140\" x2=\"150\" y2=\"46\" stroke=\"#c8453b\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>", "talk": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><circle cx=\"72\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"100\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"128\" cy=\"93\" r=\"9\" fill=\"#fff\"/></svg>", "lock": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M70 92 V72 a30 30 0 0 1 60 0 V92\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"14\"/><rect x=\"52\" y=\"90\" width=\"96\" height=\"74\" rx=\"12\" fill=\"#E8912D\"/><circle cx=\"100\" cy=\"122\" r=\"11\" fill=\"#17324d\"/><rect x=\"95\" y=\"124\" width=\"10\" height=\"22\" rx=\"4\" fill=\"#17324d\"/></svg>", "alert": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 38 L164 152 H36 Z\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><rect x=\"93\" y=\"78\" width=\"14\" height=\"44\" rx=\"6\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"136\" r=\"8\" fill=\"#17324d\"/></svg>", "virus": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"100\" cy=\"100\" r=\"40\" fill=\"#1F7A74\"/><g transform=\"rotate(0 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(45 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(90 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(135 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(180 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(225 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(270 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(315 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><circle cx=\"88\" cy=\"92\" r=\"7\" fill=\"#ffffff66\"/><circle cx=\"112\" cy=\"112\" r=\"9\" fill=\"#ffffff66\"/></svg>", "doc": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M58 40 H122 L146 64 V160 H58 Z\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M122 40 V64 H146\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M74 86 h56 M74 106 h56 M74 126 h40\" stroke=\"#1F7A74\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M74 146 h30\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "puzzle": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M48 48 H92 V62 a12 12 0 1 0 0 24 V100 H48 Z\" fill=\"#1F7A74\"/><path d=\"M108 48 H152 V100 H138 a12 12 0 1 0 -24 0 H108 V86 a12 12 0 1 1 0 -24 Z\" fill=\"#E8912D\"/><path d=\"M48 108 H62 a12 12 0 1 0 24 0 H100 V152 H48 Z\" fill=\"#17324d\"/><path d=\"M108 108 H152 V152 H108 V138 a12 12 0 1 0 0 -24 Z\" fill=\"#2b958e\"/></svg>", "torah": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"58\" y=\"52\" width=\"84\" height=\"96\" rx=\"6\" fill=\"#f4e6c4\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"44\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"136\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M74 76 h52 M74 94 h52 M74 112 h52 M74 130 h34\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "candles": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"66\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"110\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M78 74 C70 62 78 52 78 46 C86 56 88 64 78 74 Z\" fill=\"#E8912D\"/><path d=\"M122 74 C114 62 122 52 122 46 C130 56 132 64 122 74 Z\" fill=\"#E8912D\"/><rect x=\"54\" y=\"148\" width=\"92\" height=\"12\" rx=\"5\" fill=\"#1F7A74\"/></svg>", "split": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 40 V160\" stroke=\"#17324d\" stroke-width=\"8\" stroke-dasharray=\"14 10\"/><rect x=\"40\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#1F7A74\"/><rect x=\"112\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#E8912D\"/><path d=\"M52 86 h24 M52 100 h24 M52 114 h18\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M136 82 v36 M124 94 h24\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "twoflags": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"52\" y=\"46\" width=\"48\" height=\"36\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"52\" y=\"52\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"52\" y=\"71\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"148\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"36\" fill=\"#1F7A74\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"12\" fill=\"#17324d\"/><rect x=\"100\" y=\"114\" width=\"48\" height=\"12\" fill=\"#fff\"/></svg>", "ids": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"40\" y=\"58\" width=\"120\" height=\"84\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><circle cx=\"74\" cy=\"92\" r=\"14\" fill=\"#1F7A74\"/><path d=\"M54 128 C56 112 92 112 94 128 Z\" fill=\"#1F7A74\"/><path d=\"M106 84 h38 M106 100 h38 M106 116 h26\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "plane": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 C108 36 112 46 112 56 V86 L160 112 V126 L112 112 V140 L128 152 V162 L100 154 L72 162 V152 L88 140 V112 L40 126 V112 L88 86 V56 C88 46 92 36 100 36 Z\" fill=\"#1F7A74\" stroke=\"#17324d\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>", "shieldbook": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 L152 54 V96 C152 130 130 152 100 164 C70 152 48 130 48 96 V54 Z\" fill=\"#17324d\"/><path d=\"M100 70 C90 64 76 63 66 65 V122 C76 120 90 121 100 127 Z\" fill=\"#fff\"/><path d=\"M100 70 C110 64 124 63 134 65 V122 C124 120 110 121 100 127 Z\" fill=\"#E8912D\"/></svg>", "star": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><polygon points=\"100,34 118,80 166,82 128,112 142,160 100,132 58,160 72,112 34,82 82,80\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linejoin=\"round\"/></svg>"};
+const VIDEOS = [{"id": "v1", "file": "v1.mp4", "duration": 93, "transcript": ["שלום! ביחידה הזו נכיר את הממשלה: הרשות המבצעת של מדינת ישראל.", "נכיר את התפקידים שלה: קביעת מדיניות וביצועה, חקיקת משנה, סמכות שיורית ותקנות לשעת חירום, ואת האחריות של השרים.", "הרשות המבצעת.", "מורכבת מראש הממשלה והשרים – כל שר עומד בראש משרד.", "קובעת מדיניות ומבצעת אותה בכל התחומים.", "יוזמת חוקים, מתקינה תקנות, יש לה סמכות שיורית (כל מה שהחוק לא נתן לרשות אחרת).", "מכהנת בזכות אמון הכנסת.", "יש לה כוח רב: הצבא, המשטרה, משרדי הממשלה ותקציב המדינה – ״חרב וארנק״.", "הממשלה מחליטה מה לעשות בכל תחום – ומבצעת.", "בענייני פנים וחוץ – בכל התחומים שבאחריות המשרדים: חינוך, בריאות, רווחה, ביטחון, כלכלה ועוד.", "משרדי הממשלה והפקידות המקצועית מבצעים את ההחלטות בפועל.", "הממשלה גם יוזמת הצעות חוק.", "קבוצות שרים שדנות בנושא מסוים כדי לייעל.", "ועדת הביטחון = הקבינט (ועדת השרים לענייני ביטחון ומדיניות חוץ).", "החלטה של ועדת שרים = החלטה של הממשלה כולה, אם לא הוגש עליה ערר."]}, {"id": "v2", "file": "v2.mp4", "duration": 63, "transcript": ["בסרטון הזה נכיר שני כלים שבידי הממשלה: חקיקת משנה, וסמכות שיורית.", "חקיקה של הממשלה או רשות מקומית: תקנות, צווים, חוקי עזר.", "המטרה: לפרט איך לבצע את החוק.", "החוק של הכנסת קובע עקרונות, והתקנות מפרטות איך מיישמים אותם.", "אסור שתסתור חוק של הכנסת.", "בפיקוח ועדות הכנסת.", "דוגמה: חוק של הכנסת קובע שאסור לפלוש לשטחים חקלאיים. השר חותם על תקנות שקובעות את גובה הקנס ואיך הפקחים יאכפו את האיסור. התקנות מאפשרות לבצע את החוק.", "הממשלה יכולה לעשות כל דבר שהחוק לא נתן לרשות אחרת.", "זה חריג לכלל של חוקיות המינהל – שלפיו רשות פועלת רק לפי הסמכה בחוק.", "אבל אסור לפגוע כך בזכויות אדם – לזה צריך חוק."]}, {"id": "v3", "file": "v3.mp4", "duration": 81, "transcript": ["מה קורה כשהמדינה בסכנה, ואין זמן לחכות לחקיקה בכנסת? כאן נכנס תפקיד נוסף של הממשלה: התקנת תקנות לשעת חירום.", "מצב שבו יש סכנה ממשית לביטחון המדינה ולתושבים – מאיום חיצוני או פנימי.", "אז קיום המדינה והזכות לחיים מקבלים עדיפות עליונה.", "הכנסת מכריזה עליו – ורק אז אפשר תקנות לשעת חירום.", "בישראל – מאז קום המדינה, ומחודש כל שנה.", "הממשלה מתקינה אותן כדי להגן על המדינה, על הציבור ועל שירותים חיוניים.", "המיוחד: הן יכולות לגבור על חוק (חוץ מחוקי יסוד מוגנים).", "רק כשהכנסת הכריזה על מצב חירום.", "תקפות 3 חודשים בלבד – אלא אם הכנסת האריכה אותן בחוק.", "מה ההבדל? חקיקת משנה רגילה מפרטת חוק קיים, ואסור לה לסתור אותו.", "תקנות לשעת חירום נועדו לסכנה מיידית, ולכן הן יכולות אפילו לגבור על חוק, אבל רק במצב חירום ולזמן מוגבל. דוגמה: בזמן מגפת הקורונה הממשלה הטילה בתקנות לשעת חירום הגבלות תנועה והתקהלות."]}, {"id": "v4", "file": "v4.mp4", "duration": 98, "transcript": ["כל שר נושא בשני סוגי אחריות: אחריות ממשלתית משותפת, ואחריות מיניסטריאלית. בואו נבחין ביניהן.", "כל שר אחראי לכל החלטות הממשלה – גם אם התנגד.", "לכן לא מבקר אותן בפומבי ולא מצביע נגדן בכנסת.", "שר שלא יכול לשאת באחריות להחלטה – צריך להתפטר.", "האחריות היא כלפי הציבור והכנסת, והיא ציבורית – לא משפטית. זו אחריות פסיבית: השר לא פועל נגד הממשלה.", "כל שר אחראי לתחום של המשרד שלו ולעובדיו – גם למה שלא ידע.", "אחראי = חייב לתת דין וחשבון – לכנסת, לממשלה ולאזרחים.", "צריך לדווח לכנסת ולענות על שאילתות.", "צריך לתקן בעיות.", "אחריות ציבורית – לא משפטית.", "האחריות היא כלפי הציבור והכנסת, והיא אקטיבית: השר עונה על שאילתות ומתקן ליקויים.", "איך מבחינים באירוע? אם השר מדבר על החלטה של הממשלה כולה, שהוא התנגד לה, זו אחריות משותפת.", "ואם השר לוקח אחריות על מה שקרה במשרד שלו, אפילו בלי שידע, זו אחריות מיניסטריאלית.", "ובבגרות, זכרו שלושה חלקים: ציינו והציגו את המושג במילים שלכם; צטטו משפט אחד מהמקום שהשאלה מפנה אליו; והסבירו מה קורה בציטוט, ולאיזה רכיב בהגדרה זה מתאים."]}];
+const GLOSS_PTS = {"הממשלה – הרשות המבצעת": [["מה?", "הרשות המבצעת.", false], ["מי?", "מורכבת מ**ראש הממשלה והשרים** – כל שר עומד בראש משרד.", false], ["", "קובעת מדיניות ומבצעת אותה בכל התחומים.", false], ["", "יוזמת חוקים, מתקינה תקנות, יש לה סמכות שיורית (כל מה שהחוק לא נתן לרשות אחרת).", false], ["מאיפה?", "מכהנת בזכות אמון הכנסת.", false], ["", "יש לה כוח רב: הצבא, המשטרה, משרדי הממשלה ותקציב המדינה – ״**חרב וארנק**״.", false]], "קביעת מדיניות וביצועה": [["מה?", "הממשלה מחליטה מה לעשות בכל תחום – ומבצעת.", false], ["", "בענייני **פנים וחוץ** – בכל התחומים שבאחריות המשרדים: חינוך, בריאות, רווחה, ביטחון, כלכלה ועוד.", false], ["", "משרדי הממשלה והפקידות המקצועית **מבצעים** את ההחלטות בפועל.", false], ["", "הממשלה גם **יוזמת הצעות חוק**.", false]], "ועדות שרים והקבינט": [["מי?", "קבוצות שרים שדנות בנושא מסוים כדי לייעל.", false], ["", "ועדת הביטחון = הקבינט (ועדת השרים לענייני ביטחון ומדיניות חוץ).", false], ["", "החלטה של ועדת שרים = **החלטה של הממשלה כולה**, אם לא הוגש עליה ערר.", false]], "תקנות – חקיקת משנה": [["מי?", "חקיקה של הממשלה או רשות מקומית: תקנות, צווים, חוקי עזר.", false], ["מדוע?", "המטרה: לפרט איך לבצע את החוק.", false], ["", "החוק של הכנסת קובע **עקרונות**, והתקנות **מפרטות** איך מיישמים אותם.", false], ["", "אסור שתסתור חוק של הכנסת.", false], ["", "בפיקוח ועדות הכנסת.", false]], "סמכות שיורית": [["מה?", "הממשלה יכולה לעשות כל דבר שהחוק לא נתן לרשות אחרת.", false], ["", "זה **חריג** לכלל של חוקיות המינהל – שלפיו רשות פועלת רק לפי הסמכה בחוק.", false], ["", "אבל אסור לפגוע כך בזכויות אדם – לזה צריך חוק.", false]], "מצב חירום": [["מה?", "מצב שבו יש **סכנה ממשית** לביטחון המדינה ולתושבים – מאיום **חיצוני או פנימי**.", false], ["", "אז **קיום המדינה והזכות לחיים** מקבלים עדיפות עליונה.", false], ["מי?", "הכנסת מכריזה עליו – ורק אז אפשר תקנות לשעת חירום.", false], ["מתי?", "בישראל – מאז קום המדינה, ומחודש כל שנה.", false]], "תקנות לשעת חירום": [["מי?", "הממשלה מתקינה אותן כדי להגן על המדינה, על הציבור ועל שירותים חיוניים.", false], ["מה?", "המיוחד: הן יכולות לגבור על חוק (חוץ מחוקי יסוד מוגנים).", false], ["מתי?", "רק כשהכנסת הכריזה על מצב חירום.", false], ["מתי?", "תקפות **3 חודשים** בלבד – אלא אם הכנסת האריכה אותן בחוק.", false]], "אחריות ממשלתית משותפת": [["מי?", "כל שר אחראי לכל החלטות הממשלה – גם אם התנגד.", false], ["", "לכן לא מבקר אותן בפומבי ולא מצביע נגדן בכנסת.", false], ["", "שר שלא יכול לשאת באחריות להחלטה – **צריך להתפטר**.", false], ["", "האחריות היא **כלפי הציבור והכנסת**, והיא **ציבורית – לא משפטית**. זו אחריות **פסיבית**: השר לא פועל נגד הממשלה.", false]], "אחריות מיניסטריאלית": [["מי?", "כל שר אחראי לתחום של המשרד שלו ולעובדיו – גם למה שלא ידע.", false], ["", "אחראי = חייב לתת **דין וחשבון** – לכנסת, לממשלה ולאזרחים.", false], ["", "צריך לדווח לכנסת ולענות על שאילתות.", false], ["", "צריך לתקן בעיות.", false], ["", "אחריות ציבורית – לא משפטית.", false], ["", "האחריות היא **כלפי הציבור והכנסת**, והיא **אקטיבית**: השר עונה על שאילתות ומתקן ליקויים.", false]]};
+/* Content of the "הממשלה – הרשות המבצעת" self-study unit (split from "רשויות השלטון", 2026-11-18).
+   Concepts: curriculum + exam focus תשפ"ז topic 27. Definitions: textbook "להיות אזרחים בישראל" ch. 29 (pp. 362–376)
+   and the rubric of basic concepts 2019 (pp. 18–19). */
+
+const UNIT = {
+  title: "הממשלה – הרשות המבצעת",
+  sub: "תפקידי הממשלה ואחריות השרים · יחידת לימוד עצמי באזרחות",
+  intro: [
+    "הממשלה היא הרשות המבצעת של מדינת ישראל. ביחידה הזו תכירו את תפקידיה – קביעת מדיניות וביצועה, חקיקת משנה, סמכות שיורית ותקנות לשעת חירום – ואת שני סוגי האחריות של השרים.",
+    "בכל שיעור יש סרטון קצר, מצגת ושאלות לבדיקה עצמית. בסוף תמצאו סיכום, לומדה ובוחן מסכם.",
+    "החומר מבוסס על ספר הלימוד ״להיות אזרחים בישראל״ (פרק כ״ט) ועל מחוון מושגי היסוד."
+  ],
+  goals: [
+    "להציג את תפקידי הממשלה: קביעת מדיניות וביצועה, חקיקת משנה, סמכות שיורית ותקנות לשעת חירום.",
+    "להבחין בין חקיקת משנה רגילה לתקנות לשעת חירום.",
+    "להבחין בין אחריות ממשלתית משותפת לאחריות מיניסטריאלית ולזהות אותן באירוע."
+  ]
+};
+
+const LESSONS = [
+ { id: "l1", num: 1, title: "הממשלה וקביעת מדיניות", video: "v1", time: "20 דקות",
+   goals: ["להכיר את הממשלה כרשות המבצעת", "להציג את תפקיד קביעת המדיניות וביצועה", "להכיר את ועדות השרים ואת הקבינט"],
+   deck: [
+    { k: "title", t: "הממשלה", s: "הרשות המבצעת של מדינת ישראל", icon: "flag" },
+    { k: "pts", t: "הממשלה", icon: "flag", items: ["ראש הממשלה והשרים – כל שר בראש משרד", "מכהנת מכוח אמון הכנסת", "״חרב וארנק״ – הכוח המעשי והשליטה בתקציב"] },
+    { k: "def", t: "קביעת מדיניות וביצועה", icon: "check", items: ["קבלת החלטות וקביעת קווי פעולה בתחומים שבאחריות משרדי הממשלה", "ביצוע ההחלטות בידי משרדי הממשלה והפקידות המקצועית", "הממשלה גם יוזמת הצעות חוק ממשלתיות"] },
+    { k: "pts", t: "ועדות שרים והקבינט", icon: "people", items: ["ועדות שרים קבועות או זמניות – לייעול עבודת הממשלה", "הקבינט – ועדת השרים לענייני ביטחון ומדיניות חוץ", "החלטת ועדה היא החלטת הממשלה, אם לא הוגש עליה ערר"] }
+   ],
+   check: [
+    { q: "״הממשלה החליטה להקים שלושה בתי חולים חדשים בנגב, ומשרד הבריאות החל בבנייתם.״ איזה תפקיד של הממשלה בא לידי ביטוי?", o: ["קביעת מדיניות וביצועה", "חקיקת משנה", "תקנות לשעת חירום של הממשלה", "כל התשובות נכונות"], a: 0, ex: "החלטה וביצוע בפועל בידי המשרד." },
+    { q: "מהו הקבינט?", o: ["ועדת השרים לענייני ביטחון ומדיניות חוץ", "ועדה של הכנסת שמפקחת על הצבא ועל משרד הביטחון", "ישיבה של כל חברי הכנסת", "בית המשפט הצבאי העליון"], a: 0, ex: "החלטת ועדת שרים היא החלטת הממשלה." },
+    { q: "על מה מבוסס כוחה של הממשלה (״חרב וארנק״)?", o: ["על השליטה בכוח המעשי ובתקציב", "על פסקי הדין של בית המשפט העליון", "על הזכות לבחור את נשיא המדינה", "על חקיקת חוקי יסוד בכנסת"], a: 0, ex: "הצבא, המשטרה, המשרדים ותקציב המדינה." }
+   ] },
+
+ { id: "l2", num: 2, title: "חקיקת משנה וסמכות שיורית", video: "v2", time: "20 דקות",
+   goals: ["להציג חקיקת משנה (תקנות)", "להבחין בין חקיקה ראשית לחקיקת משנה", "להציג את הסמכות השיורית ואת גבולותיה"],
+   deck: [
+    { k: "title", t: "חקיקת משנה וסמכות שיורית", s: "שני כלים של הרשות המבצעת", icon: "book" },
+    { k: "def", t: "תקנות – חקיקת משנה", icon: "book", items: ["חקיקה של הרשות המבצעת, השרים או רשות מקומית: צווים, תקנות, חוקי עזר", "נועדה לאפשר את ביצוע החוק – לפרט את העקרונות שנקבעו בו", "אסור לה לסתור חקיקה ראשית; ועדות הכנסת מפקחות עליה"] },
+    { k: "two", t: "חקיקה ראשית או חקיקת משנה?", a: { h: "חקיקה ראשית", items: ["הכנסת מחוקקת", "חוקים – קובעים עקרונות", "גוברת על חקיקת משנה"] }, b: { h: "חקיקת משנה", items: ["הממשלה, השרים או רשות מקומית", "תקנות, צווים – מפרטים את החוק", "כפופה לחוק ואסור לה לסתור אותו"] } },
+    { k: "def", t: "סמכות שיורית", icon: "lock", items: ["הממשלה מוסמכת לעשות בשם המדינה כל פעולה שאינה מוטלת בחוק על רשות אחרת", "חריג לכלל שרשות פועלת רק בתחומים שהוסמכה להם", "אסור לפגוע בזכויות אדם מכוחה – לשם כך צריך הסמכה מפורשת בחוק"] }
+   ],
+   check: [
+    { q: "״שר התחבורה חתם על תקנות שקובעות את גובה הקנס על נסיעה בנתיב התחבורה הציבורית.״ מה בא לידי ביטוי?", o: ["חקיקה ראשית של הכנסת", "חקיקת משנה", "סמכות שיורית", "תקנות לשעת חירום"], a: 1, ex: "תקנות של שר, שמפרטות איך מבצעים חוק." },
+    { q: "מה נכון לגבי חקיקת משנה?", o: ["היא גוברת על חוקי הכנסת", "אסור לה לסתור חוק של הכנסת", "רק בית המשפט רשאי להתקין אותה", "היא אינה נתונה לשום פיקוח"], a: 1, ex: "היא נועדה לבצע את החוק, ונתונה לפיקוח ועדות הכנסת." },
+    { q: "מה אסור לממשלה לעשות מכוח הסמכות השיורית?", o: ["לפגוע בזכויות אדם", "לחתום על הסכם עם מדינה אחרת בשם המדינה", "להקים מיזם לאומי שאין עליו חוק", "לקבל החלטות בנושאים שאין עליהם חוק"], a: 0, ex: "פגיעה בזכויות אדם דורשת הסמכה מפורשת בחוק." }
+   ] },
+
+ { id: "l3", num: 3, title: "תקנות לשעת חירום", video: "v3", time: "20 דקות",
+   goals: ["להציג מצב חירום", "להציג את תקנות לשעת חירום ואת ייחודן", "להבחין בין חקיקת משנה רגילה לתקנות לשעת חירום"],
+   deck: [
+    { k: "title", t: "תקנות לשעת חירום", s: "סמכות מיוחדת של הממשלה בזמן סכנה", icon: "alert" },
+    { k: "def", t: "מצב חירום", icon: "alert", items: ["מצב שבו נשקפת סכנה למדינה מאיום חיצוני או פנימי", "הכנסת מכריזה עליו", "בישראל מוכרז ברציפות מאז 1948, וההכרזה מחודשת פעם בשנה"] },
+    { k: "def", t: "תקנות לשעת חירום", icon: "book", items: ["הממשלה מתקינה אותן – רק כשהכנסת הכריזה על מצב חירום", "להגנת המדינה, ביטחון הציבור, אספקה ושירותים חיוניים", "יכולות לגבור על חוק – אך לא על חוקי יסוד חסינים", "תוקפן שלושה חודשים, אלא אם הוארכו בחוק"] },
+    { k: "two", t: "חקיקת משנה רגילה – או תקנות לשעת חירום?", a: { h: "חקיקת משנה רגילה", items: ["מפרטת חוק קיים", "אסור לה לסתור חוק", "בכל זמן"] }, b: { h: "תקנות לשעת חירום", items: ["מטפלות בסכנה מיידית", "יכולות לגבור על חוק", "רק במצב חירום, לשלושה חודשים"] } },
+    { k: "pts", t: "דוגמה: מגפת הקורונה (2020)", icon: "virus", items: ["הממשלה הטילה בתקנות לשעת חירום הגבלות תנועה והתקהלות", "ואפשרה מעקב אחר טלפונים של חולים", "הביקורת: פגיעה בזכויות בלי דיון מספיק בכנסת"] }
+   ],
+   check: [
+    { q: "מתי מותר לממשלה להתקין תקנות לשעת חירום?", o: ["רק כשהכנסת הכריזה על מצב חירום", "בכל פעם שהממשלה רוצה לשנות חוק", "רק באישור מראש של בית המשפט העליון", "רק בתקופת בחירות, כשהכנסת אינה מתכנסת"], a: 0, ex: "בישראל מוכרז מצב חירום מאז 1948." },
+    { q: "מה מייחד את תקנות לשעת חירום?", o: ["הן גוברות גם על כל חוקי היסוד", "אף שהן חקיקת משנה, הן יכולות לגבור על חוק", "הכנסת מחוקקת אותן בשלוש קריאות, כמו כל חוק רגיל", "הן בתוקף לעשר שנים"], a: 1, ex: "אבל לא על חוקי יסוד חסינים, ותוקפן שלושה חודשים." },
+    { q: "״בזמן מגפה הטילה הממשלה סגר על ערים, בתקנה שתוקפה שלושה חודשים.״ מה בא לידי ביטוי?", o: ["סמכות שיורית", "חקיקת משנה רגילה", "תקנות לשעת חירום", "קביעת מדיניות וביצועה"], a: 2, ex: "סכנה מיידית, מצב חירום ותוקף מוגבל." }
+   ] },
+
+ { id: "l4", num: 4, title: "אחריות השרים ואיך עונים בבגרות", video: "v4", time: "25 דקות",
+   goals: ["להציג אחריות ממשלתית משותפת", "להציג אחריות מיניסטריאלית", "להבחין ביניהן באירוע ולענות על שאלת אירוע"],
+   deck: [
+    { k: "title", t: "אחריות השרים", s: "משותפת ומיניסטריאלית", icon: "people" },
+    { k: "def", t: "אחריות ממשלתית משותפת", icon: "people", items: ["כל שר נושא באחריות לכל החלטות הממשלה – גם אם התנגד ונותר במיעוט", "אסור לו לבקר את ההחלטה בפומבי או להצביע נגדה בכנסת", "שר שאינו יכול לשאת באחריות – מתפטר"] },
+    { k: "def", t: "אחריות מיניסטריאלית", icon: "shield", items: ["כל שר אחראי – כלפי הכנסת, הממשלה והאזרחים – לנעשה בתחום משרדו", "ולפעולות העובדים בו, גם אם נעשו בלי ידיעתו", "חובה לדווח לכנסת, להשיב לשאילתות ולתקן"] },
+    { k: "two", t: "איך מבחינים?", a: { h: "משותפת", items: ["על מה? כל החלטות הממשלה", "רמז: ״התנגדתי, אבל זו החלטת הממשלה״"] }, b: { h: "מיניסטריאלית", items: ["על מה? הנעשה במשרד של השר", "רמז: ״לא ידעתי – אבל אני האחראי״"] } },
+    { k: "flow", t: "שלושה חלקים בשאלת אירוע", icon: "check", items: ["ציינו והציגו – שם המושג והגדרתו, בלי מילות המושג", "צטטו – משפט אחד, מהמקום שהשאלה מפנה אליו", "הסבירו – מה קורה בציטוט, ולאיזה רכיב בהגדרה זה מתאים"] }
+   ],
+   check: [
+    { q: "שר התנגד להחלטה בישיבת הממשלה, אך הצביע בעדה בכנסת. איזה עיקרון בא לידי ביטוי?", o: ["אחריות מיניסטריאלית", "סמכות שיורית של הממשלה", "אחריות ממשלתית משותפת", "כל התשובות נכונות"], a: 2, ex: "כל שר אחראי לכל החלטות הממשלה, גם אם התנגד." },
+    { q: "מה פירוש ״אחריות״ באחריות מיניסטריאלית?", o: ["השר חייב לתת דין וחשבון – לכנסת, לממשלה ולאזרחים", "השר יעמוד לדין פלילי על כל טעות של כל עובד במשרדו", "השר רשאי לפטר כל עובד בלי בירור", "השר אחראי רק למה שעשה בעצמו"], a: 0, ex: "גם על מה שנעשה בלי ידיעתו – לדווח, להשיב ולתקן." },
+    { q: "״שר הבריאות השיב בכנסת על שאילתה בעניין התורים, והודיע על תוכנית לתיקון.״ איזו אחריות באה לידי ביטוי?", o: ["אחריות מיניסטריאלית", "אחריות ממשלתית משותפת", "אחריות פלילית", "סמכות שיורית"], a: 0, ex: "חובה לדווח לכנסת, להשיב ולתקן." }
+   ] }
+];
+
+const GLOSSARY = [
+ { group: "הממשלה ותפקידיה", term: "הממשלה – הרשות המבצעת", src: "ספר הלימוד, עמ׳ 362–364",
+   def: "הממשלה היא הרשות המבצעת של מדינת ישראל, ובה ראש הממשלה והשרים, שכל אחד מהם עומד בראש משרד ממשלתי. במשטר הפרלמנטרי היא צומחת מתוך הכנסת ומכהנת מכוח אמונה. בידיה הכוח המעשי – הצבא, המשטרה ומשרדי הממשלה – והשליטה בתקציב, ולכן מקובל לומר שיש בידיה ״חרב וארנק״.",
+   m: { "מה": "הרשות שמנהלת את המדינה בפועל.", "מדוע": "כדי לבצע את החוקים ולנהל את ענייני המדינה.", "מתי": "מרגע שהכנסת הביעה בה אמון.", "מאיפה": "חוק יסוד: הממשלה.", "מי": "ראש הממשלה והשרים." } },
+ { term: "קביעת מדיניות וביצועה", src: "ספר הלימוד, עמ׳ 364–366; מחוון 2019, עמ׳ 18",
+   def: "התפקיד המרכזי של הממשלה הוא לקבוע מדיניות ולבצע אותה. הממשלה מקבלת החלטות וקובעת קווי פעולה בתחומים שבאחריות משרדי הממשלה, כמו חינוך, בריאות, ביטחון וכלכלה. משרדי הממשלה והפקידות המקצועית מיישמים את ההחלטות בפועל, והממשלה גם יוזמת הצעות חוק ממשלתיות.",
+   m: { "מה": "קבלת החלטות ויישומן.", "מדוע": "הממשלה היא הרשות המבצעת.", "מתי": "בשוטף, בכל תחומי החיים.", "מאיפה": "חוק יסוד: הממשלה.", "מי": "ראש הממשלה, השרים ומשרדי הממשלה." } },
+ { term: "ועדות שרים והקבינט", src: "ספר הלימוד, עמ׳ 374–375",
+   def: "ועדות שרים הן ועדות קבועות או זמניות של חלק מהשרים, שדנות בנושאים מסוימים כדי לייעל את עבודת הממשלה. החשובה שבהן היא הקבינט – ועדת השרים לענייני ביטחון, שעוסקת בביטחון ובמדיניות החוץ. החלטה של ועדת שרים היא החלטה של הממשלה כולה, אם לא הוגש עליה ערר.",
+   m: { "מה": "ועדות של שרים לנושאים מסוימים.", "מדוע": "כדי לייעל את עבודת הממשלה.", "מתי": "בדיונים בנושאים מוגדרים – ובענייני ביטחון.", "מאיפה": "חוק יסוד: הממשלה ותקנון הממשלה.", "מי": "חלק מהשרים; בקבינט – שרי הביטחון והחוץ ועוד." } },
+ { group: "חקיקה של הרשות המבצעת", term: "תקנות – חקיקת משנה", src: "ספר הלימוד, עמ׳ 368–369; מחוון 2019, עמ׳ 18",
+   def: "חקיקת משנה היא חקיקה של הרשות המבצעת, של השרים או של רשות מקומית: צווים, תקנות וחוקי עזר עירוניים. מטרתה לאפשר לבצע את החוק ולהשיג את מטרותיו: היא מפרטת את העקרונות שהכנסת קבעה בחקיקה הראשית. היא אינה יכולה לסתור חקיקה ראשית, וועדות הכנסת מפקחות עליה.",
+   m: { "מה": "תקנות וצווים שמפרטים חוק.", "מדוע": "כדי לבצע את החוק בפועל.", "מתי": "אחרי שהכנסת חוקקה חוק שמסמיך את השר.", "מאיפה": "הסמכה בחוק של הכנסת.", "מי": "שרים, הממשלה ורשויות מקומיות." } },
+ { term: "סמכות שיורית", src: "ספר הלימוד, עמ׳ 367; מחוון 2019, עמ׳ 18",
+   def: "סמכות שיורית היא סמכות הממשלה לעשות בשם המדינה כל פעולה שאינה מוטלת בחוק על רשות אחרת. זהו חריג לכלל שלפיו רשות שלטונית פועלת רק בתחומים שהוסמכה להם. עם זאת, אסור לפגוע בזכויות אדם מכוח סמכות שיורית – לשם כך נחוצה הסמכה מפורשת בחוק.",
+   m: { "מה": "סמכות לפעול גם בלי חוק מפורש.", "מדוע": "כדי שהמדינה תוכל לפעול בנושאים שהחוק לא הסדיר.", "מתי": "כשאין רשות אחרת שהחוק הטיל עליה את הנושא.", "מאיפה": "חוק יסוד: הממשלה.", "מי": "הממשלה – אבל לא כדי לפגוע בזכויות." } },
+ { term: "מצב חירום", src: "ספר הלימוד, עמ׳ 266–267, 369",
+   def: "מצב חירום הוא מצב שבו נשקפת סכנה למדינה ולתושביה בגלל איום חיצוני או פנימי. הכנסת מכריזה על מצב חירום, ורק כשהוא מוכרז מותר לממשלה להתקין תקנות לשעת חירום. בישראל מוכרז מצב חירום ברציפות מאז קום המדינה, וההכרזה מחודשת פעם בשנה.",
+   m: { "מה": "הכרזה רשמית על סכנה לביטחון המדינה.", "מדוע": "כדי לאפשר צעדים מיידיים להגנה על המדינה ועל הציבור.", "מתי": "מאז 1948 ברציפות; מתחדש פעם בשנה.", "מאיפה": "מהחוק בישראל.", "מי": "הכנסת מכריזה." } },
+ { term: "תקנות לשעת חירום", src: "ספר הלימוד, עמ׳ 369–370; מחוון 2019, עמ׳ 14",
+   def: "תקנות לשעת חירום הן תקנות שהממשלה רשאית להתקין רק כשהכנסת הכריזה על מצב חירום. מטרתן להגן על המדינה ועל ביטחון הציבור, ולהבטיח אספקה ושירותים חיוניים. ייחודן הוא שאף שהן חקיקת משנה, הן יכולות לגבור על חוק של הכנסת – אך לא על חוקי יסוד חסינים, כמו חוק יסוד: כבוד האדם וחירותו – ותוקפן שלושה חודשים בלבד, אלא אם הוארכו בחוק.",
+   m: { "מה": "תקנות של הממשלה שיכולות לגבור על חוק.", "מדוע": "כדי לפעול מהר בשעת סכנה, בלי לחכות לחקיקה בכנסת.", "מתי": "רק כשמוכרז מצב חירום; לשלושה חודשים.", "מאיפה": "חוק יסוד: הממשלה.", "מי": "הממשלה מתקינה; הכנסת יכולה לבטל." } },
+ { group: "אחריות השרים", term: "אחריות ממשלתית משותפת", src: "ספר הלימוד, עמ׳ 370; מחוון 2019, עמ׳ 19",
+   def: "אחריות ממשלתית משותפת פירושה שכל שר בממשלה נושא באחריות לכל החלטות הממשלה, גם אם התנגד להחלטה מסוימת ונותר בדעת מיעוט. מתוקף האחריות הזו, אסור לשר למתוח ביקורת פומבית על החלטת הממשלה או להצביע נגדה בכנסת. שר שאינו יכול לשאת באחריות להחלטה – צריך להתפטר.",
+   m: { "מה": "כל השרים אחראים יחד לכל ההחלטות.", "מדוע": "כדי שהממשלה תפעל כגוף אחד.", "מתי": "אחרי שהממשלה קיבלה החלטה.", "מאיפה": "חוק יסוד: הממשלה.", "מי": "כל שר בממשלה." } },
+ { term: "אחריות מיניסטריאלית", src: "ספר הלימוד, עמ׳ 371; מחוון 2019, עמ׳ 19",
+   def: "אחריות מיניסטריאלית היא אחריות של כל שר – כלפי הכנסת, הממשלה והאזרחים – לנושאים שבתחום משרדו ולפעולות העובדים בו, גם אם נעשו בלי ידיעתו. ״אחראי״ פירושו מחויב לתת דין וחשבון: חובתו לדווח לכנסת על פעולות משרדו, להשיב על שאילתות ועל הצעות לסדר היום, ולתקן את הבעיות. זו אחריות ציבורית ולא משפטית, בשונה מאחריות אישית למעשים של השר עצמו.",
+   m: { "מה": "אחריות השר לכל מה שקורה במשרדו.", "מדוע": "כדי שיהיה מי שעונה לציבור ולכנסת על המשרד.", "מתי": "בכל כהונתו – גם על פעולות שלא ידע עליהן.", "מאיפה": "חוק יסוד: הממשלה והמסורת הפרלמנטרית.", "מי": "כל שר, כלפי הכנסת, הממשלה והאזרחים." } }
+];
+
+const SUMMARY = {
+  title: "סיכום: הממשלה – הרשות המבצעת",
+  compare: [
+   { title: "תפקידי הממשלה", head: ["תפקיד", "במשפט אחד", "רמז באירוע"],
+     rows: [["קביעת מדיניות וביצועה", "מחליטה וקובעת קווי פעולה – והמשרדים מבצעים", "״הממשלה החליטה… והמשרד החל ליישם״"],
+            ["חקיקת משנה (תקנות)", "מפרטת חוק של הכנסת כדי לבצע אותו", "״השר חתם על תקנות…״"],
+            ["סמכות שיורית", "פעולה בשם המדינה בנושא שהחוק לא הטיל על רשות אחרת", "״אין חוק בנושא, אך הממשלה החליטה…״"],
+            ["תקנות לשעת חירום", "תקנות לסכנה מיידית, במצב חירום, שיכולות לגבור על חוק", "מלחמה, מגפה; ״לשלושה חודשים״"]] },
+   { title: "שני סוגי אחריות של שרים", head: ["", "אחריות ממשלתית משותפת", "אחריות מיניסטריאלית"],
+     rows: [["על מה?", "כל החלטות הממשלה", "הנעשה במשרד של השר"],
+            ["גם אם…", "השר התנגד להחלטה", "השר לא ידע על המעשה"],
+            ["מה נדרש?", "לא לבקר בפומבי ולא להצביע נגד – או להתפטר", "לדווח לכנסת, להשיב לשאילתות ולתקן"]] },
+   { title: "חקיקת משנה רגילה מול תקנות לשעת חירום", head: ["", "חקיקת משנה רגילה", "תקנות לשעת חירום"],
+     rows: [["מתי?", "בכל זמן", "רק כשמוכרז מצב חירום"],
+            ["יחס לחוק", "אסור לה לסתור חוק", "יכולות לגבור על חוק (לא על חוקי יסוד חסינים)"],
+            ["תוקף", "קבוע", "שלושה חודשים"]] }
+  ]
+};
+
+const ACTIVITIES = [
+ { type: "choice", title: "איזה תפקיד של הממשלה?", intro: "לכל מקרה – בחרו את התפקיד של הממשלה שבא לידי ביטוי.",
+   opts: [["m", "קביעת מדיניות וביצועה"], ["t", "חקיקת משנה"], ["s", "סמכות שיורית"], ["h", "תקנות לשעת חירום"]],
+   items: [
+    { t: "הממשלה החליטה להוסיף שעת לימוד בכל בתי הספר, ומשרד החינוך החל ליישם את ההחלטה.", a: "m", ex: "החלטה וביצוע." },
+    { t: "שרת הכלכלה חתמה על תקנות שמפרטות את חובות הסימון על מוצרי מזון, לפי חוק שחוקקה הכנסת.", a: "t", ex: "תקנות שמפרטות חוק." },
+    { t: "בזמן מלחמה, אחרי שהכנסת הכריזה על מצב חירום, הממשלה התקינה תקנה שמגבילה התקהלות לשלושה חודשים.", a: "h", ex: "מצב חירום, תוקף מוגבל." },
+    { t: "הממשלה החליטה להקים מיזם לאומי לקידום מדע לילדים, אף שאין חוק שעוסק בכך.", a: "s", ex: "פעולה בנושא שהחוק לא הטיל על רשות אחרת." },
+    { t: "עירייה פרסמה חוק עזר שאוסר לעשן בגנים הציבוריים.", a: "t", ex: "חוק עזר עירוני – חקיקת משנה של רשות מקומית." }
+   ] },
+ { type: "choice", title: "משותפת או מיניסטריאלית?", intro: "לכל מקרה – איזו אחריות של השר באה לידי ביטוי?",
+   opts: [["s", "אחריות ממשלתית משותפת"], ["m", "אחריות מיניסטריאלית"]],
+   items: [
+    { t: "שרה הצביעה בממשלה נגד העלאת המסים, אך בכנסת הצביעה בעד, כי ״זו החלטת הממשלה״.", a: "s", ex: "אחריות לכל החלטות הממשלה, גם אם התנגדה." },
+    { t: "שר התחבורה הודיע שהוא לוקח אחריות על תקלה חמורה ברכבת, אף שלא ידע עליה מראש.", a: "m", ex: "אחריות לנעשה במשרדו, גם בלי ידיעתו." },
+    { t: "שר הבריאות השיב בכנסת על שאילתה בעניין התורים בבתי החולים, והודיע על תוכנית לתיקון.", a: "m", ex: "חובה לדווח לכנסת, להשיב ולתקן." },
+    { t: "שר שהתנגד להחלטת הממשלה ורצה לבקר אותה בפומבי, הודיע על התפטרותו.", a: "s", ex: "מי שאינו יכול לשאת באחריות המשותפת – מתפטר." }
+   ] },
+ { type: "choice", title: "חקיקה ראשית, משנה או חירום?", intro: "לכל דבר חקיקה – מאיזה סוג הוא?",
+   opts: [["r", "חקיקה ראשית"], ["t", "חקיקת משנה רגילה"], ["h", "תקנות לשעת חירום"]],
+   items: [
+    { t: "הכנסת אישרה בקריאה שלישית חוק שאוסר אפליה בקבלה לעבודה.", a: "r", ex: "חוק של הכנסת." },
+    { t: "שר העבודה קבע בתקנות את הדרך להגיש תלונה לפי החוק.", a: "t", ex: "פירוט החוק בידי השר." },
+    { t: "בזמן מגפה הטילה הממשלה סגר, אף שהחוק הרגיל אינו מאפשר זאת.", a: "h", ex: "תקנות לשעת חירום יכולות לגבור על חוק." }
+   ] },
+ { type: "blanks", title: "השלימו את ההגדרות",
+   text: "חקיקת משנה נועדה לאפשר את [1] החוק, ואסור לה [2] חקיקה ראשית. סמכות שיורית מאפשרת לממשלה לפעול בנושא שהחוק לא הטיל על רשות [3], אך אסור לפגוע מכוחה ב[4]. תקנות לשעת חירום מותקנות רק כשמוכרז [5], ותוקפן [6] חודשים.",
+   opts: ["ביצוע", "לסתור", "אחרת", "זכויות אדם", "מצב חירום", "שלושה"],
+   distract: ["ביטול", "לפרט", "שנים עשר", "הכנסת"] },
+ { type: "event", title: "שאלת אירוע – כמו בבוחן המסכם", intro: "",
+   passage: "בעקבות תקלה במערכת המחשוב של רשות המסים, שבגללה לא שולמו החזרי מס לאלפי אזרחים, נקרא שר האוצר לישיבת ועדת הכספים. חברת כנסת מהאופוזיציה דרשה הסברים. השר השיב: ״לא ידעתי על התקלה מראש, אבל אני האחראי לכל מה שקורה במשרד שלי, ואדאג לתקן אותה עד סוף החודש.״",
+   concept: { q: "איזה עיקרון בא לידי ביטוי בדברי שר האוצר?", o: ["אחריות ממשלתית משותפת", "אחריות מיניסטריאלית", "סמכות שיורית", "חקיקת משנה"], a: 1,
+     ex: "השר לוקח אחריות לנעשה במשרדו, גם בלי שידע עליו, ומתחייב לתקן." },
+   parts: { q: "סמנו את כל המרכיבים הנכונים בהגדרת העיקרון:", o: ["אחריות של השר לנושאים שבתחום משרדו ולפעולות העובדים בו", "גם אם הדברים נעשו בלי ידיעתו", "חובה לדווח לכנסת, להשיב לשאילתות ולתקן", "אחריות לכל החלטות הממשלה, גם אם התנגד להן", "אחריות משפטית – השר יעמוד לדין"], a: [0, 1, 2] },
+   quote: { q: "איזה משפט מן הקטע מבטא את העיקרון, כפי שהוא בא לידי ביטוי בדברי שר האוצר?", o: ["בעקבות תקלה במערכת המחשוב של רשות המסים, שבגללה לא שולמו החזרי מס לאלפי אזרחים, נקרא שר האוצר לישיבת ועדת הכספים.", "חברת כנסת מהאופוזיציה דרשה הסברים.", "״לא ידעתי על התקלה מראש, אבל אני האחראי לכל מה שקורה במשרד שלי, ואדאג לתקן אותה עד סוף החודש.״"], a: 2,
+     ex: "בדברי השר: אחריות לנעשה במשרד, גם בלי ידיעה, והתחייבות לתקן." } }
+];
+
+const FINAL_QUIZ_NOTE = "הבוחן המסכם נמצא באתר. הוא כולל 16 שאלות אמריקאיות ושלוש שאלות אירוע סגורות, וכל אירוע בנוי כמו בבגרות: בחירת המושג, סימון מרכיבי ההגדרה, בחירת הציטוט ובחירת ההסבר שמקשר בין הציטוט לרכיב בהגדרה. הציון נשמר רק במכשיר שלכם.";
+
+/* >>> upgrade (generated from upgrade.py) */
+SUMMARY.exam = {"passage": "משרד התחבורה פרסם תקנות חדשות, שלפיהן רוכבי קורקינט חשמלי יחבשו קסדה זוהרת בשעות הלילה. בהודעת המשרד נאמר: ״החוק מחייב אמצעי בטיחות ברכיבה, והתקנות שלנו מפרטות אילו אמצעים נדרשים.״ ארגוני הורים בירכו על ההחלטה.", "question": "ציינו והציגו את תפקיד הממשלה שבא לידי ביטוי בקטע. צטטו מן הקטע משפט שממנו לומדים כי התפקיד בא לידי ביטוי, והסבירו כיצד.", "answer": [["ציינו", "חקיקת משנה (תקנות)."], ["הציגו", "חקיקה שנעשית בידי הרשות המבצעת – השרים, הממשלה או רשות מקומית – באמצעות צווים, תקנות וחוקי עזר. מטרתה לאפשר לבצע את החוק ולהשיג את מטרותיו: היא מפרטת את העקרונות שהכנסת קבעה בחקיקה הראשית. היא אינה יכולה לסתור חקיקה ראשית."], ["צטטו", "״החוק מחייב אמצעי בטיחות ברכיבה, והתקנות שלנו מפרטות אילו אמצעים נדרשים.״"], ["הסבירו", "התקנות שהמשרד פרסם מפרטות איך לקיים חוק שכבר קיים. כך בא לידי ביטוי הרכיב: חקיקת משנה נועדה לאפשר את ביצוע החוק."]], "bad": ["הסבר: ״המשרד פרסם תקנות שמפרטות אילו אמצעי בטיחות נדרשים ברכיבה.״", "זו חזרה על הציטוט. צריך להראות שאלו תקנות של הרשות המבצעת שמבצעות חוק קיים – ולקשר לרכיב בהגדרה."]};
+ACTIVITIES.filter(a => a.type === "event").forEach(a => { a.link = {"q": "איזה הסבר מקשר נכון בין המשפט שבחרתם לבין הגדרת המושג?", "o": ["השר אמר שלא ידע על התקלה, אבל הוא האחראי לכל מה שקורה במשרד ושידאג לתקן אותה.", "השר לוקח אחריות לתקלה במשרדו, אף שלא ידע עליה. זה הרכיב: השר אחראי לפעולות משרדו ועובדיו, גם אם נעשו בלי ידיעתו.", "אחריות מיניסטריאלית היא אחריותו של כל שר כלפי הכנסת, הממשלה והציבור לנושאים שבתחום משרדו ולפעולות העובדים בו, גם אם נעשו בלי ידיעתו, ומכאן חובתו לדווח, להשיב לשאילתות ולתקן – וזה מה שקורה בקטע.", "השר מצביע בעד החלטה שהתנגד לה – אחריות ממשלתית משותפת."], "a": 1, "ex": "ההסבר מראה מה קורה בציטוט (אחריות על תקלה שלא ידע עליה) ומקשר לרכיב אחד בהגדרה."}; a.intro = "בוחרים מושג, מסמנים את מרכיביו, בוחרים ציטוט – ובוחרים את ההסבר שמקשר בין הציטוט להגדרה."; });
+/* <<< upgrade */
+
+
+/* ---------- SCORM 1.2 (works without an LMS too) ---------- */
+const SCORM = {
+  api: null,
+  find(w){ let n = 0; while (w && n++ < 12){ try { if (w.API) return w.API; } catch(e){} if (w.parent === w) break; w = w.parent; } return null; },
+  init(){
+    this.api = this.find(window) || (window.opener ? this.find(window.opener) : null);
+    if (!this.api) return;
+    try { this.api.LMSInitialize(""); if (this.get("cmi.core.lesson_status") === "not attempted") this.set("cmi.core.lesson_status", "incomplete"); } catch(e){ this.api = null; }
+  },
+  get(k){ try { return this.api ? this.api.LMSGetValue(k) : ""; } catch(e){ return ""; } },
+  set(k, v){ try { if (this.api) this.api.LMSSetValue(k, String(v)); } catch(e){} },
+  commit(){ try { if (this.api) this.api.LMSCommit(""); } catch(e){} },
+  finish(){ try { if (this.api){ this.api.LMSCommit(""); this.api.LMSFinish(""); this.api = null; } } catch(e){} }
+};
+SCORM.init();
+window.addEventListener("beforeunload", () => SCORM.finish());
+window.addEventListener("pagehide", () => SCORM.finish());
+
+/* ---------- state ---------- */
+const KEY = "government-unit-v1";
+let S = { done: {}, quiz: null, lomda: {} };
+(function load(){
+  let raw = SCORM.get("cmi.suspend_data");
+  // inside Moodle progress comes only from the LMS (per student); browser storage is for standalone use
+  if (!raw && !SCORM.api){ try { raw = localStorage.getItem(KEY) || ""; } catch(e){} }
+  try { if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+})();
+function save(){
+  const raw = JSON.stringify(S);
+  try { localStorage.setItem(KEY, raw); } catch(e){}
+  SCORM.set("cmi.suspend_data", raw.slice(0, 4000));
+  SCORM.commit();
+}
+const PARTS = [
+  { id: "home", label: "פתיחה" },
+  ...LESSONS.map(l => ({ id: l.id, label: `שיעור ${l.num}` })),
+  { id: "sum", label: "סיכום" },
+  { id: "lomda", label: "לומדה" },
+  { id: "quiz", label: "בוחן מסכם" }
+];
+const TRACKED = PARTS.filter(p => p.id !== "home" && p.id !== "quiz").map(p => p.id);
+function progress(){
+  const n = TRACKED.filter(id => S.done[id]).length;
+  const pct = Math.round(n / TRACKED.length * 100);
+  document.getElementById("progTxt").textContent = `התקדמות: ${pct}%`;
+  document.getElementById("progBar").style.width = pct + "%";
+  if (SCORM.api && n === TRACKED.length) SCORM.set("cmi.core.lesson_status", "completed");
+}
+function markDone(id){ S.done[id] = true; save(); renderNav(); progress(); }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Nov 29: a definition = numbered points; the five-Ms question sits beside its point. From the audited glossary when the
+// term is there (GLOSS_PTS); otherwise the unit's own definition, one sentence per point, with its five-Ms box.
+const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function defPoints(g) {
+  const P = (typeof GLOSS_PTS !== "undefined" && GLOSS_PTS[g.term]) || null;
+  if (P) {
+    let n = 0, h = "";
+    P.forEach(([q, t, sub], i) => {
+      if (sub) return;
+      const subs = []; for (let j = i + 1; j < P.length && P[j][2]; j++) subs.push(P[j][1]);
+      h += `<li><span class="q">${esc(q || "")}</span><div><span class="n">${++n}.</span>${bold(t)}${subs.length ? `<ul>${subs.map(s => `<li>${bold(s)}</li>`).join("")}</ul>` : ""}</div></li>`;
+    });
+    return `<ol class="pts">${h}</ol>`;
+  }
+  const ss = String(g.def).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [g.def];
+  return `<ol class="pts">${ss.map((s, i) => `<li><span class="q"></span><div><span class="n">${i + 1}.</span>${esc(s.trim())}</div></li>`).join("")}</ol>`
+    + (g.m ? `<div class="mm">${Object.entries(g.m).map(([k, v]) => `<div><b>${esc(k)}?</b>${esc(v)}</div>`).join("")}</div>` : "");
+}
+const $ = (sel, el = document) => el.querySelector(sel);
+let current = "home";
+function renderNav(){
+  document.getElementById("nav").innerHTML = PARTS.map(p =>
+    `<button type="button" data-go="${p.id}" ${p.id === current ? 'aria-current="page"' : ""}>${esc(p.label)}${S.done[p.id] ? '<span class="dn" aria-label="הושלם"></span>' : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g){ go(g.dataset.go); }
+});
+function go(id){
+  current = id; renderNav();
+  const m = document.getElementById("main");
+  if (id === "home") m.innerHTML = home();
+  else if (id === "sum") m.innerHTML = summary();
+  else if (id === "lomda") { m.innerHTML = lomda(); initLomda(); }
+  else if (id === "quiz") { m.innerHTML = quiz(); initQuiz(); }
+  else { const l = LESSONS.find(x => x.id === id); m.innerHTML = lesson(l); initLesson(l); }
+  SCORM.set("cmi.core.lesson_location", id); SCORM.commit();
+  window.scrollTo(0, 0); m.focus({ preventScroll: true });
+}
+
+/* ---------- pages ---------- */
+function home(){
+  return `<h2>${esc(UNIT.title)}</h2><p class="lead">${esc(UNIT.sub)}</p>
+  <div class="card">${UNIT.intro.map(p => `<p style="margin:0 0 8px">${esc(p)}</p>`).join("")}</div>
+  <div class="card goals"><b>בסוף היחידה תוכלו:</b><ul>${UNIT.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>מבנה היחידה</h3>
+  <div class="grid">
+   ${LESSONS.map(l => `<div class="tile"><b>שיעור ${l.num}: ${esc(l.title)}</b><span>סרטון · מצגת · בדיקה עצמית</span><span style="color:var(--muted);font-size:14px">כ־${esc(l.time)}</span>${S.done[l.id] ? '<span class="badge">הושלם</span>' : ""}<button class="btn go" data-go="${l.id}">כניסה</button></div>`).join("")}
+   <div class="tile"><b>סיכום</b><span>הגדרות לפי חמשת המ״מים וטבלת השוואה</span><button class="btn go" data-go="sum">כניסה</button></div>
+   <div class="tile"><b>לומדה</b><span>${ACTIVITIES.length} פעילויות תרגול אינטראקטיביות</span><button class="btn go" data-go="lomda">כניסה</button></div>
+   <div class="tile"><b>בוחן מסכם</b><span>שאלות אמריקאיות ושאלות אירוע סגורות</span><button class="btn or go" data-go="quiz">כניסה</button></div>
+  </div>`;
+}
+
+function videoBlock(vid){
+  const v = VIDEOS.find(x => x.id === vid);
+  if (!v) return "";
+  return `<div class="video"><video controls preload="metadata" src="videos/government-${esc(v.file)}"></video></div>
+  <details class="tr"><summary>תמליל הסרטון</summary>${v.transcript.map(t => `<p>${esc(t)}</p>`).join("")}</details>`;
+}
+
+function lesson(l){
+  const next = PARTS[PARTS.findIndex(p => p.id === l.id) + 1];
+  return `<h2>שיעור ${l.num}: ${esc(l.title)}</h2><p class="lead">זמן משוער: ${esc(l.time)}</p>
+  <div class="card goals"><b>מטרות השיעור</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>1. צפו בסרטון</h3>${videoBlock(l.video)}
+  <h3>2. עברו על המצגת</h3><div class="deck" id="deck"></div>
+  <h3>3. בדקו את עצמכם</h3><div id="chk"></div>
+  <div class="done-row"><button class="btn" id="finish">${S.done[l.id] ? "השיעור הושלם ✓" : "סיימתי את השיעור"}</button>
+  ${next ? `<button class="btn alt" data-go="${next.id}">המשך ל${esc(next.label)}</button>` : ""}</div>`;
+}
+function initLesson(l){
+  mountDeck($("#deck"), l.deck);
+  mountQuestions($("#chk"), l.check, true);
+  $("#finish").onclick = () => { markDone(l.id); $("#finish").textContent = "השיעור הושלם ✓"; };
+}
+
+/* slide deck */
+function slideHtml(s){
+  const ic = s.icon ? `<div class="ic">${ICONS[s.icon] || ""}</div>` : "";
+  if (s.k === "title") return `<div class="sl title">${ic}<h4>${esc(s.t)}</h4><p>${esc(s.s || "")}</p></div>`;
+  if (s.k === "pts" || s.k === "def") return `<div class="sl ${s.k}">${ic}<div class="mn"><h4>${esc(s.t)}</h4><ul>${s.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+  if (s.k === "two"){ const col = (c, cls) => `<div class="col ${cls}"><h5>${esc(c.h)}</h5>${c.items.map(x => `<div>${esc(x)}</div>`).join("")}</div>`;
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4><div class="cols">${col(s.a, "a")}${col(s.b, "b")}</div></div></div>`; }
+  if (s.k === "flow") return `<div class="sl">${ic}<div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => (i ? '<div class="ar"></div>' : "") + `<div class="st">${esc(x)}</div>`).join("")}</div></div>`;
+  if (s.k === "pyr"){ const c = ["var(--navy)", "var(--teal)", "var(--orange)"], w = [46, 70, 94];
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => `<div class="lv" style="width:${w[i]}%;background:${c[i]}">${esc(x)}</div>`).join("")}<div class="note">${esc(s.note || "")}</div></div></div>`; }
+  return "";
+}
+function mountDeck(el, deck){
+  let i = 0;
+  el.innerHTML = `<div class="stage" role="region" aria-roledescription="מצגת" aria-label="מצגת"><div class="canvas"></div></div>
+   <div class="deckbar"><button class="btn alt" data-p>הקודמת</button><button class="btn" data-n>הבאה</button>
+   <div class="dots">${deck.map((_, k) => `<button aria-label="שקופית ${k + 1}"></button>`).join("")}</div><span class="cnt"></span>
+   <button class="btn alt" data-f>מסך מלא</button></div>`;
+  const stage = $(".stage", el), cv = $(".canvas", el);
+  const fit = () => { cv.style.transform = `scale(${stage.clientWidth / 1280})`; };
+  const show = k => { i = Math.max(0, Math.min(deck.length - 1, k)); cv.innerHTML = slideHtml(deck[i]);
+    el.querySelectorAll(".dots button").forEach((b, n) => b.setAttribute("aria-current", n === i ? "true" : "false"));
+    $(".cnt", el).textContent = `${i + 1} / ${deck.length}`; $("[data-p]", el).disabled = i === 0; $("[data-n]", el).disabled = i === deck.length - 1; fit(); };
+  $("[data-p]", el).onclick = () => show(i - 1);
+  $("[data-n]", el).onclick = () => show(i + 1);
+  el.querySelectorAll(".dots button").forEach((b, n) => b.onclick = () => show(n));
+  $("[data-f]", el).onclick = () => { try { (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); } catch(e){} };
+  stage.tabIndex = 0;
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i + 1); if (e.key === "ArrowRight") show(i - 1); });
+  try { new ResizeObserver(fit).observe(stage); } catch(e){ window.addEventListener("resize", fit); }
+  document.addEventListener("fullscreenchange", fit);
+  show(0);
+}
+
+/* multiple-choice blocks with immediate feedback */
+function mountQuestions(el, qs){
+  el.innerHTML = qs.map((q, n) => `<div class="q" data-n="${n}"><div class="qt">${n + 1}. ${esc(q.q)}</div><div class="opts">${q.o.map((o, k) => `<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="fbx" aria-live="polite"></div></div>`).join("");
+  el.querySelectorAll(".q").forEach(box => {
+    const q = qs[+box.dataset.n];
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      box.querySelectorAll(".opt").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(k === q.a ? "right" : "wrong");
+      $(".fbx", box).innerHTML = `<div class="fb ${k === q.a ? "ok" : "no"}">${k === q.a ? "נכון! " : "לא בדיוק. "}${esc(q.ex || "")}</div>`;
+    });
+  });
+}
+
+function summary(){
+  const cmp = SUMMARY.compare;
+  return `<h2>${esc(SUMMARY.title)}</h2><p class="lead">המושגים של תוכנית הלימודים. ההגדרות לפי ספר הלימוד ״להיות אזרחים בישראל״, ולצד כל אחת – חמשת המ״מים: מה, מדוע, מתי, מאיפה ומי.</p>
+  <div class="noprint" style="margin-bottom:14px"><button class="btn alt" onclick="window.print()">הדפסת הסיכום</button></div>
+  ${GLOSSARY.map(g => (g.group ? `<h3>${esc(g.group)}</h3>` : "") + `<div class="card term"><h4>${esc(g.term)}</h4><div class="src">מקור: ${esc(g.src)}</div>${defPoints(g)}</div>`).join("")}
+  ${[].concat(cmp || []).map(t => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="cmp"><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+   ${t.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
+  ${SUMMARY.timeline ? `<h3>ציר זמן</h3><div class="card"><div class="tl">${SUMMARY.timeline.map(t => `<div><b>${esc(t.y)}</b>${esc(t.t)}</div>`).join("")}</div></div>` : ""}
+  ${examBlock(SUMMARY.exam)}
+  <div class="done-row noprint"><button class="btn" id="sumDone" onclick="markDone('sum');this.textContent='הסיכום נקרא ✓'">${S.done.sum ? "הסיכום נקרא ✓" : "קראתי את הסיכום"}</button><button class="btn alt" data-go="lomda">המשך ללומדה</button></div>`;
+}
+
+/* ---------- how to answer in the bagrut (ministry emphases) + a worked example from the unit ---------- */
+const EXAM_RULES = [
+  ["ציינו", "כתבו את שם המושג בלבד – המושג הספציפי. למשל: ״הזכות לפרטיות״ ולא ״הזכות לכבוד״."],
+  ["הציגו", "כתבו את כל רכיבי ההגדרה, במילים שלכם. אל תשתמשו במילת המושג עצמה (לא ״דמוקרטיה שמתגוננת״), ואל תביאו דוגמה מהקטע במקום הגדרה."],
+  ["צטטו", "העתיקו מן הקטע משפט אחד, מילה במילה ובמרכאות – מהמקום שהשאלה מפנה אליו (״בדברי…״). העתקה של קטע שלם איננה ציטוט."],
+  ["הסבירו", "קשרו בין מה שקורה במשפט שציטטתם לבין רכיב אחד מסוים בהגדרה. אל תחזרו על הציטוט במילים אחרות, ואל תכתבו שוב את כל ההגדרה."],
+  ["קראו את השאלה", "האם שואלים על פגיעה בזכות או על מימוש שלה? בדברי מי? עונים בדיוק על מה שנשאל."]
+];
+function examBlock(X){
+  return `<h3>איך עונים בבחינה</h3><div class="card goals"><dl class="model" style="background:none;padding:0;margin:0">${EXAM_RULES.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl></div>`
+   + (X ? `<h3>דוגמה פתורה</h3><div class="card"><div class="passage">${esc(X.passage)}</div><p class="qt">${esc(X.question)}</p>
+     <dl class="model">${X.answer.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+     <div class="fb no" style="margin-top:12px"><b>תשובה שמפסידה נקודות:</b> ${esc(X.bad[0])}<br><b>למה?</b> ${esc(X.bad[1])}</div></div>` : "");
+}
+
+/* ---------- lomda: activities come from ACTIVITIES in the content file ---------- */
+function lomda(){
+  return `<h2>לומדה</h2><p class="lead">${ACTIVITIES.length} פעילויות. על כל תשובה תקבלו משוב מיד. בסוף, לחצו ״סיימתי את הלומדה״.</p>
+  ${ACTIVITIES.map((a, n) => `<div class="card act"><h3>פעילות ${n + 1}: ${esc(a.title)}</h3>${a.intro ? `<p>${a.intro}</p>` : ""}<div id="act${n}"></div></div>`).join("")}
+  <div class="done-row"><button class="btn" id="lomdaDone">${S.done.lomda ? "הלומדה הושלמה ✓" : "סיימתי את הלומדה"}</button><button class="btn alt" data-go="quiz">המשך לבוחן המסכם</button></div>`;
+}
+function choiceList(el, items, opts, key){
+  let got = {}, right = 0;
+  el.innerHTML = items.map((c, n) => `<div class="case" data-n="${n}"><p>${esc(c.t)}</p><div class="chs">${opts.map(([v, lab]) => `<button type="button" class="chip" data-v="${v}">${esc(lab)}</button>`).join("")}</div><div class="ex" aria-live="polite"></div></div>`).join("") + `<p class="score"></p>`;
+  const scoreEl = $(".score", el);
+  el.querySelectorAll(".case").forEach(box => {
+    const c = items[+box.dataset.n];
+    box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const ok = String(b.dataset.v) === String(c.a);
+      box.querySelectorAll(".chip").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(ok ? "right" : "wrong");
+      $(".ex", box).textContent = (ok ? "נכון. " : "לא נכון. ") + (c.ex || "");
+      if (!(box.dataset.n in got)){ got[box.dataset.n] = ok; if (ok) right++; }
+      scoreEl.textContent = `תשובות נכונות בניסיון הראשון: ${right} מתוך ${items.length}`;
+      S.lomda[key] = right; save();
+    });
+  });
+}
+function orderList(el, items, key){
+  let order = items.map((t, k) => k).sort(() => Math.random() - .5);
+  el.innerHTML = `<div class="order"></div><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  const box = $(".order", el);
+  const draw = () => { box.innerHTML = order.map((k, pos) => `<div class="it" data-k="${k}"><button class="mv" aria-label="הזזה למעלה" data-up="${pos}" ${pos === 0 ? "disabled" : ""}>▲</button><button class="mv" aria-label="הזזה למטה" data-dn="${pos}" ${pos === order.length - 1 ? "disabled" : ""}>▼</button><span>${esc(items[k].t)}</span><b class="yr" hidden>${esc(items[k].tag || "")}</b></div>`).join(""); };
+  draw();
+  box.onclick = e => { const u = e.target.closest("[data-up]"), d = e.target.closest("[data-dn]");
+    if (u){ const p = +u.dataset.up; [order[p - 1], order[p]] = [order[p], order[p - 1]]; draw(); box.querySelectorAll("[data-up]")[p - 1]?.focus(); }
+    if (d){ const p = +d.dataset.dn; [order[p + 1], order[p]] = [order[p], order[p + 1]]; draw(); box.querySelectorAll("[data-dn]")[p + 1]?.focus(); } };
+  $(".btn", el).onclick = () => { let r = 0; box.querySelectorAll(".it").forEach((it, pos) => { const ok = +it.dataset.k === pos; if (ok) r++; it.classList.toggle("right", ok); it.classList.toggle("wrong", !ok); $(".yr", it).hidden = false; });
+    $(".score", el).textContent = `${r} מתוך ${items.length} במקום הנכון`; S.lomda[key] = r; save(); };
+}
+function blanks(el, B, key){
+  const pool = B.opts.concat(B.distract || []).sort();
+  el.innerHTML = `<p style="line-height:2.3">${esc(B.text).replace(/\[(\d)\]/g, (_, n) => `<span class="blank"><select aria-label="השלמה ${n}" data-n="${n}"><option value="">בחרו…</option>${pool.map(o => `<option>${esc(o)}</option>`).join("")}</select></span>`)}</p><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  $(".btn", el).onclick = () => { let r = 0; el.querySelectorAll("select").forEach(s => { const ok = s.value === B.opts[+s.dataset.n - 1]; if (ok) r++; s.classList.toggle("right", ok); s.classList.toggle("wrong", !ok); });
+    $(".score", el).textContent = `${r} מתוך ${B.opts.length} נכונות`; S.lomda[key] = r; save(); };
+}
+function eventQ(el, P, key){
+  const radio = (name, q) => `<fieldset class="q"><legend class="qt">${esc(q.q)}</legend><div class="opts">${q.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="radio" name="${name}" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
+  el.innerHTML = `<div class="passage">${esc(P.passage)}</div>` + radio(key + "c", P.concept)
+    + `<fieldset class="q"><legend class="qt">${esc(P.parts.q)}</legend><div class="opts">${P.parts.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="checkbox" name="${key}p" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`
+    + radio(key + "q", P.quote) + (P.link ? radio(key + "l", P.link) : "")
+    + `<div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div><div class="efb" aria-live="polite"></div>`;
+  const total = P.link ? 4 : 3;
+  $(".btn", el).onclick = () => {
+    const mark = (name, isRight) => el.querySelectorAll(`input[name=${name}]`).forEach(i => { const lab = i.closest(".opt"); lab.classList.toggle("right", isRight(+i.value)); lab.classList.toggle("wrong", i.checked && !isRight(+i.value)); });
+    const c = el.querySelector(`input[name=${key}c]:checked`), q = el.querySelector(`input[name=${key}q]:checked`), l = el.querySelector(`input[name=${key}l]:checked`);
+    const picked = [...el.querySelectorAll(`input[name=${key}p]:checked`)].map(i => +i.value);
+    mark(key + "c", k => k === P.concept.a); mark(key + "q", k => k === P.quote.a); mark(key + "p", k => P.parts.a.includes(k));
+    if (P.link) mark(key + "l", k => k === P.link.a);
+    let r = 0; if (c && +c.value === P.concept.a) r++; if (q && +q.value === P.quote.a) r++;
+    if (picked.length === P.parts.a.length && picked.every(k => P.parts.a.includes(k))) r++;
+    if (P.link && l && +l.value === P.link.a) r++;
+    $(".score", el).textContent = `${r} מתוך ${total} חלקים נכונים`;
+    $(".efb", el).innerHTML = `<div class="fb ok"><b>המושג:</b> ${esc(P.concept.ex)}<br><b>הציטוט:</b> ${esc(P.quote.ex)}${P.link ? `<br><b>ההסבר:</b> ${esc(P.link.ex)}` : ""}</div>`;
+    S.lomda[key] = r; save();
+  };
+}
+/* open writing with self-check: write first, then reveal the model answer and tick the checklist */
+function writeTask(el, W, key){
+  el.innerHTML = (W.passage ? `<div class="passage">${esc(W.passage)}</div>` : "")
+    + W.tasks.map(t => `<p style="margin:6px 0"><b>${esc(t)}</b></p>`).join("")
+    + `<label class="qt" for="${key}t" style="display:block;margin-top:10px">כתבו את תשובתכם כאן (התשובה לא נשמרת ולא נבדקת – זה תרגול כתיבה):</label><textarea id="${key}t"></textarea>
+    <div class="done-row"><button class="btn">סיימתי לכתוב – הצגת תשובה לדוגמה</button></div><div class="wres" hidden>
+    <dl class="model">${W.model.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+    <div class="card chk" style="margin-top:10px"><b>בדיקה עצמית – סמנו מה יש בתשובה שלכם:</b>${W.checklist.map((c, n) => `<label><input type="checkbox" data-c="${n}"> ${esc(c)}</label>`).join("")}<p class="score"></p></div></div>`;
+  const res = $(".wres", el), sc = $(".score", el);
+  $(".btn", el).onclick = () => { res.hidden = false; S.lomda[key] = 1; save(); };
+  el.querySelectorAll("[data-c]").forEach(b => b.onchange = () => {
+    const n = el.querySelectorAll("[data-c]:checked").length;
+    sc.textContent = n === W.checklist.length ? "מצוין – התשובה כוללת את כל הנדרש." : `סימנתם ${n} מתוך ${W.checklist.length}. השלימו את מה שחסר בתשובה.`;
+  });
+}
+function initLomda(){
+  ACTIVITIES.forEach((a, n) => {
+    const el = $("#act" + n), key = "a" + n;
+    if (a.type === "choice") choiceList(el, a.items, a.opts, key);
+    else if (a.type === "order") orderList(el, a.items, key);
+    else if (a.type === "blanks") blanks(el, a, key);
+    else if (a.type === "event") eventQ(el, a, key);
+    else if (a.type === "write") writeTask(el, a, key);
+  });
+  $("#lomdaDone").onclick = () => { markDone("lomda"); $("#lomdaDone").textContent = "הלומדה הושלמה ✓"; };
+}
+
+/* ---------- final quiz (in Moodle) ---------- */
+function quiz(){
+  const ready = TRACKED.every(id => S.done[id]);
+  return `<h2>בוחן מסכם</h2><p class="lead">בוחן לבדיקה עצמית. התוצאה מופיעה מיד.</p>
+  <div class="card goals"><p style="margin:0 0 8px">${esc(FINAL_QUIZ_NOTE)}</p>
+   <p style="margin:0"><a class="btn or" style="display:inline-block;text-decoration:none" href="../#/quiz/government">לבוחן המסכם</a></p></div>
+  <div class="card"><b>לפני שמתחילים, בדקו:</b><ul style="margin:6px 0 0">${PARTS.filter(p => TRACKED.includes(p.id)).map(p => `<li>${esc(p.label)}: ${S.done[p.id] ? "הושלם ✓" : "עוד לא הושלם"}</li>`).join("")}</ul>
+   ${ready ? '<p class="badge" style="margin-top:10px">סיימתם את כל היחידה – בהצלחה בבוחן!</p>' : '<p style="color:var(--muted);margin:10px 0 0">מומלץ להשלים את כל החלקים לפני הבוחן.</p>'}</div>`;
+}
+function initQuiz(){}
+
+renderNav(); progress();
+const start = SCORM.get("cmi.core.lesson_location");
+go(PARTS.some(p => p.id === start) ? start : "home");
+</script>
+</body>
+</html>

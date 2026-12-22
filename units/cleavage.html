@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השסע הלאומי – יחידת לימוד עצמי</title>
+<style>
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Rubik;src:url("fonts/Rubik-Bold.ttf") format("truetype");font-weight:700}
+:root{--teal:#1F7A74;--teal2:#2b958e;--orange:#E8912D;--navy:#17324d;--cream:#f7f3ea;--card:#fff;--line:#e3ddd0;--ok:#2e8b57;--bad:#c8453b;--muted:#5d6b78}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--navy);font-family:Rubik,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(16px,4vw)}
+header .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:24px}
+header h1 span{color:var(--orange)}
+header .prog{margin-inline-start:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+header .bar{width:160px;height:10px;border-radius:6px;background:#ffffff30;overflow:hidden}
+header .bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:6px max(10px,2vw)}
+nav button{border:0;background:none;padding:9px 14px;border-radius:999px;white-space:nowrap;color:var(--navy)}
+nav button[aria-current="page"]{background:var(--teal);color:#fff}
+nav button .dn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-start:6px;vertical-align:middle}
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 60px}
+h2{color:var(--teal);font-size:30px;margin:0 0 6px}
+h3{color:var(--navy);font-size:22px;margin:28px 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.goals{border-right:6px solid var(--orange)}
+.goals ul{margin:6px 0 0;padding-inline-start:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile b{color:var(--teal);font-size:19px}
+.tile .go{margin-top:auto;align-self:flex-start}
+.btn{border:0;border-radius:999px;padding:9px 18px;background:var(--teal);color:#fff;font-weight:700}
+.btn.alt{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.btn.or{background:var(--orange)}
+.btn[disabled]{opacity:.45;cursor:default}
+.video{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block}
+details.tr{margin-top:8px}
+details.tr summary{cursor:pointer;color:var(--teal);font-weight:700}
+details.tr p{margin:6px 0;color:var(--muted)}
+/* slide deck: a fixed 1280x720 canvas scaled to fit */
+.deck{position:relative}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--cream)}
+.canvas{position:absolute;top:0;right:0;width:1280px;height:720px;transform-origin:top right}
+.deckbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.deckbar .dots{display:flex;gap:5px;flex-wrap:wrap}
+.deckbar .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#cfc8b8;padding:0}
+.deckbar .dots button[aria-current="true"]{background:var(--orange)}
+.deckbar .cnt{color:var(--muted);font-size:14px;margin-inline-start:auto}
+/* slide internals (canvas units) */
+.sl{position:absolute;inset:0;display:flex;align-items:center;gap:40px;padding:40px 60px;background-image:radial-gradient(#1F7A7414 2px,transparent 2px);background-size:26px 26px}
+.sl .ic{width:270px;height:270px;flex:none}
+.sl .mn{flex:1;min-width:0}
+.sl h4{font-size:48px;line-height:1.15;color:var(--teal);margin:0 0 22px}
+.sl ul{list-style:none;margin:0;padding:0}
+.sl li{font-size:28px;line-height:1.35;margin:0 0 14px;padding:12px 20px;background:#fff;border-right:8px solid var(--orange);border-radius:10px}
+.sl.title{flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.sl.title .ic{width:230px;height:230px}
+.sl.title h4{font-size:66px;margin:0}
+.sl.title p{font-size:32px;margin:0}
+.sl.def li{border-right-color:var(--teal)}
+.sl .cols{display:flex;gap:24px}
+.sl .col{flex:1;background:#fff;border-radius:14px;padding:16px 22px;border-top:10px solid var(--teal)}
+.sl .col.b{border-top-color:var(--orange)}
+.sl .col h5{font-size:32px;margin:0 0 8px;color:var(--teal)}
+.sl .col.b h5{color:#b5651a}
+.sl .col div{font-size:25px;line-height:1.35;margin:8px 0;padding-right:18px;position:relative}
+.sl .col div:before{content:"";position:absolute;right:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.sl .st{font-size:28px;background:#fff;border-radius:12px;padding:12px 20px;border-right:8px solid var(--teal)}
+.sl .ar{width:0;height:0;margin:6px auto;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid var(--orange)}
+.sl .lv{margin:0 auto 10px;text-align:center;color:#fff;font-size:28px;padding:12px;border-radius:10px}
+.sl .note{font-size:25px;line-height:1.4;margin-top:12px;background:#fff;border-radius:12px;padding:12px 18px;border-right:8px solid var(--orange)}
+/* questions */
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.q .qt{font-weight:700;margin-bottom:10px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:right;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;color:var(--navy)}
+.q .opt:hover{border-color:var(--teal2)}
+.q .opt.sel{border-color:var(--teal);background:#e8f4f2}
+.q .opt.right{border-color:var(--ok);background:#e6f4ec}
+.q .opt.wrong{border-color:var(--bad);background:#fbe9e7}
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:16px}
+.fb.ok{background:#e6f4ec;color:#1f5e3b}
+.fb.no{background:#fbe9e7;color:#8a2c24}
+/* glossary */
+.term{border-right:6px solid var(--teal)}
+.term h4{margin:0 0 4px;font-size:22px;color:var(--teal)}
+.term .src{font-size:13px;color:var(--muted);margin-bottom:8px}
+.term p{margin:0 0 10px}
+ol.pts{list-style:none;margin:0 0 10px;padding:0}
+ol.pts>li{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;margin-bottom:6px}
+ol.pts .q{background:#e9f4f3;color:var(--teal);font-weight:700;font-size:14px;border-radius:999px;text-align:center;padding:3px 6px;min-height:1px}
+ol.pts .q:empty{visibility:hidden}
+ol.pts .n{color:var(--teal);font-weight:700;margin-left:4px}
+ol.pts ul{margin:4px 0 0;padding-right:22px}
+ol.pts ul li{margin-bottom:2px;font-size:.95em}
+ol.pts ul li::marker{color:#e8912d}
+@media (max-width:520px){ol.pts>li{grid-template-columns:60px 1fr}}
+.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.mm div{background:#f4f1e8;border-radius:10px;padding:8px 12px;font-size:15px}
+.mm b{display:block;color:#b5651a}
+table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}
+table.cmp th{background:#e8f4f2;color:var(--teal)}
+.tl{position:relative;padding-right:26px}
+.tl:before{content:"";position:absolute;right:8px;top:4px;bottom:4px;width:4px;background:var(--orange);border-radius:2px}
+.tl div{position:relative;margin-bottom:12px}
+.tl div:before{content:"";position:absolute;right:-24px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid var(--cream)}
+.tl b{color:var(--teal);margin-inline-end:8px}
+/* lomda */
+.act h3{margin-top:0}
+.case{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.case p{flex:1 1 320px;margin:0}
+.case .chs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;color:var(--navy)}
+.chip.right{border-color:var(--ok);background:#e6f4ec}
+.chip.wrong{border-color:var(--bad);background:#fbe9e7}
+.case .ex{flex-basis:100%;font-size:15px;color:var(--muted)}
+.order{display:grid;gap:8px}
+.order .it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.order .it span{flex:1}
+.order .it.right{border-color:var(--ok);background:#e6f4ec}
+.order .it.wrong{border-color:var(--bad);background:#fbe9e7}
+.mv{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px}
+.blank{display:inline-block;margin:2px 4px}
+.blank select{font:inherit;padding:3px 6px;border-radius:8px;border:2px solid var(--line);max-width:100%}
+.blank select.right{border-color:var(--ok);background:#e6f4ec}
+.blank select.wrong{border-color:var(--bad);background:#fbe9e7}
+.score{font-weight:700;color:var(--teal)}
+.big-score{font-size:46px;font-weight:700;color:var(--teal);margin:0}
+textarea{width:100%;min-height:120px;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--navy)}
+.passage{background:#f4f1e8;border:1px solid #d9d2c0;border-radius:12px;padding:14px 16px;margin:8px 0 12px}
+.model{background:#e8f4f2;border-radius:12px;padding:12px 16px;margin-top:10px}
+.model dt{font-weight:700;color:var(--teal)}
+.model dd{margin:0 0 8px}
+.chk label{display:block;margin:4px 0}
+.done-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.badge{display:inline-block;background:#e6f4ec;color:#1f5e3b;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+@media (max-width:640px){header .prog{margin-inline-start:0;width:100%}header .bar{flex:1}h2{font-size:25px}}
+@media print{nav,header .prog,.noprint,.btn{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+<style>.btn.or{color:#1a2233}</style>
+</head>
+<body>
+<header><div class="row"><a href="../" style="color:#fff;font-size:15px;border:1px solid #ffffff66;border-radius:999px;padding:5px 14px;text-decoration:none">→ חזרה לאתר</a><h1><span>השסע הלאומי</span> · יחידת לימוד עצמי</h1>
+<div class="prog"><span id="progTxt">התקדמות: 0%</span><div class="bar" aria-hidden="true"><i id="progBar"></i></div></div></div></header>
+<nav aria-label="חלקי היחידה"><div class="in" id="nav"></div></nav>
+<main id="main" tabindex="-1"></main>
+<p style="max-width:80ch;margin:0 auto;padding:18px 20px 26px;text-align:center;font-size:16px;line-height:1.6;color:#4a5568"><b>ט.ל.ח (טעות לעולם חוזרת).</b> מפעילי האתר אינם לוקחים אחריות על טעויות בחומרים או על השימוש בהם.<br>© 2026 אורן בכר. כל הזכויות שמורות, חוץ מתכנים של אחרים.<br><a style="color:inherit" href="../terms.html">תנאי שימוש, פרטיות וקרדיטים</a> · <a style="color:inherit" href="../accessibility.html">הצהרת נגישות</a></p>
+
+<script>
+const ICONS = {"shield": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 32 L156 52 V98 C156 134 132 158 100 170 C68 158 44 134 44 98 V52 Z\" fill=\"#1F7A74\"/><path d=\"M100 48 L142 63 V98 C142 125 125 144 100 154 Z\" fill=\"#2b958e\"/><path d=\"M76 100 l18 18 l32 -36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "ballot": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><rect x=\"80\" y=\"36\" width=\"44\" height=\"58\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\" transform=\"rotate(-8 102 65)\"/><path d=\"M88 62 l9 9 l17 -19\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\" transform=\"rotate(-8 102 65)\"/><rect x=\"62\" y=\"112\" width=\"76\" height=\"8\" rx=\"4\" fill=\"#ffffff55\"/></svg>", "crack": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"46\" y=\"88\" width=\"108\" height=\"72\" rx=\"8\" fill=\"#17324d\"/><rect x=\"74\" y=\"82\" width=\"52\" height=\"10\" rx=\"3\" fill=\"#0d1f31\"/><path d=\"M100 88 L92 108 L108 120 L96 140 L104 160\" fill=\"none\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linejoin=\"round\"/><text x=\"100\" y=\"66\" text-anchor=\"middle\" font-size=\"64\" font-weight=\"700\" fill=\"#E8912D\" font-family=\"Rubik\">?</text></svg>", "history": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"112\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><rect x=\"52\" y=\"48\" width=\"96\" height=\"26\" rx=\"10\" fill=\"#17324d\"/><circle cx=\"74\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><circle cx=\"126\" cy=\"44\" r=\"7\" fill=\"#E8912D\"/><path d=\"M68 96 h64 M68 116 h64 M68 136 h40\" stroke=\"#1F7A74\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>", "bulb": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 36 C130 36 150 58 150 84 C150 104 138 116 128 126 C122 132 120 138 120 146 H80 C80 138 78 132 72 126 C62 116 50 104 50 84 C50 58 70 36 100 36 Z\" fill=\"#E8912D\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"10\" rx=\"4\" fill=\"#17324d\"/><rect x=\"84\" y=\"164\" width=\"32\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M90 110 l10 -24 l10 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linejoin=\"round\"/></svg>", "people": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"72\" cy=\"78\" r=\"18\" fill=\"#1F7A74\"/><path d=\"M42 140 C42 112 58 100 72 100 C86 100 102 112 102 140 Z\" fill=\"#1F7A74\"/><circle cx=\"128\" cy=\"78\" r=\"18\" fill=\"#17324d\"/><path d=\"M98 140 C98 112 114 100 128 100 C142 100 158 112 158 140 Z\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"64\" r=\"20\" fill=\"#E8912D\"/><path d=\"M66 152 C66 118 84 104 100 104 C116 104 134 118 134 152 Z\" fill=\"#E8912D\"/></svg>", "stop": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#f8dcd8\"/><polygon points=\"74,40 126,40 160,74 160,126 126,160 74,160 40,126 40,74\" fill=\"#c8453b\"/><rect x=\"66\" y=\"92\" width=\"68\" height=\"16\" rx=\"6\" fill=\"#fff\"/></svg>", "scale": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"96\" y=\"44\" width=\"8\" height=\"108\" fill=\"#17324d\"/><rect x=\"66\" y=\"150\" width=\"68\" height=\"12\" rx=\"5\" fill=\"#17324d\"/><rect x=\"44\" y=\"58\" width=\"112\" height=\"8\" rx=\"4\" fill=\"#17324d\"/><path d=\"M58 66 L40 110 H76 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M142 66 L124 110 H160 Z\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"3\"/><path d=\"M36 110 a22 14 0 0 0 44 0 Z\" fill=\"#1F7A74\"/><path d=\"M120 110 a22 14 0 0 0 44 0 Z\" fill=\"#E8912D\"/></svg>", "check": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"54\" y=\"40\" width=\"92\" height=\"120\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M70 70 l8 8 l14 -16 M70 100 l8 8 l14 -16 M70 130 l8 8 l14 -16\" fill=\"none\" stroke=\"#1F7A74\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M104 72 h28 M104 102 h28 M104 132 h28\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "flag": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"56\" y=\"40\" width=\"7\" height=\"124\" rx=\"3\" fill=\"#17324d\"/><rect x=\"63\" y=\"46\" width=\"88\" height=\"62\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"63\" y=\"54\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><rect x=\"63\" y=\"92\" width=\"88\" height=\"8\" fill=\"#2f5fa8\"/><polygon points=\"107,64 116,80 98,80\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/><polygon points=\"107,86 116,70 98,70\" fill=\"none\" stroke=\"#2f5fa8\" stroke-width=\"3\"/></svg>", "book": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 60 C84 50 62 48 44 52 V150 C62 146 84 148 100 158 Z\" fill=\"#1F7A74\"/><path d=\"M100 60 C116 50 138 48 156 52 V150 C138 146 116 148 100 158 Z\" fill=\"#17324d\"/><path d=\"M58 76 h28 M58 94 h28 M58 112 h28 M114 76 h28 M114 94 h28 M114 112 h28\" stroke=\"#ffffff88\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "gavel": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"60\" y=\"56\" width=\"70\" height=\"30\" rx=\"8\" fill=\"#17324d\" transform=\"rotate(-35 95 71)\"/><rect x=\"96\" y=\"80\" width=\"14\" height=\"76\" rx=\"6\" fill=\"#E8912D\" transform=\"rotate(-35 103 118)\"/><rect x=\"44\" y=\"146\" width=\"84\" height=\"16\" rx=\"6\" fill=\"#1F7A74\"/></svg>", "speech": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><rect x=\"62\" y=\"84\" width=\"76\" height=\"14\" rx=\"6\" fill=\"#fff\"/><line x1=\"56\" y1=\"140\" x2=\"150\" y2=\"46\" stroke=\"#c8453b\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>", "talk": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M40 56 h120 a10 10 0 0 1 10 10 v54 a10 10 0 0 1 -10 10 h-62 l-30 26 v-26 h-28 a10 10 0 0 1 -10 -10 v-54 a10 10 0 0 1 10 -10 Z\" fill=\"#1F7A74\"/><circle cx=\"72\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"100\" cy=\"93\" r=\"9\" fill=\"#fff\"/><circle cx=\"128\" cy=\"93\" r=\"9\" fill=\"#fff\"/></svg>", "lock": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M70 92 V72 a30 30 0 0 1 60 0 V92\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"14\"/><rect x=\"52\" y=\"90\" width=\"96\" height=\"74\" rx=\"12\" fill=\"#E8912D\"/><circle cx=\"100\" cy=\"122\" r=\"11\" fill=\"#17324d\"/><rect x=\"95\" y=\"124\" width=\"10\" height=\"22\" rx=\"4\" fill=\"#17324d\"/></svg>", "alert": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><path d=\"M100 38 L164 152 H36 Z\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><rect x=\"93\" y=\"78\" width=\"14\" height=\"44\" rx=\"6\" fill=\"#17324d\"/><circle cx=\"100\" cy=\"136\" r=\"8\" fill=\"#17324d\"/></svg>", "virus": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><circle cx=\"100\" cy=\"100\" r=\"40\" fill=\"#1F7A74\"/><g transform=\"rotate(0 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(45 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(90 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(135 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(180 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(225 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(270 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><g transform=\"rotate(315 100 100)\"><rect x=\"96\" y=\"44\" width=\"8\" height=\"18\" fill=\"#1F7A74\"/><circle cx=\"100\" cy=\"42\" r=\"9\" fill=\"#E8912D\"/></g><circle cx=\"88\" cy=\"92\" r=\"7\" fill=\"#ffffff66\"/><circle cx=\"112\" cy=\"112\" r=\"9\" fill=\"#ffffff66\"/></svg>", "doc": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M58 40 H122 L146 64 V160 H58 Z\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M122 40 V64 H146\" fill=\"none\" stroke=\"#17324d\" stroke-width=\"6\"/><path d=\"M74 86 h56 M74 106 h56 M74 126 h40\" stroke=\"#1F7A74\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M74 146 h30\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "puzzle": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M48 48 H92 V62 a12 12 0 1 0 0 24 V100 H48 Z\" fill=\"#1F7A74\"/><path d=\"M108 48 H152 V100 H138 a12 12 0 1 0 -24 0 H108 V86 a12 12 0 1 1 0 -24 Z\" fill=\"#E8912D\"/><path d=\"M48 108 H62 a12 12 0 1 0 24 0 H100 V152 H48 Z\" fill=\"#17324d\"/><path d=\"M108 108 H152 V152 H108 V138 a12 12 0 1 0 0 -24 Z\" fill=\"#2b958e\"/></svg>", "torah": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><rect x=\"58\" y=\"52\" width=\"84\" height=\"96\" rx=\"6\" fill=\"#f4e6c4\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"44\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"136\" y=\"40\" width=\"20\" height=\"120\" rx=\"10\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M74 76 h52 M74 94 h52 M74 112 h52 M74 130 h34\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "candles": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"66\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><rect x=\"110\" y=\"80\" width=\"24\" height=\"70\" rx=\"4\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"5\"/><path d=\"M78 74 C70 62 78 52 78 46 C86 56 88 64 78 74 Z\" fill=\"#E8912D\"/><path d=\"M122 74 C114 62 122 52 122 46 C130 56 132 64 122 74 Z\" fill=\"#E8912D\"/><rect x=\"54\" y=\"148\" width=\"92\" height=\"12\" rx=\"5\" fill=\"#1F7A74\"/></svg>", "split": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 40 V160\" stroke=\"#17324d\" stroke-width=\"8\" stroke-dasharray=\"14 10\"/><rect x=\"40\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#1F7A74\"/><rect x=\"112\" y=\"70\" width=\"48\" height=\"60\" rx=\"8\" fill=\"#E8912D\"/><path d=\"M52 86 h24 M52 100 h24 M52 114 h18\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M136 82 v36 M124 94 h24\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "twoflags": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"46\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"52\" y=\"46\" width=\"48\" height=\"36\" fill=\"#fff\" stroke=\"#9fb3c8\" stroke-width=\"2\"/><rect x=\"52\" y=\"52\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"52\" y=\"71\" width=\"48\" height=\"5\" fill=\"#2f5fa8\"/><rect x=\"148\" y=\"40\" width=\"6\" height=\"120\" rx=\"3\" fill=\"#17324d\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"36\" fill=\"#1F7A74\"/><rect x=\"100\" y=\"90\" width=\"48\" height=\"12\" fill=\"#17324d\"/><rect x=\"100\" y=\"114\" width=\"48\" height=\"12\" fill=\"#fff\"/></svg>", "ids": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><rect x=\"40\" y=\"58\" width=\"120\" height=\"84\" rx=\"10\" fill=\"#fff\" stroke=\"#17324d\" stroke-width=\"6\"/><circle cx=\"74\" cy=\"92\" r=\"14\" fill=\"#1F7A74\"/><path d=\"M54 128 C56 112 92 112 94 128 Z\" fill=\"#1F7A74\"/><path d=\"M106 84 h38 M106 100 h38 M106 116 h26\" stroke=\"#E8912D\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>", "plane": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 C108 36 112 46 112 56 V86 L160 112 V126 L112 112 V140 L128 152 V162 L100 154 L72 162 V152 L88 140 V112 L40 126 V112 L88 86 V56 C88 46 92 36 100 36 Z\" fill=\"#1F7A74\" stroke=\"#17324d\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>", "shieldbook": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#e3f1ef\"/><path d=\"M100 36 L152 54 V96 C152 130 130 152 100 164 C70 152 48 130 48 96 V54 Z\" fill=\"#17324d\"/><path d=\"M100 70 C90 64 76 63 66 65 V122 C76 120 90 121 100 127 Z\" fill=\"#fff\"/><path d=\"M100 70 C110 64 124 63 134 65 V122 C124 120 110 121 100 127 Z\" fill=\"#E8912D\"/></svg>", "star": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"#fdebd6\"/><polygon points=\"100,34 118,80 166,82 128,112 142,160 100,132 58,160 72,112 34,82 82,80\" fill=\"#E8912D\" stroke=\"#17324d\" stroke-width=\"5\" stroke-linejoin=\"round\"/></svg>"};
+const VIDEOS = [{"id": "v1", "file": "v1.mp4", "duration": 135, "transcript": ["שלום! ביחידה הזו נכיר את השסע הלאומי בין יהודים לערבים בישראל, ואת הדרכים להתמודד איתו.", "נתחיל בשאלה: מהו בכלל שסע?", "בכל חברה יש קבוצות שונות, עם עמדות ואינטרסים שונים. ריבוי כזה יכול להיות חיובי, ולתרום לדמוקרטיה.", "את רוב המחלוקות פותרים במשא ומתן ובפשרה.", "אבל כשיש תחושת זרות וניכור, ואין הסכמה על ערכים בסיסיים, המחלוקת עלולה להפוך לשסע.", "קווי גבול שחוצים את החברה ומחלקים אותה למחנות – ויש ביניהם מתח. זו מחלוקת עמוקה ומתמשכת.", "נוצר כשיש מחלוקת על נושאים עקרוניים בין קבוצות שנאבקות על הייחוד, האינטרסים והשקפות העולם שלהן.", "הקבוצות מודעות לשוני ביניהן.", "שסעים עלולים לסכן את הדמוקרטיה – כי הם יכולים ליצור קרע בחברה.", "שסעים עלולים לפגוע גם בלכידות החברתית.", "בישראל יש 5 שסעים מרכזיים. במיקוד – רק השסע הלאומי.", "בחברה הישראלית יש חמישה שסעים מרכזיים: השסע הלאומי, בין הרוב היהודי למיעוט הערבי.", "השסע הדתי, בין יהודים דתיים לחילונים.", "השסע האידיאולוגי־מדיני, בין ימין לשמאל.", "השסע הכלכלי־חברתי, בין עשירים לעניים.", "והשסע העדתי, בין אשכנזים למזרחים. ביחידה הזו נתמקד בשסע הלאומי.", "חשוב גם אם השסעים חופפים או צולבים.", "בשסעים חופפים, אותן קבוצות נמצאות באותו צד בכמה שסעים. למשל, כשקבוצה לאומית היא גם הענייה בחברה. זה מקצין עמדות ומחריף עוינות.", "בשסעים צולבים, היריב שלי בשסע אחד הוא השותף שלי בשסע אחר. זה ממתן מתחים ומחזק את הלכידות החברתית.", "בסרטון הבא נכיר את קבוצות המיעוט בישראל."]}, {"id": "v2", "file": "v2.mp4", "duration": 125, "transcript": ["כחמישית מאזרחי ישראל שייכים לקבוצות מיעוט, ורובם דוברי ערבית.", "אבל אלה לא קבוצה אחת. בסרטון הזה נכיר את הקבוצות השונות.", "הערבים הם קבוצת המיעוט הגדולה בישראל.", "רובם מוסלמים, ובהם הבדואים, שחיים בעיקר בנגב ובגליל. מיעוטם נוצרים, וחלק מהנוצרים מזהים את עצמם כארמים ולא כערבים.", "רוב הערבים בישראל מזהים את עצמם כחלק מהאומה הערבית, וחלק גדול גם כפלסטינים. לרבים יש בני משפחה במדינות ערב.", "בחברה הערבית יש שתי מגמות במקביל.", "מצד אחד, מגמה של השתלבות במדינה ובחברה: בכלכלה, בהשכלה הגבוהה ובשירות הציבורי.", "ומצד שני, מגמה של בידול, והזדהות עם המאבק הפלסטיני.", "קבוצה דתית־אתנית מיוחדת. השפה שלהם ערבית – אבל רובם לא מגדירים את עצמם ערבים.", "הדת שלהם סודית, והיא לא מקבלת מאמינים חדשים.", "גרים בעיקר בגליל ובכרמל.", "יש קהילה גם בצפון רמת הגולן.", "רובם מזדהים עם המדינה – הגברים משרתים בצה״ל (״ברית דמים״).", "מאז 1956 חל עליהם גיוס חובה לצה״ל, והם משתלבים בצבא ובשירות המדינה.", "קבוצה אתנית מוסלמית קטנה מהקווקז – לא ערבים.", "הם מוסלמים סונים.", "גרים בשני כפרים בגליל.", "הכפרים: כפר כמא וריחאניה.", "שומרים על השפה והתרבות; הגברים משרתים בצה״ל.", "השפה שלהם לא ערבית, והם מזדהים עם המדינה.", "בסרטון הבא נגדיר את השסע הלאומי, ונבין מה יוצר אותו."]}, {"id": "v3", "file": "v3.mp4", "duration": 134, "transcript": ["השסע הלאומי הוא השסע בין האזרחים היהודים לאזרחים הערבים במדינת ישראל.", "הוא עוסק באזרחי ישראל, בתוך קווי 1967, ולא בפלסטינים ביהודה, בשומרון ובעזה.", "השסע הלאומי הוא מתח, פיצול וחיכוך בין יהודים לערבים בישראל.", "הוא נובע מכמה סיבות: היסטוריות, דתיות, חברתיות ופוליטיות.", "והוא מתבטא בעוינות הדדית, במתחים, ובאפליה.", "ספר הלימוד מונה ארבעה גורמים עיקריים לשסע. הראשון: הסכסוך בין יהודים לערבים על ארץ ישראל, שהחל בסוף המאה ה־19, והסכסוך עם מדינות ערב ועם הפלסטינים.", "השני: זהותה של ישראל כמדינה יהודית. סמלי המדינה, ההמנון וחוק השבות מבטאים את אופייה היהודי, וערבים רבים אינם חשים שהמדינה היא גם שלהם.", "השלישי: הגורם הדתי. האמונה השונה של הרוב היהודי והמיעוט, שרובו מוסלמי, מעצימה את המתח, ולפעמים משתמשים בדת כדי ללבות את הסכסוך.", "והרביעי: מתח וחשש הדדי. יהודים חוששים לנאמנות הערבים, וערבים חוששים מפגיעה ומקיפוח. לצד אלה יש גורמים משניים, כמו פערים כלכליים, שהם גם ביטויים של השסע.", "השסע הלאומי חופף גם לשסע הכלכלי־חברתי: רוב האזרחים הערבים נמצאים בשכבות הכלכליות הנמוכות.", "כפי שראינו, שסעים חופפים מחריפים את המתח בין הקבוצות.", "דוגמה קשה לביטוי של השסע היא אירועי אוקטובר 2000: הפגנות והתנגשויות אלימות, שבהן נהרגו 13 אזרחים ערבים ואזרח יהודי.", "ועדת החקירה, ועדת אור, כתבה שחיי השכנות של יהודים וערבים הם עובדה קיומית, ושהאפשרות היחידה היא קיום יחדיו מתוך כבוד הדדי, אף שאינו מושג בנקל.", "בסרטון הבא נכיר את הדרכים להתמודד עם השסע, ולחיות יחד."]}, {"id": "v4", "file": "v4.mp4", "duration": 110, "transcript": ["איך חיים יחד למרות השסע? בסרטון הזה נכיר את הדרכים להתמודד עם השסע הלאומי.", "המדינה מתמודדת עם השסע בכמה דרכים. חינוך של כל המגזרים לסובלנות ולקבלת האחר, במדינה יהודית ודמוקרטית.", "הקפדה על זכויות הפרט ועל זכויות תרבותיות, כמו מערכת חינוך בשפה הערבית.", "קידום ייצוג הולם של ערבים בשירות המדינה ובחברות הממשלתיות.", "העדפה מתקנת, והקצאת משאבים מיוחדים לצמצום פערים.", "ושיטת בחירות יחסית, שמאפשרת לקבוצות השונות ייצוג בכנסת.", "גם החברה האזרחית פועלת לחיים משותפים: בארגוני עובדים, באגודות ספורט ובתנועות נוער משותפות,", "בעמותות שפועלות לשוויון אזרחי ולחיים משותפים,", "ובבתי ספר דו־לשוניים ובמפגשים בין יהודים לערבים.", "חיים משותפים הם היכולת של קבוצות שונות לחיות יחד, למרות השסע.", "זה דורש הסכמות על כללי המשחק ועל ערכים משותפים,", "פשרות, שבהן כל צד מוותר על חלק מהדרישות שלו,", "וצמצום המחלוקות: שוויון אזרחי, הכרה בזהות של כל קבוצה, ושותפות.", "בבגרות, כשמציגים את השסע הלאומי, כתבו שהוא מתח בין יהודים לערבים, הדגימו שתי סיבות, ודרך אחת שבה הוא מתבטא.", "כשמציגים דרך התמודדות, הסבירו איך היא מצמצמת את השסע.", "והנושא מתאים גם לשאלת עמדה, למשל: האם להטיל שירות אזרחי על אזרחים ערבים? בהצלחה!"]}];
+const GLOSS_PTS = {"שסע חברתי": [["מה?", "**קווי גבול** שחוצים את החברה ומחלקים אותה ל**מחנות** – ויש ביניהם מתח. זו מחלוקת **עמוקה ומתמשכת**.", false], ["מתי?", "נוצר כשיש **מחלוקת על נושאים עקרוניים** בין קבוצות שנאבקות על הייחוד, האינטרסים והשקפות העולם שלהן.", false], ["", "הקבוצות **מודעות לשוני** ביניהן.", false], ["", "שסעים עלולים **לסכן את הדמוקרטיה** – כי הם יכולים ליצור קרע בחברה.", false], ["", "שסעים עלולים לפגוע גם ב**לכידות החברתית**.", false], ["", "בישראל יש 5 שסעים מרכזיים. במיקוד – רק **השסע הלאומי**.", false]], "הערבים בישראל": [["מה?", "**המיעוט הגדול ביותר** בישראל – כ־17% מהאוכלוסייה (לפי ספר הלימוד).", false], ["מי?", "רובם מוסלמים (גם בדואים), ומיעוטם נוצרים.", false], ["", "רובם מזדהים עם **האומה הערבית**, ורבים גם **כפלסטינים**.", false], ["", "חלק מהנוצרים מגדירים את עצמם **ארמים**, ולא ערבים.", false], ["", "רובם גרים בגליל, בנגב וב״משולש״.", false]], "הדרוזים": [["מה?", "קבוצה **דתית־אתנית** מיוחדת. השפה שלהם ערבית – אבל **רובם לא מגדירים את עצמם ערבים**.", false], ["", "הדת שלהם **סודית**, והיא לא מקבלת מאמינים חדשים.", false], ["", "גרים בעיקר בגליל ובכרמל.", false], ["", "יש קהילה גם בצפון **רמת הגולן**.", false], ["", "רובם מזדהים עם המדינה – הגברים משרתים בצה״ל (״ברית דמים״).", false], ["מתי?", "מאז **1956** חל עליהם **גיוס חובה** לצה״ל, והם משתלבים בצבא ובשירות המדינה.", false]], "הצ׳רקסים": [["מה?", "קבוצה אתנית מוסלמית קטנה מהקווקז – לא ערבים.", false], ["", "הם מוסלמים **סונים**.", false], ["", "גרים בשני כפרים בגליל.", false], ["", "הכפרים: **כפר כמא וריחאניה**.", false], ["", "שומרים על השפה והתרבות; הגברים משרתים בצה״ל.", false], ["", "השפה שלהם **לא ערבית**, והם **מזדהים עם המדינה**.", false]], "השסע הלאומי": [["מה?", "מתח ופיצול בין יהודים לערבים בישראל.", false], ["מדוע?", "סיבות (תנו 2): היסטוריות, דתיות, חברתיות, פוליטיות.", false], ["", "ביטוי (תנו 1): עוינות, מתחים, אפליה.", false]], "הגורמים לשסע הלאומי": [["מדוע?", "הסכסוך היהודי־ערבי והישראלי־פלסטיני.", false], ["", "ישראל מדינה יהודית – ערבים רבים מתקשים להזדהות.", false], ["", "הבדלי דת.", false], ["", "פחד ומתח הדדי.", false]], "דרכי התמודדות עם השסע הלאומי": [["מה?", "לחיות יחד למרות השסע – להגיע להסכמות ופשרות.", false], ["מדוע?", "המטרה: לצמצם את **המתחים** בין הקבוצות, ולאפשר לכולן לחיות יחד ב**שותפות אזרחית** ובכבוד הדדי.", false], ["", "דרכים:", false], ["", "חינוך לסובלנות.", true], ["", "שמירה על זכויות.", true], ["", "מספיק עובדים מכל קבוצה במשרות ציבוריות (ייצוג הולם).", true], ["", "העדפה מתקנת.", true], ["", "שיטת בחירות יחסית.", true], ["", "האחריות היא גם של **המדינה** (חוקים ומדיניות) וגם של **האזרחים** (סובלנות ודיאלוג).", false]]};
+/* Content of the "השסע הלאומי" self-study unit.
+   Concepts: curriculum + exam focus תשפ"ז (topic 8: the national cleavage, the groups, ways of coping – the challenge of living together).
+   Definitions: textbook "להיות אזרחים בישראל" ch. 9 and 37; rubric 2019 p. 8. */
+
+const UNIT = {
+  title: "השסע הלאומי",
+  sub: "אתגר החיים המשותפים בחברה הישראלית · יחידת לימוד עצמי באזרחות",
+  intro: [
+    "בישראל חיים יחד רוב יהודי ומיעוט ערבי, לצד הדרוזים והצ׳רקסים. ביחידה הזו תלמדו מהו שסע, מי הקבוצות בחברה הישראלית, מהו השסע הלאומי – ואיך אפשר לחיות יחד למרות המחלוקות.",
+    "בכל שיעור יש סרטון קצר, מצגת ושאלות לבדיקה עצמית. בסוף תמצאו סיכום, לומדה ובוחן מסכם.",
+    "החומר מבוסס על ספר הלימוד ״להיות אזרחים בישראל״ (פרקים ט׳ ול״ז) ועל מחוון מושגי היסוד."
+  ],
+  goals: [
+    "להסביר מהו שסע ולהבחין בין שסעים חופפים לשסעים צולבים.",
+    "להציג את קבוצות המיעוט בישראל: ערבים, דרוזים וצ׳רקסים.",
+    "להציג את השסע הלאומי: הגדרה, סיבות וביטויים.",
+    "להציג דרכים להתמודדות עם השסע ולהסביר את אתגר החיים המשותפים."
+  ]
+};
+
+const LESSONS = [
+ { id: "l1", num: 1, title: "מהו שסע?", video: "v1", time: "20 דקות",
+   goals: ["להבחין בין מחלוקת לבין שסע", "להכיר את חמשת השסעים בחברה הישראלית", "להבחין בין שסעים חופפים לצולבים"],
+   deck: [
+    { k: "title", t: "מהו שסע?", s: "מחלוקת, שסע ושסעים בחברה הישראלית", icon: "crack" },
+    { k: "pts", t: "מחלוקת או שסע?", icon: "scale", items: ["ריבוי קבוצות ועמדות יכול לתרום לדמוקרטיה", "רוב המחלוקות נפתרות במשא ומתן ובפשרה", "כשיש זרות, ניכור ואין הסכמה על ערכים בסיסיים – עלול להיווצר שסע"] },
+    { k: "def", t: "שסע חברתי", icon: "crack", items: ["קו גבול חברתי שחוצה את החברה ומחלק אותה למחנות שיש ביניהם מתח", "מחלוקת עמוקה ומתמשכת על נושאים עקרוניים ומרכזיים", "הקבוצות נאבקות לשמור על ייחודן, על האינטרסים ועל השקפותיהן – ועלולות לסכן את הלכידות"] },
+    { k: "pts", t: "חמישה שסעים בישראל", icon: "people", items: ["לאומי – בין הרוב היהודי למיעוט הערבי", "דתי – בין יהודים דתיים לחילונים", "אידיאולוגי־מדיני – בין ״ימין״ ל״שמאל״", "כלכלי־חברתי – בין עשירים לעניים", "עדתי – בין ״אשכנזים״ ל״מזרחים״"] },
+    { k: "two", t: "שסעים חופפים וצולבים", a: { h: "חופפים", items: ["אותן קבוצות באותו צד בכמה שסעים", "קשה לראות את עמדת הצד השני", "מקצין עמדות ומחריף עוינות"] }, b: { h: "צולבים", items: ["יריב בשסע אחד הוא שותף בשסע אחר", "נאמנויות רב־קבוצתיות מגבירות סובלנות", "ממתן מתחים ומחזק את הלכידות"] } },
+    { k: "pts", t: "מ״כור ההיתוך״ לרב־תרבותיות", icon: "history", items: ["עם קום המדינה – ״כור ההיתוך״: לעצב תרבות ישראלית אחת ליהודים", "המדיניות לא הופנתה כלפי המיעוטים שאינם יהודים", "היום – הכרה בפלורליזם ובזכותן של קבוצות לשמור על ייחודן"] }
+   ],
+   check: [
+    { q: "מהו שסע חברתי?", o: ["ויכוח קצר בין שני אנשים על נושא פוליטי", "מחלוקת עמוקה ומתמשכת שמחלקת את החברה למחנות", "החלטה של הממשלה שלא כל האזרחים מסכימים איתה", "כל התשובות נכונות"], a: 1, ex: "שסע הוא קו גבול שחוצה את החברה, ויש בין המחנות מתח." },
+    { q: "מה ההשפעה של שסעים צולבים?", o: ["הם מקצינים עמדות ומחריפים עוינות", "הם ממתנים מתחים ומחזקים את הלכידות", "הם מבטלים את השסע הלאומי ואת השסע הדתי לחלוטין", "אין להם השפעה על החברה"], a: 1, ex: "כשיריב בשסע אחד הוא שותף בשסע אחר, קל יותר להבין את הצד השני." },
+    { q: "איזה מן הבאים הוא השסע הלאומי?", o: ["בין דתיים לחילונים", "בין הרוב היהודי למיעוט הערבי", "בין עשירים לעניים בחברה", "בין ״ימין״ ל״שמאל״ בפוליטיקה"], a: 1, ex: "השסע הלאומי הוא בין האזרחים היהודים לאזרחים הערבים." }
+   ] },
+
+ { id: "l2", num: 2, title: "הקבוצות בחברה הישראלית", video: "v2", time: "20 דקות",
+   goals: ["להציג את הערבים בישראל ואת הקבוצות שבתוכם", "להציג את הדרוזים ואת הצ׳רקסים", "להבין את המגמות בחברה הערבית"],
+   deck: [
+    { k: "title", t: "קבוצות המיעוט בישראל", s: "ערבים, דרוזים וצ׳רקסים", icon: "people" },
+    { k: "def", t: "הערבים בישראל", icon: "people", items: ["קבוצת המיעוט הגדולה בישראל", "רובם מוסלמים (ובהם הבדואים, בנגב ובגליל); מיעוטם נוצרים – וחלק מהנוצרים מזהים את עצמם כארמים", "רובם מזדהים עם האומה הערבית, וחלק גדול גם כפלסטינים; לרבים בני משפחה במדינות ערב"] },
+    { k: "pts", t: "איפה הם גרים?", icon: "flag", items: ["בגליל, בנגב וב״משולש״ (טייבה, טירה, אום אל־פחם)", "בערים מעורבות: עכו, לוד, יפו", "ובערים נפרדות: נצרת, סח׳נין, רהט"] },
+    { k: "two", t: "שתי מגמות בחברה הערבית", a: { h: "השתלבות", items: ["בכלכלה, בהשכלה הגבוהה ובשירות הציבורי", "מודרניזציה ועיור"] }, b: { h: "בידול", items: ["הדגשת הזהות הלאומית הפלסטינית", "הזדהות עם המאבק הפלסטיני"] } },
+    { k: "def", t: "הדרוזים", icon: "flag", items: ["עדה ייחודית עם דת סודית, שאינה מקבלת מאמינים חדשים; שפתם ערבית, אך רובם אינם מזהים את עצמם כערבים", "גרים בעיקר בכפרים בגליל ובכרמל; בצפון רמת הגולן רבים רואים את זהותם כסורית", "מאז 1956 – גיוס חובה לצה״ל; משתלבים בצבא ובשירות המדינה"] },
+    { k: "def", t: "הצ׳רקסים", icon: "flag", items: ["קהילה קטנה בשני כפרים בגליל: כפר כמא וריחאניה", "מוסלמים סונים שמוצאם בהרי הקווקז; שפתם אינה ערבית והם אינם רואים בעצמם ערבים", "מזדהים עם המדינה ומשרתים שירות חובה בצה״ל"] }
+   ],
+   check: [
+    { q: "מה נכון לגבי הדרוזים בישראל?", o: ["שפתם ערבית, אך רובם אינם מזהים את עצמם כערבים", "הם פטורים משירות בצה״ל", "הם גרים בעיקר בערים הגדולות במרכז, ורובם פטורים משירות בצה״ל", "כל התשובות נכונות"], a: 0, ex: "מאז 1956 חל על הדרוזים גיוס חובה; הם גרים בעיקר בגליל ובכרמל." },
+    { q: "מה מאפיין את הצ׳רקסים?", o: ["הם הקבוצה הגדולה ביותר בקרב המיעוטים בישראל", "הם מוסלמים שמוצאם בקווקז ושפתם אינה ערבית", "הם נוצרים שמזהים את עצמם כארמים", "הם גרים בעיקר בערים המעורבות במרכז הארץ"], a: 1, ex: "הם גרים בכפר כמא ובריחאניה ומשרתים בצה״ל." },
+    { q: "מהן שתי המגמות בחברה הערבית בישראל?", o: ["השתלבות במדינה לצד בידול והזדהות עם המאבק הפלסטיני", "רק השתלבות מלאה בחברה הישראלית בכל התחומים, בלי שום בידול", "רק בידול וניתוק מלא מהמדינה ומהחברה", "עלייה לארצות ערב והגירה מישראל"], a: 0, ex: "שתי המגמות מתקיימות במקביל." }
+   ] },
+
+ { id: "l3", num: 3, title: "השסע הלאומי", video: "v3", time: "20 דקות",
+   goals: ["להציג את השסע הלאומי על פי ההגדרה", "להציג את ארבעת הגורמים העיקריים לשסע", "להכיר גורמים משניים וביטויים של השסע"],
+   deck: [
+    { k: "title", t: "השסע הלאומי", s: "בין האזרחים היהודים לאזרחים הערבים", icon: "crack" },
+    { k: "def", t: "ההגדרה", icon: "book", items: ["מתח, פיצול וחיכוך בין יהודים לערבים בישראל (בתוך קווי 1967)", "נובע מסיבות היסטוריות, דתיות, חברתיות ופוליטיות (יש להדגים שתיים)", "מתבטא בעוינות הדדית, במתחים ובאפליה (יש להדגים אחת)"] },
+    { k: "pts", t: "ארבעת הגורמים העיקריים לשסע", icon: "history", items: ["הסכסוך היהודי־ערבי והישראלי־פלסטיני – על הארץ, עם מדינות ערב ועם הפלסטינים", "זהותה של ישראל כמדינה יהודית – ערבים רבים אינם רואים בה ״מדינתם״", "הגורם הדתי – אמונה שונה (יהודים מול רוב מוסלמי) שמעצימה את המתח", "מתח וחשש הדדי – חשד בנאמנות מול חשש מפגיעה ומקיפוח"] },
+    { k: "pts", t: "גורמים משניים – שהם גם ביטויים", icon: "alert", items: ["פערים כלכליים וחברתיים ותחושת קיפוח", "מחלוקות על קרקעות, תכנון ובנייה", "השסע הלאומי חופף לשסע הכלכלי – וכך מחריף"] },
+    { k: "pts", t: "ביטויים של השסע", icon: "alert", items: ["עוינות וחשדנות הדדית; מעט חברות בין יהודים לערבים", "תחושת אפליה וקיפוח בתקציבים, בקרקעות ובתעסוקה", "אירועים אלימים – למשל אירועי אוקטובר 2000"] },
+    { k: "pts", t: "ועדת אור (2003)", icon: "doc", items: ["ועדת חקירה ממלכתית לאירועי אוקטובר 2000", "חיי השכנות של יהודים וערבים הם ״עובדה קיומית״", "האפשרות היחידה: קיום יחדיו מתוך כבוד הדדי – ״אינו מושג בנקל״"] }
+   ],
+   check: [
+    { q: "מהו השסע הלאומי?", o: ["מתח, פיצול וחיכוך בין יהודים לערבים בישראל", "מחלוקת בין דתיים לחילונים על אופי השבת", "ויכוח בין עשירים לעניים על חלוקת התקציב ועל גובה המסים", "כל התשובות נכונות"], a: 0, ex: "השסע בין האזרחים היהודים לאזרחים הערבים במדינת ישראל." },
+    { q: "איזו מן הבאות היא סיבה היסטורית לשסע הלאומי?", o: ["הסכסוך היהודי־ערבי על ארץ ישראל", "ריבוי המפלגות הקטנות בכנסת", "המחלוקת על תחבורה ציבורית בשבת", "שיטת הבחירות הארצית, היחסית והרשימתית"], a: 0, ex: "הסכסוך החל בסוף המאה ה־19, והגיע לשיאו ב־1948." },
+    { q: "למה השסע הלאומי נחשב שסע חופף?", o: ["כי אין קשר בין הלאום למצב הכלכלי", "כי רוב האזרחים הערבים נמצאים גם בשכבות הכלכליות הנמוכות", "כי כל היהודים והערבים מסכימים על הכול, ולכן אין ביניהם שום מתח", "כי הוא קיים רק בערים המעורבות"], a: 1, ex: "השסע הלאומי חופף לשסע הכלכלי־חברתי, וזה מחריף את המתח." }
+   ] },
+
+ { id: "l4", num: 4, title: "אתגר החיים המשותפים", video: "v4", time: "25 דקות",
+   goals: ["להציג את דרכי ההתמודדות של המדינה עם השסע", "להכיר את פעולות החברה האזרחית", "להסביר מהם חיים משותפים: הסכמות, פשרות וצמצום מחלוקות"],
+   deck: [
+    { k: "title", t: "אתגר החיים המשותפים", s: "איך חיים יחד למרות השסע?", icon: "people" },
+    { k: "def", t: "דרכי ההתמודדות של המדינה", icon: "shield", items: ["חינוך כל המגזרים לסובלנות ולקבלת האחר במדינה יהודית ודמוקרטית", "הקפדה על זכויות הפרט ועל זכויות תרבותיות (שפה, חינוך, דת)", "ייצוג הולם בשירות המדינה ובחברות הממשלתיות", "העדפה מתקנת והקצאת משאבים מיוחדים", "שיטת בחירות יחסית – ייצוג בכנסת לכל הקבוצות"] },
+    { k: "pts", t: "החברה האזרחית", icon: "people", items: ["ארגוני עובדים, אגודות ספורט ותנועות נוער משותפים", "עמותות לחיים משותפים ולשוויון אזרחי (למשל: יד ביד, גבעת חביבה, סיכוי)", "בתי ספר דו־לשוניים ומפגשים בין יהודים לערבים"] },
+    { k: "def", t: "חיים משותפים", icon: "scale", items: ["היכולת של קבוצות שונות לחיות יחד למרות השסע", "הסכמות – על כללי המשחק ועל ערכים משותפים; פשרות – כל צד מוותר על חלק מדרישותיו", "צמצום מחלוקות – שוויון אזרחי, הכרה בזהות של כל קבוצה ושותפות"] },
+    { k: "two", t: "דוגמה לוויכוח: שירות אזרחי", a: { h: "בעד", items: ["שוויון בחובות לצד שוויון בזכויות", "תורם לקהילה ולהשתלבות בחברה"] }, b: { h: "נגד", items: ["חלק מהציבור הערבי רואה בו כפייה של זהות", "יש לתקן קודם את הפערים בזכויות ובמשאבים"] } }
+   ],
+   check: [
+    { q: "איזו מן הבאות היא דרך התמודדות של המדינה עם השסע הלאומי?", o: ["ביטול מערכת החינוך בשפה הערבית והחלפתה בחינוך בעברית בלבד", "קידום ייצוג הולם של ערבים בשירות המדינה", "הפסקת הבחירות בשיטה היחסית", "כל התשובות נכונות"], a: 1, ex: "ייצוג הולם מגביר שותפות ומצמצם קיפוח." },
+    { q: "איך שיטת הבחירות היחסית עוזרת להתמודד עם השסע?", o: ["היא מונעת ממפלגות ערביות להתמודד בבחירות", "היא מאפשרת לקבוצות השונות ייצוג בכנסת", "היא מבטלת את הצורך בקואליציה", "היא קובעת מכסה קבועה של חברי כנסת יהודים"], a: 1, ex: "ייצוג בכנסת נותן לכל קבוצה קול בקבלת ההחלטות." },
+    { q: "מה דרוש לחיים משותפים?", o: ["שכל קבוצה תוותר על זהותה", "הסכמות, פשרות וצמצום מחלוקות", "הפרדה מלאה בין הקבוצות", "שהמיעוט יקבל תמיד את עמדת הרוב בלי ויכוח"], a: 1, ex: "חיים משותפים אינם ביטול הזהות, אלא שותפות למרות השונות." }
+   ] }
+];
+
+const GLOSSARY = [
+ { group: "שסעים", term: "שסע חברתי", src: "ספר הלימוד, עמ׳ 459–461",
+   def: "שסע חברתי הוא קו גבול שחוצה את החברה ומחלק אותה למחנות שיש ביניהם מתח. הוא נוצר כשיש מחלוקת עמוקה ומתמשכת בין קבוצות על נושאים עקרוניים ומרכזיים, והקבוצות מודעות לשונות ביניהן ונאבקות לשמור על ייחודן, על האינטרסים ועל השקפות העולם שלהן. שסעים עלולים לפגוע בלכידות החברתית ואף לסכן את יציבותה של חברה דמוקרטית.",
+   m: { "מה": "מחלוקת עמוקה שמחלקת את החברה למחנות.", "מדוע": "זרות, ניכור וחוסר הסכמה על ערכים בסיסיים.", "מתי": "כשמחלוקת אינה נפתרת במשא ומתן ובפשרה.", "מאיפה": "מהבדלים בלאום, בדת, באידיאולוגיה, במעמד ובעדה.", "מי": "קבוצות בחברה – בישראל חמישה שסעים מרכזיים." } },
+ { term: "שסעים חופפים וצולבים (מושג רקע)", src: "ספר הלימוד, עמ׳ 462",
+   def: "שסעים חופפים נוצרים כשאותן קבוצות נמצאות באותו צד בכמה שסעים – למשל קבוצה לאומית שהיא גם הענייה בחברה. מצב כזה מקשה לראות את עמדת הצד השני, מקצין עמדות ומחריף את העוינות. בשסעים צולבים, יריב בשסע אחד הוא שותף בשסע אחר, ולכן הנאמנויות הרב־קבוצתיות ממתנות מתחים, מגבירות סובלנות ומחזקות את הלכידות.",
+   m: { "מה": "חופפים – אותן קבוצות באותו צד; צולבים – קבוצות מעורבות.", "מדוע": "ההבדל משפיע על עוצמת המתח בחברה.", "מתי": "כשבודקים את הקשר בין שסעים שונים.", "מאיפה": "מהתאמה (או חוסר התאמה) בין לאום, מעמד, דת ועמדות.", "מי": "כל הקבוצות בחברה." } },
+
+ { group: "הקבוצות", term: "הערבים בישראל", src: "ספר הלימוד, פרק ט׳; מחוון 2017, עמ׳ 8",
+   def: "הערבים הם קבוצת המיעוט הגדולה בישראל. רובם מוסלמים – ובהם הבדואים, שגרים בעיקר בנגב ובגליל – ומיעוטם נוצרים, וחלק מהנוצרים מזהים את עצמם כארמים ולא כערבים. רוב הערבים בישראל מזהים את עצמם כחלק מהאומה הערבית, וחלק גדול גם כפלסטינים, ולרבים יש בני משפחה במדינות ערב. בחברה הערבית יש מגמות של השתלבות במדינה ובחברה, לצד מגמות של בידול והזדהות עם המאבק הפלסטיני.",
+   m: { "מה": "קבוצת המיעוט הגדולה בישראל.", "מדוע": "במלחמת 1948 הפכו הערבים בארץ מרוב למיעוט במדינה.", "מתי": "מאז קום המדינה.", "מאיפה": "גרים בגליל, בנגב, במשולש ובערים מעורבות.", "מי": "מוסלמים (ובהם בדואים) ונוצרים." } },
+ { term: "הדרוזים", src: "ספר הלימוד, עמ׳ 108–109",
+   def: "הדרוזים הם עדה ייחודית בעלת דת סודית, שאינה מקבלת מאמינים חדשים. שפתם ערבית, אך רובם אינם מזהים את עצמם כערבים. הם גרים בעיקר בכפרים בגליל ובכרמל, ויש קהילה גם בצפון רמת הגולן, שבה רבים רואים את זהותם כסורית. מאז 1956 חל על הדרוזים גיוס חובה לצה״ל, והם משתלבים בצבא ובשירות המדינה.",
+   m: { "מה": "עדה ייחודית דוברת ערבית.", "מדוע": "ברית עם המדינה – גיוס חובה ושילוב בשירות המדינה.", "מתי": "גיוס חובה מאז 1956.", "מאיפה": "כפרים בגליל, בכרמל ובצפון רמת הגולן.", "מי": "בני העדה הדרוזית." } },
+ { term: "הצ׳רקסים", src: "ספר הלימוד, עמ׳ 110",
+   def: "הצ׳רקסים הם קהילה קטנה שחיה בשני כפרים בגליל – כפר כמא וריחאניה. הם מוסלמים סונים שמוצאם בהרי הקווקז, שפתם אינה ערבית, והם אינם רואים בעצמם ערבים. כמו הדרוזים, הצ׳רקסים מזדהים עם מדינת ישראל ומשרתים שירות חובה בצה״ל.",
+   m: { "מה": "מיעוט מוסלמי שאינו ערבי.", "מדוע": "בחרו להזדהות עם המדינה ולשרת בצה״ל.", "מתי": "מאז קום המדינה.", "מאיפה": "מוצאם בקווקז; גרים בכפר כמא ובריחאניה.", "מי": "הקהילה הצ׳רקסית." } },
+
+ { group: "השסע הלאומי והתמודדות", term: "השסע הלאומי", src: "ספר הלימוד, עמ׳ 463–482; מחוון 2019, עמ׳ 8",
+   def: "השסע הלאומי הוא מתח, פיצול וחיכוך בין יהודים לערבים בישראל, בתוך קווי 1967. הוא נובע מסיבות היסטוריות – הסכסוך על ארץ ישראל מאז סוף המאה ה־19 – ומסיבות דתיות, חברתיות ופוליטיות, כמו המחלוקת על זהותה היהודית של המדינה והפערים הכלכליים. השסע מתבטא בעוינות הדדית, במתחים ובאפליה, ובמקרים קשים גם באלימות, כמו באירועי אוקטובר 2000.",
+   m: { "מה": "מתח וחיכוך בין יהודים לערבים בישראל.", "מדוע": "סיבות היסטוריות, דתיות, חברתיות ופוליטיות.", "מתי": "מאז תחילת ההתיישבות הציונית ועד היום.", "מאיפה": "הסכסוך היהודי־ערבי והמחלוקת על אופי המדינה.", "מי": "האזרחים היהודים והאזרחים הערבים." } },
+ { term: "הגורמים לשסע הלאומי", src: "ספר הלימוד, עמ׳ 464–471",
+   def: "ארבעה גורמים עיקריים יוצרים ומשמרים את השסע בין יהודים לערבים אזרחי ישראל. הראשון הוא הסכסוך היהודי־ערבי והישראלי־פלסטיני – הוויכוח על זכות היהודים לבית לאומי בארץ, הסכסוך עם מדינות ערב והמאבק עם הארגונים הפלסטיניים; השני הוא זהותה של ישראל כמדינה יהודית, שבה ערבים רבים אינם חשים שהמדינה היא גם שלהם. השלישי הוא הגורם הדתי – אמונה שונה של הרוב היהודי והמיעוט שרובו מוסלמי, שלעיתים משמשת ללבות את הסכסוך; והרביעי הוא מתח וחשש הדדי: יהודים חוששים לנאמנות הערבים, וערבים חוששים מפגיעה ומקיפוח. לצדם יש גורמים משניים, שהם גם ביטויים של השסע – כמו פערים כלכליים, תחושת אפליה ומחלוקות על קרקעות.",
+   m: { "מה": "הסיבות שיוצרות ומשמרות את השסע הלאומי.", "מדוע": "כדי להבין למה השסע עמוק ומתמשך.", "מתי": "מאז סוף המאה ה־19 ועד היום.", "מאיפה": "מהסכסוך על הארץ, מזהות המדינה, מהדת ומהחשש ההדדי.", "מי": "יהודים וערבים אזרחי ישראל." } },
+ { term: "דרכי התמודדות עם השסע הלאומי", src: "ספר הלימוד, עמ׳ 462, 481–482; מחוון 2019, עמ׳ 8",
+   def: "המדינה מתמודדת עם השסע הלאומי בכמה דרכים: היא מחנכת את כל המגזרים לסובלנות ולקבלת האחר, במסגרת מדינה יהודית ודמוקרטית; מקפידה על זכויות הפרט ועל זכויות תרבותיות; מקדמת ייצוג הולם של המיעוטים בשירות המדינה ובחברות ממשלתיות; נוקטת העדפה מתקנת ומקצה לכך משאבים מיוחדים; ומקיימת בחירות בשיטה יחסית, כך שגם קבוצות מיעוט מיוצגות בכנסת. מטרתן של דרכים אלה היא לצמצם את המתח ואת הפערים, ולחזק את תחושת השותפות של המיעוטים במדינה. גם החברה האזרחית פועלת לצמצום השסע – בארגונים משותפים, בתנועות נוער, באגודות ספורט ובבתי ספר דו־לשוניים.",
+   m: { "מה": "פעולות לצמצום המתח ולחיזוק השותפות.", "מדוע": "כדי לשמור על הלכידות ועל יציבות הדמוקרטיה.", "מתי": "באופן מתמשך – בחינוך, בתעסוקה ובתקציבים.", "מאיפה": "מדיניות המדינה ופעולות החברה האזרחית.", "מי": "המדינה, עמותות, ארגונים משותפים והאזרחים." } },
+ { term: "חיים משותפים", src: "ספר הלימוד, פרק ל״ז; מיקוד תשפ״ז",
+   def: "חיים משותפים הם היכולת של קבוצות שונות לחיות יחד למרות השסע. הם דורשים הסכמות על כללי המשחק ועל ערכים משותפים, פשרות שבהן כל צד מוותר על חלק מדרישותיו, וצמצום המחלוקות באמצעות שוויון אזרחי, הכרה בזהות של כל קבוצה ושותפות. לפי ועדת אור, חיי השכנות של יהודים וערבים הם עובדה קיומית, והאפשרות היחידה היא קיום יחדיו מתוך כבוד הדדי.",
+   m: { "מה": "קיום יחדיו למרות השונות והמחלוקות.", "מדוע": "חיי השכנות הם עובדה; האלטרנטיבה היא החרפת המתח.", "מתי": "בכל תחומי החיים – חינוך, עבודה, פוליטיקה.", "מאיפה": "הסכמות, פשרות וצמצום מחלוקות.", "מי": "כל הקבוצות בחברה הישראלית." } }
+];
+
+const SUMMARY = {
+  title: "סיכום: השסע הלאומי ואתגר החיים המשותפים",
+  compare: [
+   { title: "קבוצות המיעוט – השוואה", head: ["", "ערבים", "דרוזים", "צ׳רקסים"],
+     rows: [["דת", "רובם מוסלמים (ובהם בדואים); מיעוטם נוצרים", "דת דרוזית סודית", "מוסלמים סונים"],
+            ["שפה", "ערבית", "ערבית", "צ׳רקסית (לא ערבית)"],
+            ["זהות", "רובם – חלק מהאומה הערבית; רבים גם פלסטינים", "רובם אינם מזהים את עצמם כערבים", "אינם רואים בעצמם ערבים"],
+            ["שירות בצה״ל", "אין חובה (יש מתנדבים, בעיקר בדואים)", "גיוס חובה מאז 1956", "שירות חובה"],
+            ["מגורים", "גליל, נגב, משולש, ערים מעורבות", "גליל, כרמל, צפון רמת הגולן", "כפר כמא וריחאניה"]] },
+   { title: "השסע הלאומי בקצרה", head: ["", "מה כותבים בבגרות"],
+     rows: [["הגדרה", "מתח, פיצול וחיכוך בין יהודים לערבים בישראל"],
+            ["סיבות (שתיים)", "היסטוריות, דתיות, חברתיות, פוליטיות"],
+            ["ביטוי (אחד)", "עוינות הדדית, מתחים, אפליה"],
+            ["דרכי התמודדות", "חינוך לסובלנות; זכויות פרט ותרבות; ייצוג הולם; העדפה מתקנת; שיטת בחירות יחסית"]] }
+  ]
+};
+
+const ACTIVITIES = [
+ { type: "choice", title: "איזה גורם לשסע?", intro: "לכל דוגמה – בחרו את הגורם העיקרי לשסע הלאומי שבא בה לידי ביטוי.",
+   opts: [["k", "הסכסוך"], ["z", "זהות המדינה כיהודית"], ["d", "הגורם הדתי"], ["h", "מתח וחשש הדדי"]],
+   items: [
+    { t: "״ההמנון מדבר על ׳נפש יהודי הומייה׳ – איך אני, כאזרח ערבי, אמור להזדהות איתו?״", a: "z", ex: "סמלי המדינה מבטאים את אופייה היהודי." },
+    { t: "מחלוקת על הר הבית ועל המקומות הקדושים מציתה מתח בין יהודים לערבים בערים מעורבות.", a: "d", ex: "אמונה שונה ומקומות קדושים – הגורם הדתי." },
+    { t: "בכל סבב לחימה בעזה גובר המתח בין שכנים יהודים וערבים בערים המעורבות.", a: "k", ex: "הסכסוך הישראלי־פלסטיני מזין את השסע בתוך המדינה." },
+    { t: "״בשעת מבחן, הם יתמכו בצד השני״ – אמר תושב יהודי על שכניו הערבים.", a: "h", ex: "חשד בנאמנות – מתח וחשש הדדי." }
+   ] },
+
+ { type: "choice", title: "איזה שסע?", intro: "לכל מקרה – לאיזה שסע הוא שייך?",
+   opts: [["l", "לאומי"], ["d", "דתי"], ["i", "אידיאולוגי־מדיני"], ["k", "כלכלי־חברתי"], ["e", "עדתי"]],
+   items: [
+    { t: "ויכוח על פתיחת מרכזי קניות בשבת.", a: "d", ex: "יחסי דת ומדינה – השסע הדתי." },
+    { t: "טענה של ראש מועצה ערבית שהיישוב מקבל פחות תקציב מיישוב יהודי שכן.", a: "l", ex: "תחושת קיפוח בין יהודים לערבים – השסע הלאומי." },
+    { t: "מחלוקת על פינוי יישובים במסגרת הסכם מדיני.", a: "i", ex: "ימין ושמאל – השסע האידיאולוגי־מדיני." },
+    { t: "ויכוח על העלאת מסים לבעלי הון כדי לממן קצבאות.", a: "k", ex: "חלוקת משאבים – השסע הכלכלי־חברתי." },
+    { t: "טענה שיוצאי ארצות האסלאם מיוצגים פחות במשרות בכירות.", a: "e", ex: "אשכנזים ומזרחים – השסע העדתי." }
+   ] },
+ { type: "choice", title: "על איזו קבוצה מדובר?", intro: "לכל תיאור – בחרו את הקבוצה.",
+   opts: [["a", "ערבים"], ["d", "דרוזים"], ["c", "צ׳רקסים"]],
+   items: [
+    { t: "דתם סודית ואינה מקבלת מאמינים חדשים.", a: "d", ex: "הדת הדרוזית." },
+    { t: "מוצאם בהרי הקווקז, ושפתם אינה ערבית.", a: "c", ex: "הצ׳רקסים." },
+    { t: "רובם מזהים את עצמם כחלק מהאומה הערבית, וחלק גדול גם כפלסטינים.", a: "a", ex: "הערבים בישראל." },
+    { t: "גיוס חובה לצה״ל מאז 1956.", a: "d", ex: "הדרוזים." },
+    { t: "כוללים מוסלמים, ובהם בדואים, ונוצרים.", a: "a", ex: "הערבים בישראל." }
+   ] },
+ { type: "choice", title: "ממתן או מחריף?", intro: "האם הפעולה עשויה למתן את השסע הלאומי או להחריף אותו?",
+   opts: [["m", "ממתנת"], ["h", "מחריפה"]],
+   items: [
+    { t: "קבוצת כדורגל משותפת לנוער יהודי וערבי.", a: "m", ex: "פעילות משותפת מקרבת בין הקבוצות." },
+    { t: "חברה פרטית שמסרבת לקבל לעבודה מועמדים ערבים.", a: "h", ex: "אפליה מגבירה את תחושת הקיפוח." },
+    { t: "חובה לתלמידים יהודים ללמוד ערבית.", a: "m", ex: "היכרות עם השפה והתרבות של האחר." },
+    { t: "יעד ממשלתי לייצוג הולם של ערבים בשירות המדינה.", a: "m", ex: "ייצוג הולם מגביר שותפות." },
+    { t: "הסתה ברשתות החברתיות נגד בני הקבוצה האחרת.", a: "h", ex: "הסתה מחריפה עוינות." }
+   ] },
+ { type: "choice", title: "חופף או צולב?", intro: "האם התיאור מתאר שסעים חופפים או צולבים?",
+   opts: [["h", "חופפים"], ["t", "צולבים"]],
+   items: [
+    { t: "רוב בני קבוצה לאומית מסוימת שייכים גם לשכבה הענייה בחברה.", a: "h", ex: "הלאום והמעמד חופפים." },
+    { t: "שני שכנים – אחד דתי ואחד חילוני – תומכים באותה מפלגה ובאותה מדיניות כלכלית.", a: "t", ex: "יריבים בשסע אחד, שותפים בשסע אחר." },
+    { t: "בקבוצת עובדים יש יהודים וערבים, דתיים וחילונים, שנאבקים יחד על שכר הוגן.", a: "t", ex: "שותפות למרות שונות בשסעים אחרים." }
+   ] },
+ { type: "blanks", title: "השלימו את ההגדרה",
+   text: "השסע הלאומי הוא מתח, [1] וחיכוך בין [2] לערבים בישראל. הוא נובע מסיבות היסטוריות, [3], חברתיות ופוליטיות, ומתבטא ב[4] הדדית, במתחים וב[5]. אחת מדרכי ההתמודדות היא קידום [6] בשירות המדינה.",
+   opts: ["פיצול", "יהודים", "דתיות", "עוינות", "אפליה", "ייצוג הולם"],
+   distract: ["הסכמה", "דרוזים", "כלכליות", "שירות חובה"] },
+ { type: "event", title: "שאלת אירוע – כמו בבוחן המסכם", intro: "בוחרים מושג, מסמנים את מרכיביו ובוחרים ציטוט.",
+   passage: "בכנס של רשויות מקומיות דיברו ראשי ערים יהודים וערבים על שיתוף פעולה בין יישובים שכנים. אחד המשתתפים סיפר על ויכוח שהתעורר סביב חלוקת קרקעות לבנייה. ראש עירייה ערבי אמר: ״בעיר שלנו מרגישים שמקבלים פחות תקציבים ופחות קרקע מהיישובים היהודיים, והתחושה הזו מגבירה את החשדנות והמתח בין השכנים.״",
+   concept: { q: "איזה מושג בא לידי ביטוי בדברי ראש העירייה?", o: ["השסע הלאומי", "השסע הדתי", "שסעים צולבים", "השסע העדתי"], a: 0,
+     ex: "ראש העירייה מתאר תחושת אפליה, חשדנות ומתח בין יהודים לערבים – ביטויים של השסע הלאומי." },
+   parts: { q: "סמנו את כל המרכיבים הנכונים בהגדרת המושג:", o: ["מתח, פיצול וחיכוך בין יהודים לערבים בישראל", "נובע מסיבות היסטוריות, דתיות, חברתיות ופוליטיות", "מתבטא בעוינות הדדית, במתחים ובאפליה", "מחלוקת בין דתיים לחילונים על מקום הדת במדינה", "מחלוקת בין ימין לשמאל על עתיד השטחים"], a: [0, 1, 2] },
+   quote: { q: "איזה משפט מן הקטע מבטא את המושג, כפי שהוא בא לידי ביטוי בדברי ראש העירייה?", o: ["בכנס של רשויות מקומיות דיברו ראשי ערים יהודים וערבים על שיתוף פעולה בין יישובים שכנים.", "אחד המשתתפים סיפר על ויכוח שהתעורר סביב חלוקת קרקעות לבנייה.", "״בעיר שלנו מרגישים שמקבלים פחות תקציבים ופחות קרקע מהיישובים היהודיים, והתחושה הזו מגבירה את החשדנות והמתח בין השכנים.״"], a: 2,
+     ex: "בדברי ראש העירייה: תחושת אפליה (פחות תקציבים וקרקע) ומתח וחשדנות – ביטויים של השסע הלאומי." } }
+];
+
+const FINAL_QUIZ_NOTE = "הבוחן המסכם נמצא באתר. הוא כולל 16 שאלות אמריקאיות ושלוש שאלות אירוע סגורות, וכל אירוע בנוי כמו בבגרות: בחירת המושג, סימון מרכיבי ההגדרה, בחירת הציטוט ובחירת ההסבר שמקשר בין הציטוט לרכיב בהגדרה. הציון נשמר רק במכשיר שלכם.";
+
+/* >>> upgrade (generated from upgrade.py) */
+SUMMARY.exam = {"passage": "חוקר חברה ישראלית כתב במאמר: ״כבר יותר ממאה שנה יהודים וערבים חלוקים על השאלה למי שייכת הארץ. גם היום, כשאזרחים ערבים ויהודים עובדים יחד, הוויכוח על זהותה של המדינה עדיין מעורר חשדנות ומתח בין הקבוצות.״ לדבריו, יש גם סימנים לשיתוף פעולה גובר.", "question": "ציינו והציגו את המושג שבא לידי ביטוי בדברי החוקר. צטטו מן הקטע משפט שממנו לומדים כי המושג בא לידי ביטוי, והסבירו כיצד.", "answer": [["ציינו", "השסע הלאומי."], ["הציגו", "מתח, פיצול וחיכוך בין יהודים לערבים בישראל. הוא נובע מסיבות היסטוריות – הסכסוך על הארץ – ומסיבות דתיות, חברתיות ופוליטיות, כמו המחלוקת על זהות המדינה. הוא מתבטא בעוינות הדדית, במתחים ובאפליה."], ["צטטו", "״כבר יותר ממאה שנה יהודים וערבים חלוקים על השאלה למי שייכת הארץ.״"], ["הסבירו", "החוקר מתאר מחלוקת בת מאה שנה על הארץ בין יהודים לערבים. כך בא לידי ביטוי הרכיב: השסע נובע מסיבות היסטוריות – הסכסוך על הארץ."]], "bad": ["הסבר: ״החוקר כותב שיהודים וערבים חלוקים כבר מאה שנה על השאלה למי שייכת הארץ.״", "זו חזרה על הציטוט במילים אחרות, בלי קישור לרכיב מסוים בהגדרה (כאן: הסיבה ההיסטורית לשסע)."]};
+ACTIVITIES.filter(a => a.type === "event").forEach(a => { a.link = {"q": "איזה הסבר מקשר נכון בין המשפט שבחרתם לבין הגדרת המושג?", "o": ["הדובר אומר שבעיר מרגישים שמקבלים פחות תקציבים ופחות קרקע, ושהתחושה מגבירה את החשדנות והמתח.", "התושבים מרגישים מקופחים בתקציבים ובקרקע לעומת היישובים היהודיים, והתחושה מגבירה מתח. זה הרכיב: השסע מתבטא במתחים ובאפליה.", "השסע הלאומי הוא המתח, הפיצול והחיכוך בין יהודים לערבים בישראל, הנובע מסיבות היסטוריות, דתיות, חברתיות ופוליטיות, ומתבטא בעוינות הדדית, במתחים ובאפליה, ובמקרים קשים גם באלימות – וזה מה שקורה בקטע.", "התושבים מבקשים ללמוד את השפה והחגים של הצד השני – חיים משותפים."], "a": 1, "ex": "ההסבר מראה מה קורה בציטוט ומקשר לרכיב אחד בהגדרה – בלי לחזור על הציטוט ובלי להעתיק את כל ההגדרה."}; a.intro = "בוחרים מושג, מסמנים את מרכיביו, בוחרים ציטוט – ובוחרים את ההסבר שמקשר בין הציטוט להגדרה."; });
+/* <<< upgrade */
+
+
+/* ---------- SCORM 1.2 (works without an LMS too) ---------- */
+const SCORM = {
+  api: null,
+  find(w){ let n = 0; while (w && n++ < 12){ try { if (w.API) return w.API; } catch(e){} if (w.parent === w) break; w = w.parent; } return null; },
+  init(){
+    this.api = this.find(window) || (window.opener ? this.find(window.opener) : null);
+    if (!this.api) return;
+    try { this.api.LMSInitialize(""); if (this.get("cmi.core.lesson_status") === "not attempted") this.set("cmi.core.lesson_status", "incomplete"); } catch(e){ this.api = null; }
+  },
+  get(k){ try { return this.api ? this.api.LMSGetValue(k) : ""; } catch(e){ return ""; } },
+  set(k, v){ try { if (this.api) this.api.LMSSetValue(k, String(v)); } catch(e){} },
+  commit(){ try { if (this.api) this.api.LMSCommit(""); } catch(e){} },
+  finish(){ try { if (this.api){ this.api.LMSCommit(""); this.api.LMSFinish(""); this.api = null; } } catch(e){} }
+};
+SCORM.init();
+window.addEventListener("beforeunload", () => SCORM.finish());
+window.addEventListener("pagehide", () => SCORM.finish());
+
+/* ---------- state ---------- */
+const KEY = "cleavage-unit-v1";
+let S = { done: {}, quiz: null, lomda: {} };
+(function load(){
+  let raw = SCORM.get("cmi.suspend_data");
+  // inside Moodle progress comes only from the LMS (per student); browser storage is for standalone use
+  if (!raw && !SCORM.api){ try { raw = localStorage.getItem(KEY) || ""; } catch(e){} }
+  try { if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+})();
+function save(){
+  const raw = JSON.stringify(S);
+  try { localStorage.setItem(KEY, raw); } catch(e){}
+  SCORM.set("cmi.suspend_data", raw.slice(0, 4000));
+  SCORM.commit();
+}
+const PARTS = [
+  { id: "home", label: "פתיחה" },
+  ...LESSONS.map(l => ({ id: l.id, label: `שיעור ${l.num}` })),
+  { id: "sum", label: "סיכום" },
+  { id: "lomda", label: "לומדה" },
+  { id: "quiz", label: "בוחן מסכם" }
+];
+const TRACKED = PARTS.filter(p => p.id !== "home" && p.id !== "quiz").map(p => p.id);
+function progress(){
+  const n = TRACKED.filter(id => S.done[id]).length;
+  const pct = Math.round(n / TRACKED.length * 100);
+  document.getElementById("progTxt").textContent = `התקדמות: ${pct}%`;
+  document.getElementById("progBar").style.width = pct + "%";
+  if (SCORM.api && n === TRACKED.length) SCORM.set("cmi.core.lesson_status", "completed");
+}
+function markDone(id){ S.done[id] = true; save(); renderNav(); progress(); }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Nov 29: a definition = numbered points; the five-Ms question sits beside its point. From the audited glossary when the
+// term is there (GLOSS_PTS); otherwise the unit's own definition, one sentence per point, with its five-Ms box.
+const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function defPoints(g) {
+  const P = (typeof GLOSS_PTS !== "undefined" && GLOSS_PTS[g.term]) || null;
+  if (P) {
+    let n = 0, h = "";
+    P.forEach(([q, t, sub], i) => {
+      if (sub) return;
+      const subs = []; for (let j = i + 1; j < P.length && P[j][2]; j++) subs.push(P[j][1]);
+      h += `<li><span class="q">${esc(q || "")}</span><div><span class="n">${++n}.</span>${bold(t)}${subs.length ? `<ul>${subs.map(s => `<li>${bold(s)}</li>`).join("")}</ul>` : ""}</div></li>`;
+    });
+    return `<ol class="pts">${h}</ol>`;
+  }
+  const ss = String(g.def).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [g.def];
+  return `<ol class="pts">${ss.map((s, i) => `<li><span class="q"></span><div><span class="n">${i + 1}.</span>${esc(s.trim())}</div></li>`).join("")}</ol>`
+    + (g.m ? `<div class="mm">${Object.entries(g.m).map(([k, v]) => `<div><b>${esc(k)}?</b>${esc(v)}</div>`).join("")}</div>` : "");
+}
+const $ = (sel, el = document) => el.querySelector(sel);
+let current = "home";
+function renderNav(){
+  document.getElementById("nav").innerHTML = PARTS.map(p =>
+    `<button type="button" data-go="${p.id}" ${p.id === current ? 'aria-current="page"' : ""}>${esc(p.label)}${S.done[p.id] ? '<span class="dn" aria-label="הושלם"></span>' : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g){ go(g.dataset.go); }
+});
+function go(id){
+  current = id; renderNav();
+  const m = document.getElementById("main");
+  if (id === "home") m.innerHTML = home();
+  else if (id === "sum") m.innerHTML = summary();
+  else if (id === "lomda") { m.innerHTML = lomda(); initLomda(); }
+  else if (id === "quiz") { m.innerHTML = quiz(); initQuiz(); }
+  else { const l = LESSONS.find(x => x.id === id); m.innerHTML = lesson(l); initLesson(l); }
+  SCORM.set("cmi.core.lesson_location", id); SCORM.commit();
+  window.scrollTo(0, 0); m.focus({ preventScroll: true });
+}
+
+/* ---------- pages ---------- */
+function home(){
+  return `<h2>${esc(UNIT.title)}</h2><p class="lead">${esc(UNIT.sub)}</p>
+  <div class="card">${UNIT.intro.map(p => `<p style="margin:0 0 8px">${esc(p)}</p>`).join("")}</div>
+  <div class="card goals"><b>בסוף היחידה תוכלו:</b><ul>${UNIT.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>מבנה היחידה</h3>
+  <div class="grid">
+   ${LESSONS.map(l => `<div class="tile"><b>שיעור ${l.num}: ${esc(l.title)}</b><span>סרטון · מצגת · בדיקה עצמית</span><span style="color:var(--muted);font-size:14px">כ־${esc(l.time)}</span>${S.done[l.id] ? '<span class="badge">הושלם</span>' : ""}<button class="btn go" data-go="${l.id}">כניסה</button></div>`).join("")}
+   <div class="tile"><b>סיכום</b><span>הגדרות לפי חמשת המ״מים וטבלת השוואה</span><button class="btn go" data-go="sum">כניסה</button></div>
+   <div class="tile"><b>לומדה</b><span>${ACTIVITIES.length} פעילויות תרגול אינטראקטיביות</span><button class="btn go" data-go="lomda">כניסה</button></div>
+   <div class="tile"><b>בוחן מסכם</b><span>שאלות אמריקאיות ושאלות אירוע סגורות</span><button class="btn or go" data-go="quiz">כניסה</button></div>
+  </div>`;
+}
+
+function videoBlock(vid){
+  const v = VIDEOS.find(x => x.id === vid);
+  if (!v) return "";
+  return `<div class="video"><video controls preload="metadata" src="videos/cleavage-${esc(v.file)}"></video></div>
+  <details class="tr"><summary>תמליל הסרטון</summary>${v.transcript.map(t => `<p>${esc(t)}</p>`).join("")}</details>`;
+}
+
+function lesson(l){
+  const next = PARTS[PARTS.findIndex(p => p.id === l.id) + 1];
+  return `<h2>שיעור ${l.num}: ${esc(l.title)}</h2><p class="lead">זמן משוער: ${esc(l.time)}</p>
+  <div class="card goals"><b>מטרות השיעור</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+  <h3>1. צפו בסרטון</h3>${videoBlock(l.video)}
+  <h3>2. עברו על המצגת</h3><div class="deck" id="deck"></div>
+  <h3>3. בדקו את עצמכם</h3><div id="chk"></div>
+  <div class="done-row"><button class="btn" id="finish">${S.done[l.id] ? "השיעור הושלם ✓" : "סיימתי את השיעור"}</button>
+  ${next ? `<button class="btn alt" data-go="${next.id}">המשך ל${esc(next.label)}</button>` : ""}</div>`;
+}
+function initLesson(l){
+  mountDeck($("#deck"), l.deck);
+  mountQuestions($("#chk"), l.check, true);
+  $("#finish").onclick = () => { markDone(l.id); $("#finish").textContent = "השיעור הושלם ✓"; };
+}
+
+/* slide deck */
+function slideHtml(s){
+  const ic = s.icon ? `<div class="ic">${ICONS[s.icon] || ""}</div>` : "";
+  if (s.k === "title") return `<div class="sl title">${ic}<h4>${esc(s.t)}</h4><p>${esc(s.s || "")}</p></div>`;
+  if (s.k === "pts" || s.k === "def") return `<div class="sl ${s.k}">${ic}<div class="mn"><h4>${esc(s.t)}</h4><ul>${s.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+  if (s.k === "two"){ const col = (c, cls) => `<div class="col ${cls}"><h5>${esc(c.h)}</h5>${c.items.map(x => `<div>${esc(x)}</div>`).join("")}</div>`;
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4><div class="cols">${col(s.a, "a")}${col(s.b, "b")}</div></div></div>`; }
+  if (s.k === "flow") return `<div class="sl">${ic}<div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => (i ? '<div class="ar"></div>' : "") + `<div class="st">${esc(x)}</div>`).join("")}</div></div>`;
+  if (s.k === "pyr"){ const c = ["var(--navy)", "var(--teal)", "var(--orange)"], w = [46, 70, 94];
+    return `<div class="sl"><div class="mn"><h4>${esc(s.t)}</h4>${s.items.map((x, i) => `<div class="lv" style="width:${w[i]}%;background:${c[i]}">${esc(x)}</div>`).join("")}<div class="note">${esc(s.note || "")}</div></div></div>`; }
+  return "";
+}
+function mountDeck(el, deck){
+  let i = 0;
+  el.innerHTML = `<div class="stage" role="region" aria-roledescription="מצגת" aria-label="מצגת"><div class="canvas"></div></div>
+   <div class="deckbar"><button class="btn alt" data-p>הקודמת</button><button class="btn" data-n>הבאה</button>
+   <div class="dots">${deck.map((_, k) => `<button aria-label="שקופית ${k + 1}"></button>`).join("")}</div><span class="cnt"></span>
+   <button class="btn alt" data-f>מסך מלא</button></div>`;
+  const stage = $(".stage", el), cv = $(".canvas", el);
+  const fit = () => { cv.style.transform = `scale(${stage.clientWidth / 1280})`; };
+  const show = k => { i = Math.max(0, Math.min(deck.length - 1, k)); cv.innerHTML = slideHtml(deck[i]);
+    el.querySelectorAll(".dots button").forEach((b, n) => b.setAttribute("aria-current", n === i ? "true" : "false"));
+    $(".cnt", el).textContent = `${i + 1} / ${deck.length}`; $("[data-p]", el).disabled = i === 0; $("[data-n]", el).disabled = i === deck.length - 1; fit(); };
+  $("[data-p]", el).onclick = () => show(i - 1);
+  $("[data-n]", el).onclick = () => show(i + 1);
+  el.querySelectorAll(".dots button").forEach((b, n) => b.onclick = () => show(n));
+  $("[data-f]", el).onclick = () => { try { (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); } catch(e){} };
+  stage.tabIndex = 0;
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i + 1); if (e.key === "ArrowRight") show(i - 1); });
+  try { new ResizeObserver(fit).observe(stage); } catch(e){ window.addEventListener("resize", fit); }
+  document.addEventListener("fullscreenchange", fit);
+  show(0);
+}
+
+/* multiple-choice blocks with immediate feedback */
+function mountQuestions(el, qs){
+  el.innerHTML = qs.map((q, n) => `<div class="q" data-n="${n}"><div class="qt">${n + 1}. ${esc(q.q)}</div><div class="opts">${q.o.map((o, k) => `<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="fbx" aria-live="polite"></div></div>`).join("");
+  el.querySelectorAll(".q").forEach(box => {
+    const q = qs[+box.dataset.n];
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      box.querySelectorAll(".opt").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(k === q.a ? "right" : "wrong");
+      $(".fbx", box).innerHTML = `<div class="fb ${k === q.a ? "ok" : "no"}">${k === q.a ? "נכון! " : "לא בדיוק. "}${esc(q.ex || "")}</div>`;
+    });
+  });
+}
+
+function summary(){
+  const cmp = SUMMARY.compare;
+  return `<h2>${esc(SUMMARY.title)}</h2><p class="lead">המושגים של תוכנית הלימודים. ההגדרות לפי ספר הלימוד ״להיות אזרחים בישראל״, ולצד כל אחת – חמשת המ״מים: מה, מדוע, מתי, מאיפה ומי.</p>
+  <div class="noprint" style="margin-bottom:14px"><button class="btn alt" onclick="window.print()">הדפסת הסיכום</button></div>
+  ${GLOSSARY.map(g => (g.group ? `<h3>${esc(g.group)}</h3>` : "") + `<div class="card term"><h4>${esc(g.term)}</h4><div class="src">מקור: ${esc(g.src)}</div>${defPoints(g)}</div>`).join("")}
+  ${[].concat(cmp || []).map(t => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="cmp"><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+   ${t.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
+  ${SUMMARY.timeline ? `<h3>ציר זמן</h3><div class="card"><div class="tl">${SUMMARY.timeline.map(t => `<div><b>${esc(t.y)}</b>${esc(t.t)}</div>`).join("")}</div></div>` : ""}
+  ${examBlock(SUMMARY.exam)}
+  <div class="done-row noprint"><button class="btn" id="sumDone" onclick="markDone('sum');this.textContent='הסיכום נקרא ✓'">${S.done.sum ? "הסיכום נקרא ✓" : "קראתי את הסיכום"}</button><button class="btn alt" data-go="lomda">המשך ללומדה</button></div>`;
+}
+
+/* ---------- how to answer in the bagrut (ministry emphases) + a worked example from the unit ---------- */
+const EXAM_RULES = [
+  ["ציינו", "כתבו את שם המושג בלבד – המושג הספציפי. למשל: ״הזכות לפרטיות״ ולא ״הזכות לכבוד״."],
+  ["הציגו", "כתבו את כל רכיבי ההגדרה, במילים שלכם. אל תשתמשו במילת המושג עצמה (לא ״דמוקרטיה שמתגוננת״), ואל תביאו דוגמה מהקטע במקום הגדרה."],
+  ["צטטו", "העתיקו מן הקטע משפט אחד, מילה במילה ובמרכאות – מהמקום שהשאלה מפנה אליו (״בדברי…״). העתקה של קטע שלם איננה ציטוט."],
+  ["הסבירו", "קשרו בין מה שקורה במשפט שציטטתם לבין רכיב אחד מסוים בהגדרה. אל תחזרו על הציטוט במילים אחרות, ואל תכתבו שוב את כל ההגדרה."],
+  ["קראו את השאלה", "האם שואלים על פגיעה בזכות או על מימוש שלה? בדברי מי? עונים בדיוק על מה שנשאל."]
+];
+function examBlock(X){
+  return `<h3>איך עונים בבחינה</h3><div class="card goals"><dl class="model" style="background:none;padding:0;margin:0">${EXAM_RULES.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl></div>`
+   + (X ? `<h3>דוגמה פתורה</h3><div class="card"><div class="passage">${esc(X.passage)}</div><p class="qt">${esc(X.question)}</p>
+     <dl class="model">${X.answer.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+     <div class="fb no" style="margin-top:12px"><b>תשובה שמפסידה נקודות:</b> ${esc(X.bad[0])}<br><b>למה?</b> ${esc(X.bad[1])}</div></div>` : "");
+}
+
+/* ---------- lomda: activities come from ACTIVITIES in the content file ---------- */
+function lomda(){
+  return `<h2>לומדה</h2><p class="lead">${ACTIVITIES.length} פעילויות. על כל תשובה תקבלו משוב מיד. בסוף, לחצו ״סיימתי את הלומדה״.</p>
+  ${ACTIVITIES.map((a, n) => `<div class="card act"><h3>פעילות ${n + 1}: ${esc(a.title)}</h3>${a.intro ? `<p>${a.intro}</p>` : ""}<div id="act${n}"></div></div>`).join("")}
+  <div class="done-row"><button class="btn" id="lomdaDone">${S.done.lomda ? "הלומדה הושלמה ✓" : "סיימתי את הלומדה"}</button><button class="btn alt" data-go="quiz">המשך לבוחן המסכם</button></div>`;
+}
+function choiceList(el, items, opts, key){
+  let got = {}, right = 0;
+  el.innerHTML = items.map((c, n) => `<div class="case" data-n="${n}"><p>${esc(c.t)}</p><div class="chs">${opts.map(([v, lab]) => `<button type="button" class="chip" data-v="${v}">${esc(lab)}</button>`).join("")}</div><div class="ex" aria-live="polite"></div></div>`).join("") + `<p class="score"></p>`;
+  const scoreEl = $(".score", el);
+  el.querySelectorAll(".case").forEach(box => {
+    const c = items[+box.dataset.n];
+    box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const ok = String(b.dataset.v) === String(c.a);
+      box.querySelectorAll(".chip").forEach(x => x.classList.remove("right", "wrong"));
+      b.classList.add(ok ? "right" : "wrong");
+      $(".ex", box).textContent = (ok ? "נכון. " : "לא נכון. ") + (c.ex || "");
+      if (!(box.dataset.n in got)){ got[box.dataset.n] = ok; if (ok) right++; }
+      scoreEl.textContent = `תשובות נכונות בניסיון הראשון: ${right} מתוך ${items.length}`;
+      S.lomda[key] = right; save();
+    });
+  });
+}
+function orderList(el, items, key){
+  let order = items.map((t, k) => k).sort(() => Math.random() - .5);
+  el.innerHTML = `<div class="order"></div><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  const box = $(".order", el);
+  const draw = () => { box.innerHTML = order.map((k, pos) => `<div class="it" data-k="${k}"><button class="mv" aria-label="הזזה למעלה" data-up="${pos}" ${pos === 0 ? "disabled" : ""}>▲</button><button class="mv" aria-label="הזזה למטה" data-dn="${pos}" ${pos === order.length - 1 ? "disabled" : ""}>▼</button><span>${esc(items[k].t)}</span><b class="yr" hidden>${esc(items[k].tag || "")}</b></div>`).join(""); };
+  draw();
+  box.onclick = e => { const u = e.target.closest("[data-up]"), d = e.target.closest("[data-dn]");
+    if (u){ const p = +u.dataset.up; [order[p - 1], order[p]] = [order[p], order[p - 1]]; draw(); box.querySelectorAll("[data-up]")[p - 1]?.focus(); }
+    if (d){ const p = +d.dataset.dn; [order[p + 1], order[p]] = [order[p], order[p + 1]]; draw(); box.querySelectorAll("[data-dn]")[p + 1]?.focus(); } };
+  $(".btn", el).onclick = () => { let r = 0; box.querySelectorAll(".it").forEach((it, pos) => { const ok = +it.dataset.k === pos; if (ok) r++; it.classList.toggle("right", ok); it.classList.toggle("wrong", !ok); $(".yr", it).hidden = false; });
+    $(".score", el).textContent = `${r} מתוך ${items.length} במקום הנכון`; S.lomda[key] = r; save(); };
+}
+function blanks(el, B, key){
+  const pool = B.opts.concat(B.distract || []).sort();
+  el.innerHTML = `<p style="line-height:2.3">${esc(B.text).replace(/\[(\d)\]/g, (_, n) => `<span class="blank"><select aria-label="השלמה ${n}" data-n="${n}"><option value="">בחרו…</option>${pool.map(o => `<option>${esc(o)}</option>`).join("")}</select></span>`)}</p><div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div>`;
+  $(".btn", el).onclick = () => { let r = 0; el.querySelectorAll("select").forEach(s => { const ok = s.value === B.opts[+s.dataset.n - 1]; if (ok) r++; s.classList.toggle("right", ok); s.classList.toggle("wrong", !ok); });
+    $(".score", el).textContent = `${r} מתוך ${B.opts.length} נכונות`; S.lomda[key] = r; save(); };
+}
+function eventQ(el, P, key){
+  const radio = (name, q) => `<fieldset class="q"><legend class="qt">${esc(q.q)}</legend><div class="opts">${q.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="radio" name="${name}" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
+  el.innerHTML = `<div class="passage">${esc(P.passage)}</div>` + radio(key + "c", P.concept)
+    + `<fieldset class="q"><legend class="qt">${esc(P.parts.q)}</legend><div class="opts">${P.parts.o.map((o, k) => `<label class="opt" style="display:flex;gap:8px"><input type="checkbox" name="${key}p" value="${k}" style="margin-top:6px"><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`
+    + radio(key + "q", P.quote) + (P.link ? radio(key + "l", P.link) : "")
+    + `<div class="done-row"><button class="btn">בדיקה</button><span class="score"></span></div><div class="efb" aria-live="polite"></div>`;
+  const total = P.link ? 4 : 3;
+  $(".btn", el).onclick = () => {
+    const mark = (name, isRight) => el.querySelectorAll(`input[name=${name}]`).forEach(i => { const lab = i.closest(".opt"); lab.classList.toggle("right", isRight(+i.value)); lab.classList.toggle("wrong", i.checked && !isRight(+i.value)); });
+    const c = el.querySelector(`input[name=${key}c]:checked`), q = el.querySelector(`input[name=${key}q]:checked`), l = el.querySelector(`input[name=${key}l]:checked`);
+    const picked = [...el.querySelectorAll(`input[name=${key}p]:checked`)].map(i => +i.value);
+    mark(key + "c", k => k === P.concept.a); mark(key + "q", k => k === P.quote.a); mark(key + "p", k => P.parts.a.includes(k));
+    if (P.link) mark(key + "l", k => k === P.link.a);
+    let r = 0; if (c && +c.value === P.concept.a) r++; if (q && +q.value === P.quote.a) r++;
+    if (picked.length === P.parts.a.length && picked.every(k => P.parts.a.includes(k))) r++;
+    if (P.link && l && +l.value === P.link.a) r++;
+    $(".score", el).textContent = `${r} מתוך ${total} חלקים נכונים`;
+    $(".efb", el).innerHTML = `<div class="fb ok"><b>המושג:</b> ${esc(P.concept.ex)}<br><b>הציטוט:</b> ${esc(P.quote.ex)}${P.link ? `<br><b>ההסבר:</b> ${esc(P.link.ex)}` : ""}</div>`;
+    S.lomda[key] = r; save();
+  };
+}
+/* open writing with self-check: write first, then reveal the model answer and tick the checklist */
+function writeTask(el, W, key){
+  el.innerHTML = (W.passage ? `<div class="passage">${esc(W.passage)}</div>` : "")
+    + W.tasks.map(t => `<p style="margin:6px 0"><b>${esc(t)}</b></p>`).join("")
+    + `<label class="qt" for="${key}t" style="display:block;margin-top:10px">כתבו את תשובתכם כאן (התשובה לא נשמרת ולא נבדקת – זה תרגול כתיבה):</label><textarea id="${key}t"></textarea>
+    <div class="done-row"><button class="btn">סיימתי לכתוב – הצגת תשובה לדוגמה</button></div><div class="wres" hidden>
+    <dl class="model">${W.model.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+    <div class="card chk" style="margin-top:10px"><b>בדיקה עצמית – סמנו מה יש בתשובה שלכם:</b>${W.checklist.map((c, n) => `<label><input type="checkbox" data-c="${n}"> ${esc(c)}</label>`).join("")}<p class="score"></p></div></div>`;
+  const res = $(".wres", el), sc = $(".score", el);
+  $(".btn", el).onclick = () => { res.hidden = false; S.lomda[key] = 1; save(); };
+  el.querySelectorAll("[data-c]").forEach(b => b.onchange = () => {
+    const n = el.querySelectorAll("[data-c]:checked").length;
+    sc.textContent = n === W.checklist.length ? "מצוין – התשובה כוללת את כל הנדרש." : `סימנתם ${n} מתוך ${W.checklist.length}. השלימו את מה שחסר בתשובה.`;
+  });
+}
+function initLomda(){
+  ACTIVITIES.forEach((a, n) => {
+    const el = $("#act" + n), key = "a" + n;
+    if (a.type === "choice") choiceList(el, a.items, a.opts, key);
+    else if (a.type === "order") orderList(el, a.items, key);
+    else if (a.type === "blanks") blanks(el, a, key);
+    else if (a.type === "event") eventQ(el, a, key);
+    else if (a.type === "write") writeTask(el, a, key);
+  });
+  $("#lomdaDone").onclick = () => { markDone("lomda"); $("#lomdaDone").textContent = "הלומדה הושלמה ✓"; };
+}
+
+/* ---------- final quiz (in Moodle) ---------- */
+function quiz(){
+  const ready = TRACKED.every(id => S.done[id]);
+  return `<h2>בוחן מסכם</h2><p class="lead">בוחן לבדיקה עצמית. התוצאה מופיעה מיד.</p>
+  <div class="card goals"><p style="margin:0 0 8px">${esc(FINAL_QUIZ_NOTE)}</p>
+   <p style="margin:0"><a class="btn or" style="display:inline-block;text-decoration:none" href="../#/quiz/cleavage">לבוחן המסכם</a></p></div>
+  <div class="card"><b>לפני שמתחילים, בדקו:</b><ul style="margin:6px 0 0">${PARTS.filter(p => TRACKED.includes(p.id)).map(p => `<li>${esc(p.label)}: ${S.done[p.id] ? "הושלם ✓" : "עוד לא הושלם"}</li>`).join("")}</ul>
+   ${ready ? '<p class="badge" style="margin-top:10px">סיימתם את כל היחידה – בהצלחה בבוחן!</p>' : '<p style="color:var(--muted);margin:10px 0 0">מומלץ להשלים את כל החלקים לפני הבוחן.</p>'}</div>`;
+}
+function initQuiz(){}
+
+renderNav(); progress();
+const start = SCORM.get("cmi.core.lesson_location");
+go(PARTS.some(p => p.id === start) ? start : "home");
+</script>
+</body>
+</html>
