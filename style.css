@@ -133,6 +133,7 @@ dialog{border:0;padding:0;width:min(1240px,100vw);max-width:100vw;max-height:100
 .vh{display:flex;align-items:center;gap:12px;padding:10px 16px} .vh b{flex:1;line-height:1.3} .vh button,.vf button{background:#ffffff1f;border:0;color:#fff;border-radius:6px;min-height:46px;padding:6px 18px;font-weight:700}
 .vh button:hover,.vf button:hover{background:#ffffff3d} .vf button[disabled]{opacity:.35;cursor:default}
 .vs{background:#000;display:grid;place-items:center} .vs img,.vs video{width:100%;max-height:calc(100dvh - 140px);object-fit:contain;display:block}
+.vt{padding:0 20px 16px;font-size:18px;line-height:1.65} .vt summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:46px} .vt div{max-width:85ch;max-height:45dvh;overflow:auto} .vt p{margin:0 0 10px} video::cue{font-size:90%;background:#000c;color:#fff}
 .vf{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px}
 
 footer{background:var(--sheet);border-top:1px solid var(--line);font-size:16px;color:var(--soft);padding:26px 0} footer p{max-width:90ch;margin-bottom:8px} footer .tlh{font-size:18px;color:var(--ink,#14213d);margin-bottom:12px}

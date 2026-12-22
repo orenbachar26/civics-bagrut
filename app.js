@@ -38,20 +38,28 @@ const lessons = u => `<ul class="les">${D.units[u].l.map(([n, v]) => `<li><butto
 
 /* ---------- חלון צפייה ---------- */
 let deck = null;
+const para = a => a.map(p => `<p>${esc(p)}</p>`).join("");
+async function slideText() {
+  const d = deck; try { await need("slides.js?v=5"); } catch (e) { return; }
+  if (deck !== d || !d) return;
+  const p = SLD[d.n.id][d.i - 1]; $("img", dlg).alt = `${d.n.n}, שקופית ${d.i} מתוך ${d.n.k}. ${p[0]}`; $(".vt div", dlg).innerHTML = para(p);
+}
 function showSlide() {
   const { n, i } = deck, src = k => `nb/${n.id}-${String(k).padStart(2, "0")}.webp`;
   $("img", dlg).src = src(i); $("img", dlg).alt = `${n.n}, שקופית ${i} מתוך ${n.k}`; $(".vc", dlg).textContent = `${i} מתוך ${n.k}`;
   $("[data-pv]", dlg).disabled = i === 1; $("[data-nx]", dlg).disabled = i === n.k; if (i < n.k) new Image().src = src(i + 1);
+  $(".vt div", dlg).innerHTML = ""; slideText();
 }
 const move = d => { if (deck && deck.i + d >= 1 && deck.i + d <= deck.n.k) { deck.i += d; showSlide(); } };
 const vhead = n => `<div class="vh"><b>${esc(n)}</b><button data-x>סגירה</button></div>`;
 function openDeck(id) {
   const n = D.nb.find(x => x.id === id); deck = { n, i: 1 };
-  dlg.innerHTML = `${vhead(n.n)}<div class="vs"><img alt=""></div><div class="vf"><button data-pv>→ הקודמת</button><span class="vc" aria-live="polite"></span><button data-nx>הבאה ←</button></div>`;
+  dlg.innerHTML = `${vhead(n.n)}<div class="vs"><img alt=""></div><div class="vf"><button data-pv>→ הקודמת</button><span class="vc" aria-live="polite"></span><button data-nx>הבאה ←</button></div><details class="vt"><summary>טקסט השקופית</summary><div aria-live="polite"></div></details>`;
   showSlide(); dlg.showModal(); $("[data-nx]", dlg).focus();
 }
 function openVideo(src, name) {
-  deck = null; dlg.innerHTML = `${vhead(name)}<div class="vs"><video controls autoplay playsinline src="${esc(src)}"></video></div>`;
+  deck = null; dlg.innerHTML = `${vhead(name)}<div class="vs"><video controls autoplay playsinline src="${esc(src)}"><track kind="captions" srclang="he" label="עברית"${src.startsWith("media/") ? " default" : ""} src="${esc(src.replace(/mp4$/, "vtt"))}"></video></div><details class="vt"><summary>תמליל הסרטון</summary><div></div></details>`;
+  $(".vt", dlg).addEventListener("toggle", async e => { const o = $("div", e.target); if (o.innerHTML) return; try { await need("transcripts.js?v=5"); o.innerHTML = para(TRN[src] || ["אין תמליל לסרטון הזה."]); } catch (x) { o.textContent = "התמליל לא נטען. נסו שוב."; } });
   $("video", dlg).onerror = () => { $(".vs", dlg).innerHTML = '<p style="padding:40px">הסרטון לא נטען. בדקו את החיבור לרשת ונסו שוב.</p>'; }; dlg.showModal();
 }
 dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-x]")) dlg.close(); else if (e.target.closest("[data-nx]")) move(1); else if (e.target.closest("[data-pv]")) move(-1); });
