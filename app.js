@@ -40,7 +40,7 @@ const lessons = u => `<ul class="les">${D.units[u].l.map(([n, v]) => `<li><butto
 let deck = null;
 const para = a => a.map(p => `<p>${esc(p)}</p>`).join("");
 async function slideText() {
-  const d = deck; try { await need("slides.js?v=6"); } catch (e) { return; }
+  const d = deck; try { await need("slides.js?v=7"); } catch (e) { return; }
   if (deck !== d || !d) return;
   const p = SLD[d.n.id][d.i - 1]; $("img", dlg).alt = `${d.n.n}, שקופית ${d.i} מתוך ${d.n.k}. ${p[0]}`; $(".vt div", dlg).innerHTML = para(p);
 }
@@ -59,7 +59,7 @@ function openDeck(id) {
 }
 function openVideo(src, name) {
   deck = null; dlg.innerHTML = `${vhead(name)}<div class="vs"><video controls autoplay playsinline src="${esc(src)}"><track kind="captions" srclang="he" label="עברית"${src.startsWith("media/") ? " default" : ""} src="${esc(src.replace(/mp4$/, "vtt"))}"></video></div><details class="vt"><summary>תמליל הסרטון</summary><div></div></details>`;
-  $(".vt", dlg).addEventListener("toggle", async e => { const o = $("div", e.target); if (o.innerHTML) return; try { await need("transcripts.js?v=6"); o.innerHTML = para(TRN[src] || ["אין תמליל לסרטון הזה."]); } catch (x) { o.textContent = "התמליל לא נטען. נסו שוב."; } });
+  $(".vt", dlg).addEventListener("toggle", async e => { const o = $("div", e.target); if (o.innerHTML) return; try { await need("transcripts.js?v=7"); o.innerHTML = para(TRN[src] || ["אין תמליל לסרטון הזה."]); } catch (x) { o.textContent = "התמליל לא נטען. נסו שוב."; } });
   $("video", dlg).onerror = () => { $(".vs", dlg).innerHTML = '<p style="padding:40px">הסרטון לא נטען. בדקו את החיבור לרשת ונסו שוב.</p>'; }; dlg.showModal();
 }
 dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-x]")) dlg.close(); else if (e.target.closest("[data-nx]")) move(1); else if (e.target.closest("[data-pv]")) move(-1); });
